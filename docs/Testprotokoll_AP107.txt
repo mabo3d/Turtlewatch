@@ -1,0 +1,94 @@
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+....                                                                     [100%]
+148 passed in 25.06s
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: step and bounds
+ok 1 - step and bounds
+  ---
+  duration_ms: 0.932419
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 2 - decimal step
+  ---
+  duration_ms: 0.113837
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 3 - invalid inputs
+  ---
+  duration_ms: 0.361571
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 4 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 1.410821
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 5 - independent mode preserves old separate controls
+  ---
+  duration_ms: 0.262496
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 6 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 0.742551
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 7 - reject invalid target
+  ---
+  duration_ms: 0.291358
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 8 - initial state and notifications
+  ---
+  duration_ms: 0.982783
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 9 - independent stores and retained keys
+  ---
+  duration_ms: 0.141618
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 10 - speed affects cursor only
+  ---
+  duration_ms: 0.959178
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 11 - reverse selects existing samples
+  ---
+  duration_ms: 0.303506
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 124.8482
+Browser, Originalsoftware und klinische Validierung nicht ausgeführt.

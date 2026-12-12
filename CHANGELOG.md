@@ -78,3 +78,6 @@ Isolierte analytische orale LT4/LT3-Aufnahmebilanz, lesender Szenarioplanadapter
 - Gekoppelte orale künstliche Einheitsimpulse mit exakten Ereignisgrenzen, molare/aktive Hormonmassenbilanz und unabhängiger analytischer AP-10.5-Vergleich. Keine nominale Optimierer-Systemkopplung oder klinische Dosisempfehlung.
 - Persistente, revisionsbezogene Forschungszeitreihen einschließlich Modellkonfiguration und Quellen; Schema V6 unverändert.
 - Neue Browseransicht, synchrone Kurven und abschaltbarer gemeinsamer Präsentationscursor für vier Modellansichten. Numerische und JS-Tests bestanden, Browserabnahme blockiert. Fremde Softwarelizenz und klinische Validierung weiterhin offen.
+
+## V0.9.7 – AP-10.7 Teilstand
+Periodische Initialisierung und synthetische physiologische Kalibrierung mit SVD-Diagnostik; 148 pytest, 4 Projektstruktur- und 11 JS-Tests bestanden.

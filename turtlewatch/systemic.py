@@ -65,7 +65,7 @@ def free_amounts(y):
     return v*fraction(PARAMETERS['free4']),y[3]*fraction(PARAMETERS['free3'])
 
 
-def rhs(hour,y):
+def rhs(hour,y, secretion=(1.,1.)):
     """Net fluxes in µmol/h for physical hormone pools; virtual control states excluded from ledger."""
     z=np.zeros(28);p=PARAMETERS
     f4,f3=free_amounts(y)
@@ -79,7 +79,7 @@ def rhs(hour,y):
     for i,j,suffix in [(1,4,'D1fast'),(2,5,'D1slow'),(2,5,'D2slow')]:
         rate=p['Vmax'+suffix]*y[i]/(p['Km'+suffix]+y[i])
         move(i,j,rate);z[21]+=rate
-    z[19]=p['S4']*y[18];z[20]=p['S3']*y[18]
+    z[19]=p['S4']*y[18]*secretion[0];z[20]=p['S3']*y[18]*secretion[1]
     z[0]+=z[19];z[3]+=z[20]
     z[22]=p['k02']*y[1];z[23]=p['k05']*y[4]
     z[1]-=z[22];z[4]-=z[23]

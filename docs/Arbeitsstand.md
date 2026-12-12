@@ -192,3 +192,6 @@ Teilweise: Quelltexte und Lizenz eingesehen, deterministischer Regelkreis portie
 - [ ] THYROSIM-Softwarelizenz, p-THYROSIM-2022/2026-Port/Originaltrajektorien, anthropometrische Skalierungsbilanz und Originalsoftwarevergleich vollständig klären.
 - [ ] Individuelle physiologische Kalibrierung/Restfunktion, tatsächliche präparatspezifische Einnahmen, Salz-/Base-Umrechnung, Optimierer-Systemkopplung, Unsicherheiten und klinische Validierung.
 - [ ] Browser-/Mobil-/Raspberry-Pi-Abnahme, vollständige Daten-/Szenarien-/Berichtsexporte, Löschbarkeit und Datenschutz. AP-01 bis AP-10.5 offene Anforderungen bleiben erhalten.
+
+## AP-10.7 – V0.9.7 (Teilstand)
+Periodische Initialisierung und künstliche physiologische Zweiparameter-Kalibrierung implementiert und getestet. Externe Referenzvalidierung, anthropometrische Skalierung, Unsicherheitsmodell, GUI/Persistenz und Wirkstoffäquivalenz offen. Siehe Kalibrierung_AP107.md.

@@ -62,3 +62,6 @@ Im Simulator den Bereich LT4/LT3 öffnen. Einheitsimpuls oder gespeicherte mathe
 
 ## V0.9.6 – AP-10.6
 Aktueller Entwicklungsstand: unskalierte THYROSIM-Forschungsrekonstruktion (19 dynamische Modellzustände und 9 Bilanzzähler) mit künstlichen Einheitsimpulsen, eigener systemischer Stoffmengenbilanz, TSH-Regelung, Visualisierung und persistenten Forschungsläufen. Im Simulator gespeichertes Test-Szenario auswählen und „THYROSIM – systemische Forschungsrekonstruktion“ öffnen. Gemeinsame Zeitachse optional abschaltbar; reine Präsentationskopplung, keine medizinische Modellmischung. Nur künstliche Daten. Keine individuellen Dosierungen/Prognosen. Kein Originalsoftwarevergleich oder klinische Freigabe. Fremde Softwarelizenz ungeklärt; keine fremden Programmtexte übernommen. Details: `docs/Systemische_PK_AP106.md` und `docs/Testprotokoll_AP106.txt`. Datenbankschema V6. Vollständige Regression: `python -m pytest -q`, `python tests/check_project.py`, `npm test`; Browser-Abnahmetest (Playwright/Chromium erforderlich): `python tests/browser_ap106.py` (in Entwicklungsumgebung blockiert). Keine Neuinstallation auf Pi/Windows geprüft.
+
+### AP-10.7 (V0.9.7)
+POST /api/v1/research/physiological-calibration mit {"synthetic":true,"task":"periodic"} oder task calibration. Nur Forschung; siehe docs/Kalibrierung_AP107.md.

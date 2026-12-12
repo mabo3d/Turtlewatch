@@ -108,3 +108,6 @@ R047 teilweise: Originalkubik und Forschungsoberfläche implementiert; Original-
 - R055 (behoben für geprüfte Testfälle): 4 neue Solververgleichstests schlugen mit max_step=.5 h fehl (z. B. 1.51e−8 Abweichung im T3-Pool). Schrittgrenze .05 h, Vergleichstoleranz nicht abgeschwächt; vollständige Tests bestanden.
 - R056 (offen): unskalierte Initialzustände nicht als periodisch/stationär geprüft, kein Originalsoftware-Referenzlauf, keine veröffentlichten Zeitverläufe quantitativ reproduziert, keine individuelle Unsicherheits- oder klinische Validierung. Freie Hormonmodellmengen sind keine assaykalibrierten Labormessungen. Keine vollständige Iod-/Metabolitenbilanz.
 - R007: tatsächlicher Browserabnahmeversuch AP-10.6 blockiert (Chromium Page.goto ERR_BLOCKED_BY_ADMINISTRATOR). Automatisierte JavaScript-Logik-/Syntaxprüfungen erfolgreich, keine UI-/Mobilabnahme.
+
+## AP-10.7
+R057: Nur lokale synthetische Identifikation; keine klinische Unsicherheit, keine externe Referenzvalidierung. R058: Periodizität nur für geprüfte Standardkonfiguration; keine globale Stabilitätsgarantie. R051/R053/R056 bleiben offen. Browser nicht erneut geprüft.
