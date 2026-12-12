@@ -2,6 +2,7 @@
 No Julia source copied; no systemic PK or clinical forecast.
 """
 import math
+from datetime import datetime
 from typing import Literal
 from fractions import Fraction
 from pydantic import BaseModel, ConfigDict, StrictBool, Field
@@ -62,6 +63,24 @@ def router(path):
         if not body.synthetic:raise HTTPException(422,'Nur künstliche Daten')
         with connection(path) as db:
             workspace(db,sid); p=revision(db,sid,rev)['payload']
+            if p.get('planning') is not None:
+                # Local import avoids a module cycle: planning uses OralEvent.
+                from turtlewatch.planning import selected_plan, evaluate, Plan, Event as PlanningEvent
+                planning,v=selected_plan(db,sid,rev)
+                if body.variant!=planning['selected']:
+                    raise HTTPException(422,'Nur ausgewählte Planungsvariante verwendbar')
+                plan=Plan(synthetic=True,timezone=planning['search']['timezone'],events=[PlanningEvent.model_validate({k:r[k] for k in PlanningEvent.model_fields}) for r in v['events']])
+                checked=evaluate(db,planning['scope_id'],plan)
+                if any(c['severity'] in ('hard','evidence','unknown') for c in checked['conflicts']) or any(r['kind']!='medication' for r in checked['events']):
+                    raise HTTPException(422,'Ungeklärte Einflüsse; keine Modellkopplung')
+                rows=checked['events']
+                start=datetime.fromisoformat(rows[0]['utc'])
+                if len(rows)>100 or any(r['ingredient'] not in RATES for r in rows):
+                    raise HTTPException(422,'Plan außerhalb des Modellumfangs')
+                events=[Event(hour=(datetime.fromisoformat(r['utc'])-start).total_seconds()/3600,amount=float(Fraction(r['nominal_ug'])),ingredient=r['ingredient']) for r in rows]
+                duration=max(168.,math.ceil(events[-1].hour+24.))
+                if duration>336: raise HTTPException(422,'Plan außerhalb des Modellzeitraums')
+                return calculate(Request(synthetic=True,duration=duration,events=events))|{'context':{'workspace_id':sid,'revision':rev,'variant':body.variant,'start_utc':start.isoformat(),'timezone':plan.timezone,'timing':'Explizite künstliche Einnahmezeitpunkte; keine Einnahmeempfehlung'}}
         opt=p.get('optimizer') or {};result=p.get('result') or {}; variants=result.get('variants',[])
         if body.variant>=len(variants) or opt.get('ingredient_id') not in RATES or result.get('hypothetical'):
             raise HTTPException(422,'Keine passende bestätigte mathematische Variante')

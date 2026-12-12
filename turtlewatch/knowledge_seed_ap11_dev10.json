@@ -1,0 +1,414 @@
+{
+  "sources": [
+    {
+      "id": "pil-henning50",
+      "revision": 1,
+      "title": "Gebrauchsinformation L-Thyroxin Henning 50",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-50",
+      "document_version": "2025-02",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "id": "pil-henning100",
+      "revision": 1,
+      "title": "Gebrauchsinformation L-Thyroxin Henning 100",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-100",
+      "document_version": "2025-02",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "id": "pil-thybon20",
+      "revision": 1,
+      "title": "Gebrauchsinformation Thybon 20 Henning",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning",
+      "document_version": "2025-04",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-12"
+    }
+  ],
+  "facts": [
+    {
+      "id": "henning50-spacing",
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning50",
+      "source_revision": 1,
+      "locator": "Abschnitt 2: Wechselwirkungen",
+      "summary": "Präparatspezifische Abstandsprüfung",
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "conditions": "Nachfolgendes Calciumcarbonat, eisenhaltiges Arzneimittel oder aluminiumhaltiger Säurebinder; bei generischen Kategorien nur mögliche Zuordnung.",
+      "lower": "2",
+      "upper": "2",
+      "unit": "h",
+      "uncertainty": "Quellenbezogene Forschungsprüfung; keine vollständige Wechselwirkungsbewertung oder individuelle Freigabe.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "calcium_carbonate",
+          "ferrous_sulfate",
+          "ferrous_fumarate",
+          "aluminium_antacid"
+        ],
+        "possible_kinds": [
+          "calcium",
+          "iron",
+          "antacid"
+        ],
+        "code": "henning_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": true
+      }
+    },
+    {
+      "id": "henning50-colesevelam",
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning50",
+      "source_revision": 1,
+      "locator": "Abschnitt 2: Gallensäurenkomplexbildner",
+      "summary": "Abstand zu Colesevelam",
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "conditions": "Nachfolgendes ausdrücklich bezeichnetes Colesevelam.",
+      "lower": "4",
+      "upper": "4",
+      "unit": "h",
+      "uncertainty": "Quellenbezogene Forschungsprüfung; keine vollständige Wechselwirkungsbewertung oder individuelle Freigabe.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "colesevelam"
+        ],
+        "possible_kinds": [],
+        "code": "colesevelam_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "id": "henning50-breakfast",
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning50",
+      "source_revision": 1,
+      "locator": "Abschnitt 3: Art der Anwendung",
+      "summary": "Abstand vor Frühstück laut Hersteller",
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "conditions": "Morgendliche Nüchterneinnahme vor ausdrücklich bezeichnetem Frühstück; Nüchternstatus nicht automatisch überprüfbar.",
+      "lower": "0.5",
+      "upper": "0.5",
+      "unit": "h",
+      "uncertainty": "Quellenbezogene Forschungsprüfung; keine vollständige Wechselwirkungsbewertung oder individuelle Freigabe.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "breakfast"
+        ],
+        "possible_kinds": [],
+        "code": "breakfast_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "id": "henning100-spacing",
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning100",
+      "source_revision": 1,
+      "locator": "Abschnitt 2: Wechselwirkungen",
+      "summary": "Präparatspezifische Abstandsprüfung",
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "conditions": "Nachfolgendes Calciumcarbonat, eisenhaltiges Arzneimittel oder aluminiumhaltiger Säurebinder; bei generischen Kategorien nur mögliche Zuordnung.",
+      "lower": "2",
+      "upper": "2",
+      "unit": "h",
+      "uncertainty": "Quellenbezogene Forschungsprüfung; keine vollständige Wechselwirkungsbewertung oder individuelle Freigabe.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "calcium_carbonate",
+          "ferrous_sulfate",
+          "ferrous_fumarate",
+          "aluminium_antacid"
+        ],
+        "possible_kinds": [
+          "calcium",
+          "iron",
+          "antacid"
+        ],
+        "code": "henning_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": true
+      }
+    },
+    {
+      "id": "henning100-colesevelam",
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning100",
+      "source_revision": 1,
+      "locator": "Abschnitt 2: Gallensäurenkomplexbildner",
+      "summary": "Abstand zu Colesevelam",
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "conditions": "Nachfolgendes ausdrücklich bezeichnetes Colesevelam.",
+      "lower": "4",
+      "upper": "4",
+      "unit": "h",
+      "uncertainty": "Quellenbezogene Forschungsprüfung; keine vollständige Wechselwirkungsbewertung oder individuelle Freigabe.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "colesevelam"
+        ],
+        "possible_kinds": [],
+        "code": "colesevelam_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "id": "henning100-breakfast",
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning100",
+      "source_revision": 1,
+      "locator": "Abschnitt 3: Art der Anwendung",
+      "summary": "Abstand vor Frühstück laut Hersteller",
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "conditions": "Morgendliche Nüchterneinnahme vor ausdrücklich bezeichnetem Frühstück; Nüchternstatus nicht automatisch überprüfbar.",
+      "lower": "0.5",
+      "upper": "0.5",
+      "unit": "h",
+      "uncertainty": "Quellenbezogene Forschungsprüfung; keine vollständige Wechselwirkungsbewertung oder individuelle Freigabe.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "breakfast"
+        ],
+        "possible_kinds": [],
+        "code": "breakfast_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "id": "thybon20-spacing",
+      "revision": 1,
+      "subject": "LT3",
+      "category": "administration",
+      "source_id": "pil-thybon20",
+      "source_revision": 1,
+      "locator": "Abschnitt 2: Wechselwirkungen",
+      "summary": "Präparatspezifische Abstandsprüfung",
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "conditions": "Nachfolgendes Calciumcarbonat, eisenhaltiges Arzneimittel oder aluminiumhaltiger Säurebinder; bei generischen Kategorien nur mögliche Zuordnung.",
+      "lower": "2",
+      "upper": "2",
+      "unit": "h",
+      "uncertainty": "Quellenbezogene Forschungsprüfung; keine vollständige Wechselwirkungsbewertung oder individuelle Freigabe.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "calcium_carbonate",
+          "ferrous_sulfate",
+          "ferrous_fumarate",
+          "aluminium_antacid"
+        ],
+        "possible_kinds": [
+          "calcium",
+          "iron",
+          "antacid"
+        ],
+        "code": "thybon_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": true
+      }
+    },
+    {
+      "id": "thybon20-colesevelam",
+      "revision": 1,
+      "subject": "LT3",
+      "category": "administration",
+      "source_id": "pil-thybon20",
+      "source_revision": 1,
+      "locator": "Abschnitt 2: Gallensäurenkomplexbildner",
+      "summary": "Abstand zu Colesevelam",
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "conditions": "Nachfolgendes ausdrücklich bezeichnetes Colesevelam.",
+      "lower": "4",
+      "upper": "4",
+      "unit": "h",
+      "uncertainty": "Quellenbezogene Forschungsprüfung; keine vollständige Wechselwirkungsbewertung oder individuelle Freigabe.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "colesevelam"
+        ],
+        "possible_kinds": [],
+        "code": "colesevelam_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "id": "eta-coffee",
+      "revision": 2,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "eta25",
+      "source_revision": 1,
+      "locator": "Tabelle 1",
+      "summary": "Zeitabstand bei Kaffee",
+      "population": "LT4-Monotherapie bei Hypothyreose",
+      "conditions": "Espresso/Filterkaffee; LT4 vor Kaffee",
+      "lower": "1",
+      "upper": "1",
+      "unit": "h",
+      "uncertainty": "Leitlinienempfehlung, keine individuelle Pharmakokinetik oder Freigabe. Prüfung als Forschungs-Screening auch bei LT4/LT3-Ereignissen; Gültigkeit für Kombinationsbehandlung nicht nachgewiesen.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "ingredient_id": "t4",
+        "kinds": [
+          "coffee"
+        ],
+        "possible_kinds": [],
+        "code": "coffee",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "id": "eta-calcium",
+      "revision": 2,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "eta25",
+      "source_revision": 1,
+      "locator": "Tabelle 1",
+      "summary": "Zeitabstand bei Calciumsalzen",
+      "population": "LT4-Monotherapie bei Hypothyreose",
+      "conditions": "Carbonat, Citrat, Acetat; LT4 vor Präparat",
+      "lower": "4",
+      "upper": "6",
+      "unit": "h",
+      "uncertainty": "Leitlinienempfehlung, keine individuelle Pharmakokinetik oder Freigabe. Prüfung als Forschungs-Screening auch bei LT4/LT3-Ereignissen; Gültigkeit für Kombinationsbehandlung nicht nachgewiesen.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "ingredient_id": "t4",
+        "kinds": [
+          "calcium_carbonate",
+          "calcium_citrate",
+          "calcium_acetate"
+        ],
+        "possible_kinds": [],
+        "code": "eta_calcium_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "id": "eta-iron",
+      "revision": 2,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "eta25",
+      "source_revision": 1,
+      "locator": "Tabelle 1",
+      "summary": "Zeitabstand bei Eisensalzen",
+      "population": "LT4-Monotherapie bei Hypothyreose",
+      "conditions": "Eisensulfat, Eisenfumarat; LT4 vor Präparat",
+      "lower": "4",
+      "upper": "4",
+      "unit": "h",
+      "uncertainty": "Leitlinienempfehlung, keine individuelle Pharmakokinetik oder Freigabe. Prüfung als Forschungs-Screening auch bei LT4/LT3-Ereignissen; Gültigkeit für Kombinationsbehandlung nicht nachgewiesen.",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "screening_rule": {
+        "ingredient_id": "t4",
+        "kinds": [
+          "ferrous_sulfate",
+          "ferrous_fumarate"
+        ],
+        "possible_kinds": [],
+        "code": "eta_iron_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false
+      }
+    }
+  ]
+}

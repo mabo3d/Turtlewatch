@@ -1,0 +1,236 @@
+AP-11 dev.10 – tatsächliche abgeschlossene Prüfungen
+--- Gruppe 01 ---
+...................................................                      [100%]
+51 passed in 10.36s
+--- Gruppe 02 ---
+................................................................         [100%]
+64 passed in 8.59s
+--- Gruppe 03 ---
+.............................                                            [100%]
+29 passed in 3.70s
+--- Gruppe 04 ---
+............                                                             [100%]
+12 passed in 21.30s
+--- Gruppe 05 ---
+...........                                                              [100%]
+11 passed in 4.12s
+--- Gruppe 06 ---
+..........                                                               [100%]
+10 passed in 1.97s
+--- Gruppe 07 ---
+........                                                                 [100%]
+8 passed in 14.01s
+--- Gruppe 08 ---
+...                                                                      [100%]
+3 passed in 9.85s
+--- Gruppe 09 ---
+......                                                                   [100%]
+6 passed, 1 deselected in 25.44s
+--- Gruppe 10 ---
+.                                                                        [100%]
+1 passed in 30.49s
+--- JavaScript ---
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: calibration cursor picks the last available sample
+ok 1 - calibration cursor picks the last available sample
+  ---
+  duration_ms: 1.591341
+  type: 'test'
+  ...
+# Subtest: step and bounds
+ok 2 - step and bounds
+  ---
+  duration_ms: 1.418027
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 3 - decimal step
+  ---
+  duration_ms: 0.144991
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 4 - invalid inputs
+  ---
+  duration_ms: 0.299965
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 5 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 3.11721
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 6 - independent mode preserves old separate controls
+  ---
+  duration_ms: 0.580723
+  type: 'test'
+  ...
+# Subtest: absolute synchronization respects different UTC origins and excludes undated models
+ok 7 - absolute synchronization respects different UTC origins and excludes undated models
+  ---
+  duration_ms: 3.168059
+  type: 'test'
+  ...
+# Subtest: local calendar groups and sorts without converting to browser timezone
+ok 8 - local calendar groups and sorts without converting to browser timezone
+  ---
+  duration_ms: 11.399749
+  type: 'test'
+  ...
+# Subtest: DST fold retains both entries
+ok 9 - DST fold retains both entries
+  ---
+  duration_ms: 1.218279
+  type: 'test'
+  ...
+# Subtest: seven days include empty days and year transition
+ok 10 - seven days include empty days and year transition
+  ---
+  duration_ms: 0.634525
+  type: 'test'
+  ...
+# Subtest: planning calendar time follows elapsed UTC through DST
+ok 11 - planning calendar time follows elapsed UTC through DST
+  ---
+  duration_ms: 9.766295
+  type: 'test'
+  ...
+# Subtest: automatic and explicit patterns remain mutually exclusive
+ok 12 - automatic and explicit patterns remain mutually exclusive
+  ---
+  duration_ms: 1.202658
+  type: 'test'
+  ...
+# Subtest: variant summary counts shared times only once
+ok 13 - variant summary counts shared times only once
+  ---
+  duration_ms: 0.38053
+  type: 'test'
+  ...
+# Subtest: all language levels retain counts and safety warning
+ok 14 - all language levels retain counts and safety warning
+  ---
+  duration_ms: 0.571275
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 15 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 1.354144
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 16 - reject invalid target
+  ---
+  duration_ms: 0.617512
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 17 - initial state and notifications
+  ---
+  duration_ms: 1.381923
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 18 - independent stores and retained keys
+  ---
+  duration_ms: 0.232673
+  type: 'test'
+  ...
+# Subtest: scenario revision decisions preserve unsaved edits and reject stale responses
+ok 19 - scenario revision decisions preserve unsaved edits and reject stale responses
+  ---
+  duration_ms: 10.241932
+  type: 'test'
+  ...
+# Subtest: medication projection never aliases saved requests or drops second ingredient
+ok 20 - medication projection never aliases saved requests or drops second ingredient
+  ---
+  duration_ms: 0.57861
+  type: 'test'
+  ...
+# Subtest: variant projection distinguishes original inputs from generated events after sorting
+ok 21 - variant projection distinguishes original inputs from generated events after sorting
+  ---
+  duration_ms: 1.070865
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 22 - speed affects cursor only
+  ---
+  duration_ms: 0.77669
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 23 - reverse selects existing samples
+  ---
+  duration_ms: 0.171954
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 260.570375
+--- Projektstruktur ---
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.010s
+
+OK
+--- Sammlung ---
+
+195 tests collected in 1.49s
+--- Browser (fehlgeschlagen: administrative Sperre) ---
+Traceback (most recent call last):
+  File "/mnt/data/work10/Turtlewatch/tests/browser_ap11.py", line 17, in <module>
+    page.goto(url);expect(page.locator('#version')).to_have_text('Version 0.10.0-dev.10')
+    ~~~~~~~~~^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 9050, in goto
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.goto(
+        ^^^^^^^^^^^^^^^^^^^^
+            url=url, timeout=timeout, waitUntil=wait_until, referer=referer
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_page.py", line 552, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 153, in goto
+    await self._channel.send(
+        "goto", self._navigation_timeout, locals_to_params(locals())
+    )
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:18765/
+Call log:
+  - navigating to "http://127.0.0.1:18765/", waiting until "load"
+
+Mobil/ARM nicht ausgeführt. Medizinische Validierung offen.

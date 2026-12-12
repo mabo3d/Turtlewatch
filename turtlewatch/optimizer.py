@@ -31,7 +31,13 @@ class Request(Strict):
         if not self.synthetic: raise ValueError("Nur Testdaten")
         return self
 
-def solve(req, catalog):
+def solve(req, catalog, *, day_penalties=None):
+    """Existing integer DP; optional per-day/product feasibility and hint count.
+
+    None excludes that product on that day. A nonnegative integer counts
+    unresolved findings for one medication event, independent of piece count.
+    With no context the existing mathematical ranking is unchanged.
+    """
     if len({c.product_id for c in req.choices})!=len(req.choices): raise ValueError('Doppelte Präparate')
     cs=req.choices; strengths=[]; unsupported=False
     for c in cs:
@@ -44,17 +50,22 @@ def solve(req, catalog):
         strengths.append(Fraction(p['strength'],c.denominator))
     target=Fraction(req.target)*(7 if req.period=='day' else 1); ideal=target/7
     n=len(cs); zero=(0,)*n; w=req.weights
+    if day_penalties is None: day_penalties=((0,)*n,)*7
+    if len(day_penalties)!=7 or any(len(row)!=n or any(v is not None and (type(v) is not int or v<0) for v in row) for row in day_penalties):
+        raise ValueError('Ungültige kontextabhängige Nebenbedingungen')
     options=[]
     for q in product(range(req.max_parts_per_day+1),repeat=n):
         if sum(q)>req.max_parts_per_day or (not any(q) and not req.allow_zero_days and target!=0) or (target==0 and any(q)): continue
         dose=sum((a*b for a,b in zip(q,strengths)),Fraction(0))
         options.append((q,dose,abs(dose-ideal)))
     # DP retains three best distinct paths per aggregate consumption; daily deviation, pauses and actual split actions additive.
-    states={zero:[(Fraction(0),())]}; transitions=0
+    states={zero:[(0,Fraction(0),())]}; transitions=0
     for day in range(7):
         nxt={}
         for total,paths in states.items():
             for q,dose,dev in options:
+                if any(amount and penalty is None for amount,penalty in zip(q,day_penalties[day])): continue
+                unresolved=sum(penalty for amount,penalty in zip(q,day_penalties[day]) if amount)
                 t=tuple(a+b for a,b in zip(total,q))
                 if req.enforce_stock and any(v>c.whole_stock*c.denominator+c.loose_stock for v,c in zip(t,cs)): continue
                 transitions+=1
@@ -65,8 +76,8 @@ def solve(req, catalog):
                     k=c.denominator
                     loose=max(0,c.loose_stock-used) if used<=c.loose_stock else (-(used-c.loose_stock))%k
                     splits+=int(max(0,amount-loose)%k!=0)
-                for score,path in paths:
-                    item=(score+w[0]*dev+w[4]*int(dose==0 and target!=0)+w[5]*splits,path+(q,))
+                for unknown,score,path in paths:
+                    item=(unknown+unresolved,score+w[0]*dev+w[4]*int(dose==0 and target!=0)+w[5]*splits,path+(q,))
                     if len(bucket)<3 or item<bucket[-1]:
                         bucket.append(item);bucket.sort();del bucket[3:]
         states=nxt
@@ -81,12 +92,12 @@ def solve(req, catalog):
     ranked=[]
     for t,paths in states.items():
         dose=sum((a*b for a,b in zip(t,strengths)),Fraction(0)); inv=inventory(t)
-        for score,path in paths:
+        for unknown,score,path in paths:
             extra=sum(w[1]*r['whole_opened']+w[2]*r['loose_remaining']+w[3]*r['whole_shortage'] for r in inv)
-            ranked.append((abs(dose-target),score+extra,path,dose,inv))
-    ranked.sort(key=lambda r:r[:3]); out=[]
+            ranked.append((unknown,abs(dose-target),score+extra,path,dose,inv))
+    ranked.sort(key=lambda r:r[:4]); out=[]
     def s(x): return str(x.numerator) if x.denominator==1 else str(float(x))
-    for err,score,path,dose,inv in ranked[:3]:
+    for unknown,err,score,path,dose,inv in ranked[:3]:
         physical=[]
         for j,(r,c) in enumerate(zip(inv,cs)):
             loose=c.loose_stock; whole=c.whole_stock; steps=[]; splits=0

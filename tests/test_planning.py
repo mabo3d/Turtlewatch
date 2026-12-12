@@ -215,3 +215,53 @@ def test_active_medication_representation(setup):
     assert c.post(v+'/save',json={'synthetic':True,'expected_revision':2}).status_code==409
     a=c.post(v+'/restore',json={'synthetic':True,'expected_revision':3,'revision':1}).json()
     assert a['payload']['medication_mode']=='optimizer' and a['payload']['optimizer'] is not None
+
+
+def test_selected_planning_absorption_absolute_dst(setup):
+    c,p,r,s=setup
+    b=multi_body();b.update(monday='2026-03-23',schedules=[],automatic_hours=[8])
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-PK-UTC','baseline_id':r}).json()['id']
+    u=f'/api/v1/planning/workspaces/{w}'
+    a=c.post(u+'/save-search',json={'synthetic':True,'expected_revision':0,'scope_id':s,'search':b});assert a.status_code==200,a.text
+    a=c.post(u+'/select-variant',json={'synthetic':True,'expected_revision':1,'variant':0});assert a.status_code==200,a.text
+    pk=f'/api/v1/research/oral-absorption/{w}'
+    assert c.post(pk+'/1',json={'synthetic':True,'variant':0}).status_code==422
+    assert c.post(pk+'/2',json={'synthetic':True,'variant':1}).status_code==422
+    a=c.post(pk+'/2',json={'synthetic':True,'variant':0});assert a.status_code==200,a.text
+    result=a.json();assert result['context']['start_utc']=='2026-03-23T07:00:00+00:00'
+    assert result['assumptions']['events'][-1]['hour']==143
+    assert result['points'][-1]['t4']['input']==175 and result['points'][-1]['t3']['input']==70
+    assert max(abs(p[k]['balance_error']) for p in result['points'] for k in ('t4','t3'))<1e-10
+    assert result['forecast'] is None and not result['clinical_ready']
+
+
+def test_specific_rule_sources_and_boundaries(setup):
+    c,p,r,s=setup
+    rules=c.get('/api/v1/knowledge/planning-rules').json()
+    assert rules['rule_version']=='AP11-research-3' and len(rules['rules'])==11 and not rules['clinical_ready']
+    for pid in ('henning50','henning100','thybon20'):
+        for at,expected in [('2026-12-14T11:59:00+01:00',True),('2026-12-14T12:00:00+01:00',False)]:
+            a=c.post(url(s),json=body(event(product_id=pid),event('colesevelam',at))).json()
+            matches=[x for x in a['conflicts'] if x['code']=='colesevelam_spacing']
+            assert bool(matches)==expected and any(x['code']=='unresolved_context' for x in a['conflicts'])
+            if expected: assert matches[0]['fact_id']==pid+'-colesevelam' and matches[0]['minimum_minutes']==240 and matches[0]['actual_minutes']==239
+    a=c.post(url(s),json=body(event(),event('calcium_carbonate','2026-12-14T11:59:00+01:00'))).json()
+    assert any(x['code']=='eta_calcium_spacing' for x in a['conflicts']) and not any(x['code']=='henning_spacing' for x in a['conflicts'])
+    a=c.post(url(s),json=body(event(product_id='thybon20'),event('calcium_carbonate','2026-12-14T11:59:00+01:00'))).json()
+    assert not any(x['code']=='eta_calcium_spacing' for x in a['conflicts']) and not a['clinical_ready']
+    a=c.post(url(s),json=body(event(),event('breakfast','2026-12-14T08:29:00+01:00'))).json()
+    assert any(x['code']=='breakfast_spacing' for x in a['conflicts'])
+    a=c.post(url(s),json=body(event(product_id='thybon20'),event('breakfast','2026-12-14T08:29:00+01:00'))).json()
+    assert not any(x['code']=='breakfast_spacing' for x in a['conflicts']) and any(x['code']=='unresolved_context' for x in a['conflicts'])
+
+
+def test_conditioned_joint_solver_counts_unknown_and_keeps_context(setup):
+    c,p,r,s=setup
+    b=joint_body(event('calcium_citrate','2026-12-14T14:00:00+01:00'))
+    b['optimizer']['choices'].append({'product_id':'henning100','denominator':2})
+    b['optimizer']['target']='350'
+    a=c.post(url(s,'joint-variants'),json=b);assert a.status_code==200,a.text
+    result=a.json(); assert result['distinct_constraint_matrices']>=1 and result['evaluated_plans']>0
+    assert result['variants'][0]['weekly_nominal_ug']['2026-12-14']['t4']=='350.0'
+    assert any(e['kind']=='calcium_citrate' for e in result['variants'][0]['events'])
+    assert not any(x['severity'] in ('hard','evidence') for x in result['variants'][0]['conflicts'])

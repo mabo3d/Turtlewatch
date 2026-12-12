@@ -22,16 +22,9 @@ for op in ('UPDATE','DELETE'):
     DDL.append(f"CREATE TRIGGER planning_{op.lower()} BEFORE {op} ON planning_revision BEGIN SELECT RAISE(ABORT,'append only'); END")
 ETA='https://pmc.ncbi.nlm.nih.gov/articles/PMC12323320/'
 THYBON='https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning/'
-RULE_VERSION='AP11-research-2'
-# Source-specific, conservative research screening only. Generic event categories
-# do not establish the chemical identity of a concomitant preparation.
-PRODUCT_SOURCES={
-    'henning50':'https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-50',
-    'henning100':'https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-100',
-    'thybon20':THYBON,
-}
+from turtlewatch.knowledge import RULE_VERSION, screening_rules
 class Event(Strict):
-    kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other']
+    kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam']
     at: str = Field(max_length=40)
     product_id: str | None = None
     half_units: StrictInt | None = Field(default=None,ge=1,le=200)
@@ -60,9 +53,9 @@ def instant(s,zone):
 def evaluate(db,sid,body):
     try: zone=ZoneInfo(body.timezone)
     except (ValueError,ZoneInfoNotFoundError): raise HTTPException(422,'Unbekannte Zeitzone')
-    events=[]; totals={}; used={}; conflicts=[]; seen=set()
-    def conflict(code,indices,message,source=None,severity='unknown'):
-        conflicts.append(dict(code=code,events=indices,message=message,source=source,severity=severity))
+    events=[]; totals={}; used={}; conflicts=[]; seen=set(); rules=screening_rules(db)
+    def conflict(code,indices,message,source=None,severity='unknown',**metadata):
+        conflicts.append(dict(code=code,events=indices,message=message,source=source,severity=severity,**metadata))
     for i,e in enumerate(body.events):
         t=instant(e.at,zone); key=(t,e.kind,e.product_id)
         if key in seen: conflict('duplicate',[i],'Doppeltes Ereignis',severity='hard')
@@ -82,11 +75,17 @@ def evaluate(db,sid,body):
         for u,b in events:
             if a['index']==b['index']: continue
             minutes=(u-t).total_seconds()/60; k=b['kind']; pair=[a['index'],b['index']]
-            if a['ingredient']=='t4' and k=='coffee' and 0<=minutes<60:
-                conflict('coffee',pair,'LT4/Kaffee: Leitlinienabstand im Forschungscheck unterschritten',ETA,'evidence')
-            if a['product_id'] in PRODUCT_SOURCES and k in ('calcium','iron','antacid') and 0<=minutes<120:
-                conflict('thybon_spacing' if a['product_id']=='thybon20' else 'henning_spacing',pair,'Präparatspezifischer Prüfhinweis: Mindestabstand für Calciumcarbonat, eisenhaltige Arzneimittel oder aluminiumhaltige Antazida möglicherweise unterschritten; konkrete Substanz bestätigen',PRODUCT_SOURCES[a['product_id']],'evidence')
-            if k in ('calcium','iron','antacid','magnesium','ppi','meal','other') and abs(minutes)<=1440:
+            for entry in rules:
+                f,src=entry['fact'],entry['source']; rule=f['screening_rule']
+                if rule.get('ingredient_id',a['ingredient'])!=a['ingredient'] or a['product_id'] not in rule.get('product_ids',[a['product_id']]): continue
+                if k not in rule['kinds'] and k not in rule['possible_kinds']: continue
+                threshold=float(Fraction(f['lower'])*60)
+                if 0<=minutes<threshold:
+                    possible=k in rule['possible_kinds']
+                    message=('Leitlinienabstand' if src['evidence_type']=='guideline' else 'Präparatspezifischer Abstand')+' im Forschungscheck unterschritten'+('; konkrete Substanz bestätigen' if possible else '')
+                    conflict(rule['code'],pair,message,src['url'],'evidence',fact_id=f['id'],fact_revision=f['revision'],source_revision=src['revision'],document_version=src['document_version'],locator=f['locator'],source_kind=src['evidence_type'],minimum_minutes=threshold,actual_minutes=minutes,conditions=f['conditions'],context_identity_unconfirmed=possible)
+            # This is an unresolved-context screen, not an assumed drug action duration.
+            if (k in ('calcium','iron','antacid','magnesium','meal','other') and abs(minutes)<=1440) or k in ('ppi','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam') or (k=='coffee' and minutes<0 and a['ingredient']=='t4'):
                 conflict('unresolved_context',pair,'Konkrete Substanz, Bedingungen und vollständige Wechselwirkungsprüfung fehlen',ETA if a['ingredient']=='t4' else THYBON)
             if k=='biotin':
                 conflict('biotin',pair,'Messmethodenabhängige Laborinterferenz prüfen; kein physiologischer Faktor',ETA)
@@ -154,7 +153,7 @@ class JointSearch(Plan):
 
 
 def joint_variants(db,sid,body, *, all_candidates=False):
-    """Combine existing solver's three best amount plans with explicit seven-day schedules."""
+    """Solve quantities conditional on each seven-day time pattern and recheck whole plans."""
     req=body.optimizer
     if req.hypothetical or req.allow_zero_days or not Fraction(req.target) or any(c.denominator not in (1,2) for c in req.choices):
         raise HTTPException(422,'Nur positive Sollmenge, bestätigte ganze/halbe Tabletten und keine Pausen')
@@ -176,11 +175,36 @@ def joint_variants(db,sid,body, *, all_candidates=False):
     for c in req.choices:
         n=max(0,remaining.get(c.product_id,0)); choices.append(c.model_copy(update={'whole_stock':n//2,'loose_stock':n%2 if c.denominator==2 else 0}))
     req=req.model_copy(update={'choices':choices})
-    try: amounts=solve(req,catalog)
-    except ValueError as e: raise HTTPException(422,str(e)) from e
-    ranked=[]; rejected=0
-    for v in amounts['variants']:
-        for schedule in body.schedules:
+    # Resolve time-dependent feasibility before pruning quantities. The existing
+    # screening rules are event-local with respect to the new medication rows;
+    # evaluate() is the single source of truth and the whole plan is rechecked.
+    baseline_unknown=sum(c['severity']=='unknown' for c in checked['conflicts'])
+    baseline_blocked=any(c['severity'] in ('hard','evidence') for c in checked['conflicts'])
+    # A probe requires one additional row; fail explicitly at the event limit.
+    if len(body.events)>=200: raise HTTPException(422,'Zu viele Ereignisse')
+    ranked=[]; rejected=0; infeasible_schedules=0; evaluated=0; cache={}
+    # Validate product identities/choices even if no time pattern is feasible.
+    # No separate unconditioned solve: validate by the shared solver for each
+    # distinct constraint matrix, including all-forbidden matrices.
+    for schedule in body.schedules:
+        penalties=[]
+        for t in schedule:
+            row=[]
+            for choice in req.choices:
+                probe=Event(kind='medication',at=t,product_id=choice.product_id,half_units=2//choice.denominator,locked=False)
+                checked_probe=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=[*body.events,probe]))
+                blocked=baseline_blocked or any(c['severity'] in ('hard','evidence') for c in checked_probe['conflicts'])
+                row.append(None if blocked else max(0,sum(c['severity']=='unknown' for c in checked_probe['conflicts'])-baseline_unknown))
+            penalties.append(tuple(row))
+        matrix=tuple(penalties)
+        if matrix not in cache:
+            try: cache[matrix]=solve(req,catalog,day_penalties=matrix)
+            except ValueError as e: raise HTTPException(422,str(e)) from e
+        amounts=cache[matrix]
+        if not amounts['variants']:
+            infeasible_schedules+=1; rejected+=1; continue
+        for v in amounts['variants']:
+            evaluated+=1
             events=list(body.events)
             for day,t in zip(v['days'],schedule):
                 for n,c in zip(day['parts'],req.choices):
@@ -193,7 +217,8 @@ def joint_variants(db,sid,body, *, all_candidates=False):
             key=(sum(c['severity']=='unknown' for c in result['conflicts']),abs(Fraction(v['deviation'])),v['secondary_score'],len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
             ranked.append((key,dict(result,amount_variant=v)))
     ranked.sort(key=lambda x:x[0])
-    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':len(ranked)+rejected,'rejected':rejected,'variants':[r for _,r in (ranked if all_candidates else ranked[:3])],'coverage':'Begrenzte Kombination der drei besten Mengenpläne mit expliziten Wochenzeitmustern; kein globales Optimum, keine medizinische Freigabe.'}
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':evaluated+infeasible_schedules,'rejected':rejected,'evaluated_plans':evaluated,'infeasible_schedules':infeasible_schedules,'distinct_constraint_matrices':len(cache),'variants':[r for _,r in (ranked if all_candidates else ranked[:3])],'coverage':'Kontextabhängige ganzzahlige Mengenoptimierung je vorgegebenem Wochenzeitmuster, bis zu drei Mengenpläne je Muster. Gesamtergebnis erneut geprüft. Begrenztes Zeit-/Modelluniversum; keine medizinische Freigabe.'}
+
 
 
 class MultiSearch(Plan):
@@ -231,7 +256,7 @@ def generated_schedules(body):
 
 
 def multi_variants(db,sid,body):
-    """Exhaustive cross-product of retained single-ingredient candidates, not global dose optimum."""
+    """Joint ranking of context-conditioned amount plans across all supplied patterns."""
     if len({r.ingredient_id for r in body.optimizers})!=len(body.optimizers):
         raise HTTPException(422,'Wirkstoff doppelt ausgewählt')
     schedules=generated_schedules(body)
@@ -254,7 +279,7 @@ def multi_variants(db,sid,body):
         key=(sum(c['severity']=='unknown' for c in result['conflicts']),sum(abs(a['variant']['relative_percent']) for a in amounts),sum(a['variant']['secondary_score'] for a in amounts),len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
         ranked.append((key,dict(result,amount_variants=amounts, objectives={'unresolved_count':key[0],'sum_absolute_relative_percent':key[1],'secondary_score':key[2],'distinct_medication_times':key[3]})))
     ranked.sort(key=lambda x:x[0])
-    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':searched+combined,'rejected':rejected,'combined_candidates':combined,'variants':[r for _,r in ranked[:3]],'coverage':'Vollständiges Kreuzprodukt der begrenzten Einzelwirkstoff-Kandidaten; kein globales Mengenoptimum, keine medizinische Freigabe.'}
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':searched+combined,'rejected':rejected,'combined_candidates':combined,'variants':[r for _,r in ranked[:3]],'coverage':'Mengenoptimierung mit zeitabhängigen Nebenbedingungen je Wochenmuster; vollständiges Kreuzprodukt der jeweils drei besten bedingten Pläne. Kein uneingeschränktes globales Optimum, keine medizinische Freigabe.'}
 
 
 class WorkspacePlan(Synthetic):

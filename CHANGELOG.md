@@ -136,3 +136,10 @@ Präparatspezifische konservative Abstandsprüfung für drei vorhandene Produkte
 - Mehrwirkstoffvarianten enthalten die vier Rankingkennzahlen (`objectives`); Rangfolge und begrenzter Kandidatensuchraum unverändert. Kein globaler Mehrzielsolver implementiert.
 - Regression: 190/190 Python (alle gesammelten Tests in getrennten Gruppen), 20/20 JavaScript, 4/4 Projektstruktur. Browserstart versucht; Navigation durch ERR_BLOCKED_BY_ADMINISTRATOR blockiert. Keine Browser-, Mobil- oder ARM-Abnahme. Kein neuer medizinischer Quellenstand. Alle wissenschaftlichen Aufgaben AP-10.1–10.9 und Freigabesperren bleiben erhalten.
 - Offen: bidirektionale Übernahme sämtlicher Eingabefelder, automatische Wiederherstellung in der UI, absolute Zeitanker weiterer geeigneter Modelle, globaler Solver, vollständige medizinische Regelbasis/Freigabeworkflow, Variantenvergleich und vollständige Sprachstufen. Kein finaler Tag v0.10.0.
+
+## V0.10.0-dev.10
+- Gespeicherte Planungsrevisionen werden grafisch wiederhergestellt; lokale Entwürfe und veraltete Antworten werden abgegrenzt. Generierte Einnahmeereignisse werden beim erneuten Optimieren nicht als zusätzliche Basiseingaben behandelt.
+- Datiertes nominales Aufnahmemodell mit UTC-Anker, Sommerzeittest und erneuter Konfliktprüfung.
+- Zeit-/präparatabhängige Kosten und Ausschlüsse im vorhandenen ganzzahligen Solver; Vergleich gegen unabhängige Enumeration.
+- Wissenskatalog V3 mit 34 aktiven Fakten, 37 historischen Faktenrevisionen, 13 Quellen und 11 versionierten Screeningregeln. Additive Pflege in V7.
+- Regression: 195 Python, 23 JavaScript, 4 Strukturprüfungen bestanden. Browserzugriff administrativ blockiert. Keine finale AP-11-Abnahme.

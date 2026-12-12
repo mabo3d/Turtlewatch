@@ -29,6 +29,34 @@ def seed_ap11(db):
             continue
         db.execute('INSERT INTO knowledge_fact VALUES (?,?,?,?,?)',(f['id'],f['revision'],f['source_id'],f['source_revision'],json.dumps(f,ensure_ascii=False)))
 
+# Rule revisions are pinned to this release; importing newer unreviewed facts
+# does not silently activate them. The existing immutable knowledge tables own
+# both source metadata and numerical rule thresholds.
+RULE_VERSION='AP11-research-3'
+RULE_IDS=tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100','thybon20') for suffix in ('spacing','colesevelam'))+tuple((f'{pid}-breakfast',1) for pid in ('henning50','henning100'))+(('eta-coffee',2),('eta-calcium',2),('eta-iron',2))
+
+def seed_ap11_dev10(db):
+    data=json.loads((Path(__file__).parent/'knowledge_seed_ap11_dev10.json').read_text(encoding='utf-8'))
+    for table,rows in (('knowledge_source',data['sources']),('knowledge_fact',data['facts'])):
+        for item in rows:
+            old=db.execute(f'SELECT payload FROM {table} WHERE id=? AND revision=?',(item['id'],item['revision'])).fetchone()
+            if old is not None:
+                if json.loads(old[0])!=item: raise RuntimeError('Unveränderliche Evidenzrevision weicht ab')
+                continue
+            payload=json.dumps(item,ensure_ascii=False)
+            if table=='knowledge_source': db.execute('INSERT INTO knowledge_source VALUES (?,?,?)',(item['id'],item['revision'],payload))
+            else: db.execute('INSERT INTO knowledge_fact VALUES (?,?,?,?,?)',(item['id'],item['revision'],item['source_id'],item['source_revision'],payload))
+
+def screening_rules(db):
+    out=[]
+    for fid,rev in RULE_IDS:
+        row=db.execute('SELECT f.payload,s.payload FROM knowledge_fact f JOIN knowledge_source s ON s.id=f.source_id AND s.revision=f.source_revision WHERE f.id=? AND f.revision=?',(fid,rev)).fetchone()
+        if row is None: raise RuntimeError('Verbindliche Forschungsregel fehlt: '+fid)
+        fact,source=map(json.loads,row)
+        if fact['clinical_release'] or fact['model_release'] or fact['unit']!='h': raise RuntimeError('Unzulässige Forschungsregel: '+fid)
+        out.append({'fact':fact,'source':source})
+    return out
+
 def router(path):
     r=APIRouter(prefix='/api/v1/knowledge')
     @r.get('/sources')
@@ -47,7 +75,10 @@ def router(path):
             row=db.execute('SELECT payload FROM knowledge_fact WHERE id=? AND revision=?',(fact_id,revision)).fetchone()
         if row is None: raise HTTPException(404,'Unbekannte Evidenzversion')
         return json.loads(row[0])
+    @r.get('/planning-rules')
+    def planning_rules():
+        with connection(path) as db: return {'rule_version':RULE_VERSION,'rules':screening_rules(db),'clinical_ready':False,'model_ready':False}
     @r.get('/release')
     def release():
-        return {'catalog_version':2,'model_ready':False,'clinical_ready':False,'approved_pause_rules':[], 'model_parameters':[], 'reason':'Unabhängige fachliche Prüfung und Modellvalidierung fehlen.'}
+        return {'catalog_version':3,'model_ready':False,'clinical_ready':False,'approved_pause_rules':[], 'model_parameters':[], 'reason':'Unabhängige fachliche Prüfung und Modellvalidierung fehlen.'}
     return r

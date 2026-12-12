@@ -52,3 +52,21 @@ def test_no_mutation(client):
 
 def test_ui_asset(client):
     assert 'opt-ingredient' in client.get('/').text;assert client.get('/static/optimizer.js').status_code==200
+
+def test_conditioned_solver_against_independent_enumeration():
+    # Artificial constraint matrix, deliberately not a medication recommendation.
+    catalog={'a':{'ingredient_id':'t4','unit':'µg','strength':10,'split_denominator':1,'source':{'status':'manufacturer_supported'}},'b':{'ingredient_id':'t4','unit':'µg','strength':20,'split_denominator':1,'source':{'status':'manufacturer_supported'}}}
+    req=Request(synthetic=True,ingredient_id='t4',choices=[{'product_id':'a','denominator':1},{'product_id':'b','denominator':1}],target='100',max_parts_per_day=1,weights=[0]*6)
+    penalties=((None,0),(0,1),(0,0),(1,0),(0,0),(0,None),(0,0))
+    expected=[]
+    for days in itertools.product((0,1),repeat=7):
+        if any(penalties[i][j] is None for i,j in enumerate(days)):continue
+        total=sum(10*(j+1) for j in days)
+        expected.append((sum(penalties[i][j] for i,j in enumerate(days)),abs(total-100)))
+    result=solve(req,catalog,day_penalties=penalties)
+    v=result['variants'][0]
+    actual=tuple(day['parts'].index(1) for day in v['days'])
+    assert (sum(penalties[i][j] for i,j in enumerate(actual)),abs(Fraction(v['deviation'])))==min(expected)
+    assert not result['clinical_ready']
+    blocked=((None,None),)+penalties[1:]
+    assert solve(req,catalog,day_penalties=blocked)['variants']==[]
