@@ -53,3 +53,6 @@ Evidenzkatalog als append-only Tabellen mit zusammengesetzten Versionsschlüssel
 - Zeitraster enthält alle wirksamen Ereignisse. Nominale Solverereignisse separat aus unveränderlicher Szenariorevision; Stunde 24*j ist technische Konvention, nicht empfohlene Einnahmezeit.
 - Wissensrevisionen werden beim Abruf als Katalogreferenzen ausgegeben, nicht als Modellparameter oder historisch eingefrorene Evidenz. Keine Freigabe.
 - Kein Schemawechsel; Lernläufe sind flüchtig. Geschwindigkeit verändert ausschließlich Cursor, Rückwärtslauf ist Ablesen gespeicherter Punkte. Anzeige verwendet letzten Rasterpunkt, keine Interpolation.
+
+## AP-10
+- D: p-THYROSIM 2026 bevorzugter Recherchekandidat; keine Codeübernahme ohne geprüfte Lizenz. Dimensionsloser Benchmark statt erfundener Physiologie. Schema V6 für unveränderliche Lernläufe; aktuelle Medikationshistorie ausdrücklich nicht Snapshot.

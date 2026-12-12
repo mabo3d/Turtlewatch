@@ -49,3 +49,6 @@
 - Dimensionslose Zeit-Engine mit verzögerten Impulsen und zwei Zuständen; getrennte nominale Szenario-Zeitereignisse.
 - Wiedergabesteuerung, synchronisierte Lernkurven und Zustandsanzeige. Keine medizinische Prognose.
 - 103 pytest-, 4 Projektstruktur- und 9 JavaScript-Tests bestanden. Browser blockiert. Schema V5 unverändert.
+
+## 0.9.0 – AP-10
+Forschungsbenchmark, Prognosesperre, Kontext-API und Migration V6 für Lernlaufpersistenz; Literatur- und Lizenzprüfung dokumentiert. Keine physiologische Prognose.

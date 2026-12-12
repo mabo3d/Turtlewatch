@@ -41,3 +41,6 @@ Globalen Simulator-Schalter aktivieren, künstliche Ausgangsakte wählen und neu
 
 ### AP-09 (V0.8.0)
 Im Simulator AN, Szenario auswählen, Zeitabhängiges Lernmodell öffnen. Nur dimensionslose Modellannahmen; keine Medikamenten- oder Blutwertsimulation. Nominale Zeitereignisse separat abrufbar. Details: docs/Zeitmodell.md. Browserprüfung: python tests/browser_ap09.py (Playwright/Chromium erforderlich). Tests ausschließlich mit künstlichen Daten.
+
+### AP-10 (V0.9.0)
+Prognoseforschung: synthetischer Kalibrierungsbenchmark und gesperrte klinische Prognosen. Persistente Lernläufe per API. Siehe docs/Prognoseforschung.md.

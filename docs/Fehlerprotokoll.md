@@ -71,3 +71,8 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R035: Zeitereignisse nur nominale Tagesmengen mit technischer Stundenkonvention; keine tatsächlichen Uhrzeiten oder Mehrwirkstoffkopplung. Offen.
 - R007: Chromium erneut ERR_BLOCKED_BY_ADMINISTRATOR; echte Browser-/Mobilabnahme offen.
 - R030–R032 bleiben offen; keine Änderungen an bisherigen medizinischen Daten oder Solver.
+
+## AP-10
+- R036: Modellgleichungen und Softwarelizenz nicht vollständig verifiziert; klinische Prognose gesperrt.
+- R037: Benchmark ist kein physiologisches Modell; unabhängige klinische Daten fehlen.
+- R038: Lernlaufpersistenz nur API, Medikationskontext nicht vollständig historisch eingefroren.

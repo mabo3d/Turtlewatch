@@ -3,7 +3,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 @contextmanager
 def connection(path: Path):
@@ -48,6 +48,10 @@ def migrate(path: Path):
             from turtlewatch.simulator import DDL
             for statement in DDL: db.execute(statement)
             db.execute('PRAGMA user_version=5')
+        if version <= 5:
+            from turtlewatch.research import DDL
+            for statement in DDL: db.execute(statement)
+            db.execute('PRAGMA user_version=6')
         if db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
             raise RuntimeError('Datenbankintegritätsfehler')
     path.chmod(0o600)

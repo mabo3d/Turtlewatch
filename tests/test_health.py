@@ -25,7 +25,7 @@ def test_migration(tmp_path):
     migrate(p); migrate(p)
     with connection(p) as db:
         assert tuple(db.execute('SELECT * FROM settings').fetchone())==(1,3,7)
-        assert db.execute('PRAGMA user_version').fetchone()[0]==5
+        assert db.execute('PRAGMA user_version').fetchone()[0]==6
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
 def test_history(c):
     s=record(c); first=add(c,s); second=add(c,s,event(review='confirmed',supersedes=first['id']))

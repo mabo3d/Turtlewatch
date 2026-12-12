@@ -144,3 +144,12 @@ AP-06.16 Solver-Anbindung teilweise umgesetzt; zeitlich datierte Ereignisse offe
 - [x] 09.12 Cursorlogik separat getestet; unabhängige numerische Vergleichsrechnung bestanden.
 - [ ] Modellannahmen und Lernläufe dauerhaft speichern, medizinische Mehrkompartimentmodelle, individuelles Wirkungsnetz und Prognosen.
 - [ ] AP-08 globale Schreibsperre, Mehrwirkstoffszenarien, vollständiger Snapshot und Export weiterhin offen.
+
+## V0.9.0 – AP-10
+- [x] Kandidatenrecherche und vorläufige Lizenzprüfung dokumentiert.
+- [x] Dimensionsloser Kalibrierungsbenchmark mit Rangprüfung, Holdout und Fehlermaß.
+- [x] AP-09 Lernläufe und Annahmen persistent, Migration V6.
+- [x] Szenario-/Medikationskontext lesbar, ohne physiologische Kopplung.
+- [ ] Vollständige Modellgleichungen, Parameter und Softwarelizenz verifizieren.
+- [ ] Physiologische Modellierung, individuelle Kalibrierung, Prognoseintervalle und unabhängige klinische Validierung.
+- [ ] Browserabnahme und Persistenzoberfläche.
