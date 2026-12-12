@@ -1,0 +1,354 @@
+AP11 dev.8 – tatsächliche Prüfungen
+--- collection ---
+tests/test_absorption.py::test_independent_ode[t4-1.3]
+tests/test_absorption.py::test_independent_ode[t3-1.78]
+tests/test_absorption.py::test_multiple_events
+tests/test_absorption.py::test_api_and_plan
+tests/test_ap108.py::test_reference_and_balance[male]
+tests/test_ap108.py::test_reference_and_balance[female]
+tests/test_ap108.py::test_noisy_and_persistence
+tests/test_ap108.py::test_reference_persistence
+tests/test_ap108.py::test_chemical_coupling[henning50-t4-175-798.85]
+tests/test_ap108.py::test_chemical_coupling[henning100-t4-350-798.85]
+tests/test_ap108.py::test_chemical_coupling[thybon20-t3-70-687.43]
+tests/test_ap109.py::test_configurable_solver
+tests/test_ap109.py::test_coverage_reproducibility
+tests/test_ap109.py::test_recorded_diagnostics
+tests/test_calibration.py::test_periodic_independent_solver
+tests/test_calibration.py::test_scaled_flux_balance
+tests/test_calibration.py::test_physiological_fit
+tests/test_calibration.py::test_reject_individual_inputs
+tests/test_core.py::test_status
+tests/test_core.py::test_static
+tests/test_core.py::test_settings
+tests/test_core.py::test_validation[body0]
+tests/test_core.py::test_validation[body1]
+tests/test_core.py::test_validation[body2]
+tests/test_core.py::test_validation[body3]
+tests/test_core.py::test_validation[body4]
+tests/test_core.py::test_validation[body5]
+tests/test_core.py::test_validation[body6]
+tests/test_core.py::test_conflict
+tests/test_core.py::test_origin
+tests/test_core.py::test_content_type
+tests/test_core.py::test_persistence
+tests/test_core.py::test_future_schema
+tests/test_core.py::test_rollback
+tests/test_core.py::test_schema
+tests/test_health.py::test_migration
+tests/test_health.py::test_history
+tests/test_health.py::test_isolation
+tests/test_health.py::test_types[data0]
+tests/test_health.py::test_types[data1]
+tests/test_health.py::test_types[data2]
+tests/test_health.py::test_types[data3]
+tests/test_health.py::test_types[data4]
+tests/test_health.py::test_types[data5]
+tests/test_health.py::test_synthetic_gate[False]
+tests/test_health.py::test_synthetic_gate[1]
+tests/test_health.py::test_synthetic_gate[true]
+tests/test_health.py::test_synthetic_gate[None]
+tests/test_health.py::test_units
+tests/test_health.py::test_invalid
+tests/test_health.py::test_medication_boundary
+tests/test_health.py::test_database_constraints
+tests/test_knowledge.py::test_catalog
+tests/test_knowledge.py::test_filter
+tests/test_knowledge.py::test_release
+tests/test_knowledge.py::test_revision
+tests/test_knowledge.py::test_immutable
+tests/test_knowledge.py::test_migration_v3
+tests/test_knowledge.py::test_read_only
+tests/test_knowledge.py::test_existing_v7_catalog_extension
+tests/test_medication.py::test_catalog
+tests/test_medication.py::test_migration
+tests/test_medication.py::test_plan_projection
+tests/test_medication.py::test_entry_states
+tests/test_medication.py::test_snapshot_isolation
+tests/test_medication.py::test_invalid_entry[change0]
+tests/test_medication.py::test_invalid_entry[change1]
+tests/test_medication.py::test_invalid_entry[change2]
+tests/test_medication.py::test_invalid_entry[change3]
+tests/test_medication.py::test_invalid_entry[change4]
+tests/test_medication.py::test_invalid_entry[change5]
+tests/test_medication.py::test_invalid_plan[change0]
+tests/test_medication.py::test_invalid_plan[change1]
+tests/test_medication.py::test_invalid_plan[change2]
+tests/test_medication.py::test_invalid_plan[change3]
+tests/test_medication.py::test_invalid_plan[change4]
+tests/test_medication.py::test_invalid_plan[change5]
+tests/test_medication.py::test_assets
+tests/test_medication.py::test_plan_revision
+tests/test_medication.py::test_strict_test_flag
+tests/test_nonlinear.py::test_exact
+tests/test_nonlinear.py::test_jacobian_independent
+tests/test_nonlinear.py::test_holdout_isolation
+tests/test_nonlinear.py::test_reject[real]
+tests/test_nonlinear.py::test_reject[overlap]
+tests/test_nonlinear.py::test_reject[constant]
+tests/test_nonlinear.py::test_api
+tests/test_nonlinear.py::test_independent_grid
+tests/test_optimizer.py::test_exact
+tests/test_optimizer.py::test_independent_brute_force
+tests/test_optimizer.py::test_stock_and_loose
+tests/test_optimizer.py::test_no_solution
+tests/test_optimizer.py::test_zero
+tests/test_optimizer.py::test_day_week
+tests/test_optimizer.py::test_hypothetical
+tests/test_optimizer.py::test_invalid[change0]
+tests/test_optimizer.py::test_invalid[change1]
+tests/test_optimizer.py::test_invalid[change2]
+tests/test_optimizer.py::test_invalid[change3]
+tests/test_optimizer.py::test_invalid[change4]
+tests/test_optimizer.py::test_invalid[change5]
+tests/test_optimizer.py::test_no_mutation
+tests/test_optimizer.py::test_ui_asset
+tests/test_physiology.py::test_equilibrium
+tests/test_physiology.py::test_independent_analytic_and_quadrature
+tests/test_physiology.py::test_api
+tests/test_planning.py::test_amount_and_coffee
+tests/test_planning.py::test_duplicate
+tests/test_planning.py::test_invalid_time[2026-03-29T02:30:00+01:00]
+tests/test_planning.py::test_invalid_time[2026-12-14T08:00:00]
+tests/test_planning.py::test_invalid_time[2026-12-14T08:00:00+02:00]
+tests/test_planning.py::test_dst_fold
+tests/test_planning.py::test_scope_and_synthetic
+tests/test_planning.py::test_invalid_amount[extra0]
+tests/test_planning.py::test_invalid_amount[extra1]
+tests/test_planning.py::test_invalid_amount[extra2]
+tests/test_planning.py::test_invalid_amount[extra3]
+tests/test_planning.py::test_revisions
+tests/test_planning.py::test_migration
+tests/test_planning.py::test_time_search
+tests/test_planning.py::test_model_coupling
+tests/test_planning.py::test_local_week_totals
+tests/test_planning.py::test_search_keeps_local_day
+tests/test_planning.py::test_zero_target_no_pause_bypass
+tests/test_planning.py::test_joint_amount_time
+tests/test_planning.py::test_joint_no_overwrite_and_empty
+tests/test_planning.py::test_joint_rejects_pauses
+tests/test_planning.py::test_multi_and_workspace
+tests/test_planning.py::test_multi_duplicate
+tests/test_planning.py::test_workspace_planning_security
+tests/test_planning.py::test_multi_order_independent
+tests/test_planning.py::test_auto_hours_and_dst
+tests/test_planning.py::test_changed_optimizer_invalidates_plan
+tests/test_planning.py::test_product_spacing_boundary[henning50-henning_spacing]
+tests/test_planning.py::test_product_spacing_boundary[henning100-henning_spacing]
+tests/test_planning.py::test_product_spacing_boundary[thybon20-thybon_spacing]
+tests/test_research.py::test_exact
+tests/test_research.py::test_independent
+tests/test_research.py::test_reject[real]
+tests/test_research.py::test_reject[rank]
+tests/test_research.py::test_reject[overlap]
+tests/test_research.py::test_persist
+tests/test_research.py::test_migration
+tests/test_research.py::test_context
+tests/test_simthyr_equilibrium.py::test_cubic_and_independent_balance[1.0]
+tests/test_simthyr_equilibrium.py::test_cubic_and_independent_balance[0.5]
+tests/test_simthyr_equilibrium.py::test_stationarity_90_days
+tests/test_simthyr_equilibrium.py::test_capacity_convergence
+tests/test_simthyr_equilibrium.py::test_circadian
+tests/test_simthyr_equilibrium.py::test_persistence_and_gate
+tests/test_simthyr_port.py::test_delay_and_filter
+tests/test_simthyr_port.py::test_original_initial_units
+tests/test_simthyr_port.py::test_independent_scalar_reference
+tests/test_simthyr_port.py::test_research_gate
+tests/test_simulator.py::test_original_isolated
+tests/test_simulator.py::test_revision_restore
+tests/test_simulator.py::test_lock
+tests/test_simulator.py::test_invalid[wrong_id]
+tests/test_simulator.py::test_invalid[unit]
+tests/test_simulator.py::test_invalid[duplicate]
+tests/test_simulator.py::test_invalid[real]
+tests/test_simulator.py::test_optimizer
+tests/test_simulator.py::test_network
+tests/test_simulator.py::test_migration
+tests/test_simulator.py::test_medication_lock
+tests/test_simulator.py::test_workspace_rejects_sim_baseline
+tests/test_simulator.py::test_assets
+tests/test_systemic.py::test_independent_derivative_molar_balance
+tests/test_systemic.py::test_two_solvers_and_oral[baseline]
+tests/test_systemic.py::test_two_solvers_and_oral[unit_t4]
+tests/test_systemic.py::test_two_solvers_and_oral[unit_t3]
+tests/test_systemic.py::test_two_solvers_and_oral[unit_both]
+tests/test_systemic.py::test_long_mixed_conservation
+tests/test_systemic.py::test_exact_event_boundaries_and_no_double_absorption
+tests/test_systemic.py::test_api_revision_and_immutable_save
+tests/test_timeline.py::test_decay
+tests/test_timeline.py::test_delay
+tests/test_timeline.py::test_independent_integral[3]
+tests/test_timeline.py::test_independent_integral[5.7707801635558535]
+tests/test_timeline.py::test_independent_integral[10]
+tests/test_timeline.py::test_superposition
+tests/test_timeline.py::test_grid_invariance
+tests/test_timeline.py::test_invalid[change0]
+tests/test_timeline.py::test_invalid[change1]
+tests/test_timeline.py::test_invalid[change2]
+tests/test_timeline.py::test_invalid[change3]
+tests/test_timeline.py::test_invalid[change4]
+tests/test_timeline.py::test_api
+tests/test_ui.py::test_ui_assets
+
+189 tests collected in 2.23s
+
+--- g1 ---
+..................................                                       [100%]
+34 passed in 12.33s
+
+--- g2 ---
+...............................................................          [100%]
+63 passed in 16.25s
+
+--- g3 ---
+.........................................                                [100%]
+41 passed in 8.08s
+
+--- g4 ---
+...................................
+--- g5 ---
+...                                                                      [100%]
+3 passed in 8.89s
+
+--- js ---
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: calibration cursor picks the last available sample
+ok 1 - calibration cursor picks the last available sample
+  ---
+  duration_ms: 1.117764
+  type: 'test'
+  ...
+# Subtest: step and bounds
+ok 2 - step and bounds
+  ---
+  duration_ms: 4.160366
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 3 - decimal step
+  ---
+  duration_ms: 0.292892
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 4 - invalid inputs
+  ---
+  duration_ms: 3.241756
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 5 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 7.744391
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 6 - independent mode preserves old separate controls
+  ---
+  duration_ms: 0.830171
+  type: 'test'
+  ...
+# Subtest: local calendar groups and sorts without converting to browser timezone
+ok 7 - local calendar groups and sorts without converting to browser timezone
+  ---
+  duration_ms: 20.225526
+  type: 'test'
+  ...
+# Subtest: DST fold retains both entries
+ok 8 - DST fold retains both entries
+  ---
+  duration_ms: 1.68522
+  type: 'test'
+  ...
+# Subtest: seven days include empty days and year transition
+ok 9 - seven days include empty days and year transition
+  ---
+  duration_ms: 0.67928
+  type: 'test'
+  ...
+# Subtest: planning calendar time follows elapsed UTC through DST
+ok 10 - planning calendar time follows elapsed UTC through DST
+  ---
+  duration_ms: 21.634859
+  type: 'test'
+  ...
+# Subtest: automatic and explicit patterns remain mutually exclusive
+ok 11 - automatic and explicit patterns remain mutually exclusive
+  ---
+  duration_ms: 1.251322
+  type: 'test'
+  ...
+# Subtest: variant summary counts shared times only once
+ok 12 - variant summary counts shared times only once
+  ---
+  duration_ms: 0.207813
+  type: 'test'
+  ...
+# Subtest: all language levels retain counts and safety warning
+ok 13 - all language levels retain counts and safety warning
+  ---
+  duration_ms: 0.39106
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 14 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 4.065666
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 15 - reject invalid target
+  ---
+  duration_ms: 0.748059
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 16 - initial state and notifications
+  ---
+  duration_ms: 4.351913
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 17 - independent stores and retained keys
+  ---
+  duration_ms: 0.551827
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 18 - speed affects cursor only
+  ---
+  duration_ms: 1.904523
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 19 - reverse selects existing samples
+  ---
+  duration_ms: 0.228929
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 440.692557
+
+--- structure ---
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.011s
+
+OK
+
+g4: Werkzeug-Zeitlimit, keine vollständige Zusammenfassung; nicht als bestanden gezählt. AP108 nicht ausgeführt. Browser/Mobil/ARM nicht erneut geprüft. Keine medizinische Validierung.

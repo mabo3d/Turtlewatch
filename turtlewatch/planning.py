@@ -22,7 +22,14 @@ for op in ('UPDATE','DELETE'):
     DDL.append(f"CREATE TRIGGER planning_{op.lower()} BEFORE {op} ON planning_revision BEGIN SELECT RAISE(ABORT,'append only'); END")
 ETA='https://pmc.ncbi.nlm.nih.gov/articles/PMC12323320/'
 THYBON='https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning/'
-RULE_VERSION='AP11-research-1'
+RULE_VERSION='AP11-research-2'
+# Source-specific, conservative research screening only. Generic event categories
+# do not establish the chemical identity of a concomitant preparation.
+PRODUCT_SOURCES={
+    'henning50':'https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-50',
+    'henning100':'https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-100',
+    'thybon20':THYBON,
+}
 class Event(Strict):
     kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other']
     at: str = Field(max_length=40)
@@ -77,8 +84,8 @@ def evaluate(db,sid,body):
             minutes=(u-t).total_seconds()/60; k=b['kind']; pair=[a['index'],b['index']]
             if a['ingredient']=='t4' and k=='coffee' and 0<=minutes<60:
                 conflict('coffee',pair,'LT4/Kaffee: Leitlinienabstand im Forschungscheck unterschritten',ETA,'evidence')
-            if a['ingredient']=='t3' and k in ('calcium','iron','antacid') and 0<=minutes<120:
-                conflict('thybon_spacing',pair,'Thybon: Abstand prüfen; Kategorie muss konkret bestätigt werden',THYBON,'evidence')
+            if a['product_id'] in PRODUCT_SOURCES and k in ('calcium','iron','antacid') and 0<=minutes<120:
+                conflict('thybon_spacing' if a['product_id']=='thybon20' else 'henning_spacing',pair,'Präparatspezifischer Prüfhinweis: Mindestabstand für Calciumcarbonat, eisenhaltige Arzneimittel oder aluminiumhaltige Antazida möglicherweise unterschritten; konkrete Substanz bestätigen',PRODUCT_SOURCES[a['product_id']],'evidence')
             if k in ('calcium','iron','antacid','magnesium','ppi','meal','other') and abs(minutes)<=1440:
                 conflict('unresolved_context',pair,'Konkrete Substanz, Bedingungen und vollständige Wechselwirkungsprüfung fehlen',ETA if a['ingredient']=='t4' else THYBON)
             if k=='biotin':

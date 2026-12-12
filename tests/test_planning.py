@@ -190,3 +190,12 @@ def test_changed_optimizer_invalidates_plan(setup):
     assert 'planning' not in a.json()['payload'] and 'planning_invalidated' in a.json()['payload']
     assert c.post(u+'/3/model-run',json={'synthetic':True,'confirm_chemical_assumptions':True}).status_code==422
     assert c.get(v+'/revisions').json()[1]['payload']['planning']['selected']==0
+
+@pytest.mark.parametrize('pid,code',[('henning50','henning_spacing'),('henning100','henning_spacing'),('thybon20','thybon_spacing')])
+def test_product_spacing_boundary(setup,pid,code):
+    c,p,r,s=setup
+    for at,expected in [('2026-12-14T09:59:00+01:00',True),('2026-12-14T10:00:00+01:00',False)]:
+        a=c.post(url(s),json=body(event(product_id=pid),event('calcium',at))).json()
+        assert any(x['code']==code for x in a['conflicts'])==expected
+        assert any(x['code']=='unresolved_context' for x in a['conflicts'])
+        assert not a['clinical_ready']

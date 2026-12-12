@@ -42,3 +42,10 @@ export function scheduleInput(mode, hours, text){
  return {schedules:text.trim().split(/\n/).filter(Boolean).map(s=>s.trim().split(/\s+/)),automatic_hours:[]};
 }
 export function variantSummary(v){return {amounts:v.nominal_totals_ug||{},events:(v.events||[]).filter(e=>e.kind==='medication').length,times:new Set((v.events||[]).filter(e=>e.kind==='medication').map(e=>e.utc)).size,conflicts:(v.conflicts||[]).length,consumption:v.consumption_half_units||{}};}
+
+// Presentation only: keep numerical results and safety classification identical across levels.
+export function variantExplanation(v,level=2){
+ const s=variantSummary(v), n=s.conflicts;
+ const words={1:`${s.times} Einnahmezeitpunkte · ${n} Prüfhinweise`,2:`${s.times} Einnahmezeitpunkte · ${n} Konflikte/Hinweise`,3:`${s.times} distinkte UTC-Einnahmezeitpunkte · ${n} regelbasierte Befunde`};
+ return `${(words[level]||words[2])} · keine medizinische Freigabe`;
+}
