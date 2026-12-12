@@ -69,3 +69,6 @@ Originalquelltext über GitHub eingesehen; deterministische PT1/PT0-Regelkreis-T
 - SimThyr-Gleichgewichtskubik und unabhängige Bilanz, stationäre Initialisierung, zirkadianes TRH, 90-Tage-Test.
 - Forschungsdialog mit Zeitraffer, drei Kurven und textuellem Wirkungsnetz, persistente revisionsbezogene Läufe; Schema V6 bleibt erhalten.
 - LT4/LT3-Recherche ohne ungeprüfte Kopplung. Medizinische Prognose gesperrt. Browserabnahme blockiert, Pascal-Originalvergleich offen.
+
+## V0.9.5 – AP-10.5
+Isolierte analytische orale LT4/LT3-Aufnahmebilanz, lesender Szenarioplanadapter, Simulatorbereich mit separatem Zeitplayer. Keine systemische oder klinische Kopplung. Schema V6 unverändert.

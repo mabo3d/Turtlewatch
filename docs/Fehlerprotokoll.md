@@ -93,3 +93,9 @@ R045: vollständiger Originaldownload/Compiler fehlen; kein Pascal-Referenzlauf.
 
 ## AP-10.4
 R047 teilweise: Originalkubik und Forschungsoberfläche implementiert; Original-Preview nicht exakt übernommen, Arzneimittelkoppelung und klinische Validierung offen. R048: stationäre Initialisierung und TRH-Startphase sind dokumentierte Abweichungen vom Original; keine Originalbinärvergleichsdaten. R049: getrennte Player, stündliche Abtastung, textuelles statt grafisch interaktives Wirkungsnetz; keine individuelle Kalibrierung. R050: Forschungsläufe kontextgebunden, keine Datenübernahme aus Szenario und kein Export/Löschung/Quoten. R007 weiterhin: Chromium Page.goto ERR_BLOCKED_BY_ADMINISTRATOR; keine UI-Abnahme. R045 und R037 bleiben offen.
+
+### AP-10.5
+- R051: Julia-Softwarelizenz nicht nachgewiesen; keine Übernahme fremden Programmcodes. Original-Python-Version 2026 nicht geprüft.
+- R052: Systemische Verteilung, Elimination und Modellkompatibilität nicht validiert; Kopplung gesperrt.
+- R053: Nominale Mengen und technische Tagesgrenzen, keine tatsächlichen Einnahmezeiten. Keine präparatspezifische Bioverfügbarkeit oder Salz/Base-Umrechnung.
+- R054: Aufnahme-Player ohne persistente Läufe, separater Cursor; lineare Kurvenverbindung kann Ereignissprünge optisch glätten. Browserabnahme offen.

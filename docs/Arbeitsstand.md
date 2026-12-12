@@ -175,3 +175,9 @@ Teilweise: Quelltexte und Lizenz eingesehen, deterministischer Regelkreis portie
 - [x] Browserdialog, Kurven, textuelles Wirkungsnetz, Zeitraffer (Implementierung; Browserabnahme offen).
 - [x] LT4/LT3-Literatur nachrecherchiert; keine nicht belegte Kopplung.
 - [ ] Pascal-Originalvergleich, Original-Preview-Äquivalenz, individuelle Kalibrierung, klinische Validierung, Medikamentenkopplung, global synchroner Player, Browserabnahme, Export.
+
+### AP-10.5 / V0.9.5
+- Aufnahmegleichungen und Repository-Parameter recherchiert; isolierte LT4/LT3-Bilanz analytisch implementiert und unabhängig per ODE geprüft.
+- Nominale Optimierervarianten aus unveränderlichen Szenariorevisionen lesend angebunden; Zeitpunkte sind technische Tagesgrenzen. Hypothetische Teilungen werden abgelehnt.
+- Browserbereich mit separatem Zeitplayer implementiert; Browserabnahme offen.
+- Vollständige systemische Verteilung, Elimination, Rückkopplung, Originalreferenztrajektorien und klinische Validierung offen. Kein physiologischer Hybrid aus SimThyr und p-THYROSIM.

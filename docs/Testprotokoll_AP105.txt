@@ -1,0 +1,4 @@
+........................................................................ [ 52%]
+................................................................         [100%]
+136 passed in 7.64s
+Projektstruktur: 4 bestanden; npm: 9 bestanden; node --check absorption.js erfolgreich. Browser nicht erneut ausgeführt; Originalsoftware nicht ausgeführt.

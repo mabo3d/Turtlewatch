@@ -56,3 +56,6 @@ Deterministischer SimThyr-Teilport mit BSD-Hinweisen und Original-Standardparame
 
 ### V0.9.4 – SimThyr-Forschung
 Simulator einschalten, gespeichertes Test-Szenario auswählen und „SimThyr – physiologisches Forschungsmodell“ öffnen. Modellparameter, Kurven, Zeitraffer und persistente Läufe sind getrennt von tatsächlichen Labor- und Medikamentendaten. Keine klinische Prognose. Details: docs/SimThyr_AP104.md. Browserabnahme offen.
+
+### AP-10.5: orale Aufnahme (Forschung)
+Im Simulator den Bereich LT4/LT3 öffnen. Einheitsimpuls oder gespeicherte mathematische Wochenvariante berechnen. Details: docs/Pharmakokinetik_AP105.md. Keine Blutwertprognose, keine medizinische Freigabe.

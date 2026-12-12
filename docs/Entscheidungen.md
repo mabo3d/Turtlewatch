@@ -71,3 +71,6 @@ Originales diskretes 100-s-Verfahren statt neuer ODE-Näherung; feste Szenarien 
 
 ## AP-10.4
 Originalkubik mit numpy.roots, unabhängige Bilanz mit brentq; vollständig stationäre Initialisierung statt partieller Originalvorschau. 100-s-Originalraster, stündliche Ausgabe, feste Kapazitäten, maximal 90 Tage. Tagesrhythmus ohne Rauschen; keine individuelle Restfunktionsschätzung. Neue API nutzt vorhandene research_run-Tabelle; Szenario- und Quellenrevisionen als Kontext, nicht als numerische Eingaben. Eigener Player nutzt bestehende Cursorfunktionen. Keine Medikamentenkopplung ohne verifiziertes Gesamtkörpermodell.
+
+### AP-10.5
+Eigenständige analytische Lösung der dokumentierten Zweipool-Bilanz, kein kopierter Julia-Code. Repository-Standardwerte einschließlich Verlustskalierung bleiben fest. Nominale µg statt Salz/Base- oder Molumrechnung. Kumulierte Aufnahme ist kein Plasmazustand. Separater Player, Viertelstunden-Ausgabe plus Ereigniszeitpunkte; maximal 336 h und 100 Ereignisse. Optimierervariante: einmalige Woche plus 24 h Nachlauf nach Wochenende, kein automatisch wiederholtes Regime. Keine Änderung der Akte, keine neue Migration.

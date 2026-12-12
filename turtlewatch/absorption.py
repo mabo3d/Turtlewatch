@@ -1,0 +1,70 @@
+"""Independent mathematical implementation of documented two-pool oral balance.
+No Julia source copied; no systemic PK or clinical forecast.
+"""
+import math
+from typing import Literal
+from fractions import Fraction
+from pydantic import BaseModel, ConfigDict, StrictBool, Field
+from fastapi import APIRouter, HTTPException
+from turtlewatch.db import connection
+from turtlewatch.simulator import workspace, revision
+
+MODEL='thyrosim-oral-balance-research/1'
+SOURCE='https://github.com/biona001/Thyrosim.jl/blob/master/src/thyrosim_odes.jl'
+BLOB='1b4fc24abd99981af5fb2e636128e055fccc1dea'
+RATES={'t4':(1.3,.88,.12*.88),'t3':(1.78,.88,.12*.88)}
+class Strict(BaseModel):
+    model_config=ConfigDict(extra='forbid',strict=True,allow_inf_nan=False)
+class Event(Strict):
+    hour:float=Field(ge=0,le=336)
+    amount:float=Field(ge=0,le=10000)
+    ingredient:Literal['t4','t3']
+class Request(Strict):
+    synthetic:StrictBool
+    duration:float=Field(gt=0,le=336)
+    events:list[Event]=Field(max_length=100)
+class PlanRequest(Strict):
+    synthetic:StrictBool
+    variant:int=Field(ge=0,le=2)
+
+def impulse(t,ingredient):
+    d,a,e=RATES[ingredient]; k=a+e
+    pill=math.exp(-d*t)
+    gut=d/(d-k)*(math.exp(-k*t)-pill)
+    processed=max(0.,1-pill-gut)
+    return pill,gut,processed*a/k,processed*e/k
+
+def run(body):
+    if not body.synthetic or any(e.hour>body.duration for e in body.events):
+        raise ValueError('Nur künstliche Ereignisse innerhalb des Zeitraums')
+    times=sorted({0.,body.duration,*[i/4 for i in range(1,math.ceil(body.duration*4))],*[e.hour for e in body.events]})
+    points=[]
+    for t in times:
+        row={'hour':t}
+        for drug in RATES:
+            events=[e for e in body.events if e.ingredient==drug and e.hour<=t]
+            vals=[0.,0.,0.,0.]
+            for e in events:
+                for i,v in enumerate(impulse(t-e.hour,drug)):vals[i]+=e.amount*v
+            total=sum(e.amount for e in events)
+            row[drug]=dict(zip(('pill','gut','absorbed','loss'),vals))|{'input':total,'balance_error':sum(vals)-total}
+        points.append(row)
+    return {'model':MODEL,'synthetic':True,'clinical_ready':False,'forecast':None,'unit':'nominal µg','source':SOURCE,'source_blob':BLOB,'rates_per_hour':RATES,'assumptions':body.model_dump(),'points':points,'limitations':['Nominale Masse, keine Salz/Base-Umrechnung','Aufnahme kumulativ, keine Plasmakonzentration','Keine systemische Verteilung, Elimination oder SimThyr-Kopplung','Repository-Parameter, keine individuelle Bioverfügbarkeit','Keine Einnahmeempfehlung']}
+
+def router(path):
+    r=APIRouter(prefix='/api/v1/research')
+    @r.post('/oral-absorption')
+    def calculate(body:Request):
+        try:return run(body)
+        except ValueError as e:raise HTTPException(422,str(e)) from e
+    @r.post('/oral-absorption/{sid}/{rev}')
+    def plan(sid:str,rev:int,body:PlanRequest):
+        if not body.synthetic:raise HTTPException(422,'Nur künstliche Daten')
+        with connection(path) as db:
+            workspace(db,sid); p=revision(db,sid,rev)['payload']
+        opt=p.get('optimizer') or {};result=p.get('result') or {}; variants=result.get('variants',[])
+        if body.variant>=len(variants) or opt.get('ingredient_id') not in RATES or result.get('hypothetical'):
+            raise HTTPException(422,'Keine passende bestätigte mathematische Variante')
+        events=[Event(hour=float(i*24),amount=float(Fraction(d['nominal'])),ingredient=opt['ingredient_id']) for i,d in enumerate(variants[body.variant]['days'])]
+        return calculate(Request(synthetic=True,duration=192.,events=events))|{'context':{'workspace_id':sid,'revision':rev,'variant':body.variant,'timing':'Technische Tagesgrenzen, keine tatsächlichen Einnahmezeitpunkte'}}
+    return r
