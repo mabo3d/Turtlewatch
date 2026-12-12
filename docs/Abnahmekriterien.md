@@ -1,0 +1,25 @@
+# Abnahmekatalog (geplant, nicht ausgeführt)
+| ID | AP | Test und erwartetes Ergebnis |
+|---|---|---|
+| T01 | 08 | Simulator an, Werte ändern, aus: reale Daten exakt unverändert, Wiedergabe stoppt, Szenario gepuffert. |
+| T02 | 05 | Wirkstoff wechseln: kompatible Stärken und Einheit; alte inkompatible Auswahl entfällt. |
+| T03 | 06 | Teilbarkeit ändern: Grafik, nominale Teilmenge und Ergebnis synchron; unbestätigte Teilung nicht freigabefähig. |
+| T04 | 06 | Tages-/Wochenwechsel: 7 Tagesmengen ergeben exakt die Wochensumme; Durchschnitt = Summe/7; bei Soll 0 relative Abweichung undefiniert. |
+| T05 | 06 | Mehrere Stärken: nur erlaubte Teile, unlösbare Vorgaben explizit melden. |
+| T06 | 06,11 | Pausen ohne medizinische Grundlage nicht freigabefähig. |
+| T07 | 04,08 | Regleränderung aktualisiert alle abhängigen Anzeigen, keine veralteten Ergebnisse. |
+| T08 | 09 | Identischer Modellzeitpunkt bei verschiedenen Wiedergabegeschwindigkeiten liefert identische Zustände; Rückwärts zeigt gespeicherte Zustände. |
+| T09 | 10 | Fehlendes Modell/fehlende Validierung: keine als validiert ausgegebenen Zahlen, klare Statusanzeige. |
+| T10 | 16 | Speichern, ändern, verwerfen: letzter bestätigter Stand exakt wiederhergestellt. |
+| T11 | 12 | Doppelte und widersprüchliche Dokumente erkennen, Originalbytes unverändert. |
+| T12 | 12 | Unsichere klinische OCR-Daten nicht als bestätigt übernehmen. |
+| T13 | 04,14 | Sprachstufenwechsel verändert keine Fakten, Zahlen oder Sicherheitswarnungen. |
+| T14 | 15 | Bericht trennt reale und hypothetische Daten eindeutig. |
+| T15 | 11 | Therapieänderung ohne ärztliche Bestätigung wird nicht in realen Plan übernommen. |
+| T16 | 02,03 | Schema-Migration erhält vorhandene Daten; Fehler führt zu kontrolliertem Abbruch. |
+| T17 | 16 | Verschlüsselte Sicherung wiederherstellen; falsches Passwort oder manipulierte Datei wird abgewiesen. |
+| T18 | 10 | Kalibrierung und unabhängige Validierung getrennt, Vorhersagefehler dokumentiert; Freigabe nur nach fachlich festgelegten Kriterien. |
+| T19 | 04 | Bedienung ohne Farberkennung möglich; mobile Darstellung ohne abgeschnittene Bedienelemente. |
+| T20 | 17 | Regression: alle relevanten früheren Tests erneut ausführen und Ergebnisse versionieren. |
+
+Numerische Prognosetoleranzen, Performancegrenzen und klinische Akzeptanzschwellen bleiben offen; keine erfundenen Grenzwerte. Jeder Test erhält bei Durchführung Version, Eingaben, Ist-Ergebnis und Status.

@@ -1,0 +1,13 @@
+# Entscheidungsregister
+- D01: Ein zentraler Medikamenten-, Mengen- und Optimierungsdienst; keine doppelten Rechner.
+- D02: Gemeinsame Modell-Engine, getrennte wissenschaftliche und klinische Freigaben.
+- D03: Eingangsgrößen, berechnete Ausgänge und gesperrte Werte unterscheiden.
+- D04: Bestätigter Speicherstand und Zwischensicherung getrennt.
+- D05: Gemeinsame Quellenverwaltung und zentraler Bestätigungsprozess für importierte Daten.
+- D06: Datenschutz und Tests ab AP-02; abschließende Systemtests zusätzlich.
+- D07: Medizinische Sicherheit vor mathematischer Optimierung; keine automatische Therapieänderung.
+- D08: Lokales Git, main, Tags v0.2 und v0.2.1; kein Remote eingerichtet. Organisatorische Entscheidung, bei Bedarf änderbar.
+- O01: Wissenschaftliches Modell, Lizenz und Validierungsdaten offen (AP-07/10).
+- O02: Dosierungs-/Intervallgrenzen und Prognosetoleranzen offen (AP-06/10/11).
+- O03: Raspberry-Pi-Zielhardware und Leistungsgrenzen offen (AP-02/17).
+- O04: Medizinprodukterechtliche Einordnung offen (AP-17, frühzeitig prüfen).
