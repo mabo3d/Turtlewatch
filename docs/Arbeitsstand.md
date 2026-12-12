@@ -153,3 +153,9 @@ AP-06.16 Solver-Anbindung teilweise umgesetzt; zeitlich datierte Ereignisse offe
 - [ ] Vollständige Modellgleichungen, Parameter und Softwarelizenz verifizieren.
 - [ ] Physiologische Modellierung, individuelle Kalibrierung, Prognoseintervalle und unabhängige klinische Validierung.
 - [ ] Browserabnahme und Persistenzoberfläche.
+
+## V0.9.1 – AP-10.1
+- [x] Erneute Quellen-/Lizenzrecherche; SimThyr als Alternative identifiziert.
+- [x] Nichtlinearer dimensionsloser Benchmark, lokale Sensitivität, SVD-Rang, approximative Unsicherheit, chronologischer Holdout; unabhängige numerische Tests.
+- [ ] Originalcode 2026, vollständige Gleichungen, Parameter, Anfangszustände, Referenztrajektorien und Nutzungsrechte nicht verifiziert.
+- [ ] Physiologische Integration, LT4/LT3-Kopplung, individuelle Kalibrierung, klinische Validierung und Browserabnahme bleiben offen.

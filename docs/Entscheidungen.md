@@ -56,3 +56,9 @@ Evidenzkatalog als append-only Tabellen mit zusammengesetzten Versionsschlüssel
 
 ## AP-10
 - D: p-THYROSIM 2026 bevorzugter Recherchekandidat; keine Codeübernahme ohne geprüfte Lizenz. Dimensionsloser Benchmark statt erfundener Physiologie. Schema V6 für unveränderliche Lernläufe; aktuelle Medikationshistorie ausdrücklich nicht Snapshot.
+
+## AP-10.1
+- Kein Fremdcode übernommen. SimThyr BSD laut Projektseite, konkrete Version noch zu prüfen.
+- Eigenständiger dimensionsloser Exponentialbenchmark mit SciPy least_squares, vier Starts, technischen Schranken und analytischem Jacobian. Keine globale Optimalitätsgarantie.
+- Lokale SVD-Rangprüfung und approximative t-Intervalle unter IID-Normalannahme; bei aktiven Grenzen oder schlechter Kondition keine Kovarianz/Intervalle. Keine klinische Interpretation.
+- NumPy/SciPy als neue feste direkte Abhängigkeiten; ARM-Installation nicht geprüft. Schema V6 unverändert, API ohne Speicherung.

@@ -52,3 +52,8 @@
 
 ## 0.9.0 – AP-10
 Forschungsbenchmark, Prognosesperre, Kontext-API und Migration V6 für Lernlaufpersistenz; Literatur- und Lizenzprüfung dokumentiert. Keine physiologische Prognose.
+
+## 0.9.1 – AP-10.1
+- Nichtlinearer synthetischer Forschungsbenchmark mit Sensitivitätsmatrix, SVD, lokaler Kovarianz und chronologischer Prüfung.
+- Neue Modell-/Lizenzrecherche; physiologische Integration weiterhin gesperrt.
+- Neue API POST /api/v1/research/nonlinear-benchmark; Schema V6 unverändert.

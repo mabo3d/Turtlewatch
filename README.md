@@ -44,3 +44,6 @@ Im Simulator AN, Szenario auswählen, Zeitabhängiges Lernmodell öffnen. Nur di
 
 ### AP-10 (V0.9.0)
 Prognoseforschung: synthetischer Kalibrierungsbenchmark und gesperrte klinische Prognosen. Persistente Lernläufe per API. Siehe docs/Prognoseforschung.md.
+
+### AP-10.1 (V0.9.1)
+POST `/api/v1/research/nonlinear-benchmark` akzeptiert ausschließlich synthetische dimensionslose Daten (`synthetic: true`, `train`, `holdout`, jeweils `time` und `value`). Siehe docs/Modellintegration.md. Kein medizinisches Modell, keine persönliche Prognose. Neue Abhängigkeiten NumPy/SciPy. Kein neuer Browserdialog.

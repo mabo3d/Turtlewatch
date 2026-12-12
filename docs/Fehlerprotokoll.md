@@ -76,3 +76,10 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R036: Modellgleichungen und Softwarelizenz nicht vollständig verifiziert; klinische Prognose gesperrt.
 - R037: Benchmark ist kein physiologisches Modell; unabhängige klinische Daten fehlen.
 - R038: Lernlaufpersistenz nur API, Medikationskontext nicht vollständig historisch eingefroren.
+
+## AP-10.1
+- R036 weiterhin offen: Kurzlink p-THYROSIM 2026 nicht abrufbar, keine eindeutige Lizenz des sichtbaren Julia-Repositories.
+- R037 weiterhin offen: keine klinische Validierung.
+- R039 neu: lokale Identifizierbarkeit und linearisierte Unsicherheit des Benchmarks sind keine globale Identifizierbarkeit oder empirisch validierte Intervallabdeckung.
+- R040 neu: SciPy/NumPy auf Raspberry Pi und frischer Installation nicht geprüft.
+- R041 neu: kein eigener Browserdialog oder persistenter Lauf für nichtlinearen Benchmark.
