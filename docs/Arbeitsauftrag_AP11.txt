@@ -1,0 +1,556 @@
+Turtlewatch – AP-11 Individuelle Einnahmeplanung und medizinisch begründete Handlungsoptionen
+
+1. Arbeitsauftrag
+
+Bearbeite AP-11 vollständig auf Grundlage des Projektarchivs:
+
+Turtlewatch_AP109_V0.9.9.zip
+
+Zielversion: V0.10.0
+
+Berücksichtige die hinterlegte Projektanweisung, die Projektreferenz, das konsolidierte Lastenheft, sämtliche bisherigen Implementierungen, Entwicklungsentscheidungen, Fehlerprotokolle und offenen wissenschaftlichen Validierungsaufgaben.
+
+Führe die tatsächliche Implementierung durch. Erstelle nicht lediglich Konzepte, Vorschläge oder Arbeitslisten.
+
+2. Ausgangsstand
+
+* Projektversion V0.9.9
+* Git-Commit: f39655c
+* Datenbankschema V6
+* 174 bisher bestandene automatisierte Einzeltests
+* Medikamentenverwaltung
+* Tablettenteilungs- und Optimierungsrechner
+* Physiologische Forschungsmodelle
+* Systemische LT4-/LT3-Pharmakokinetik
+* THYROSIM- und p-THYROSIM-Forschungsrekonstruktion
+* Physiologische Modellkalibrierung
+* Anthropometrische Forschungsmodelle
+* Chemische Wirkstoffäquivalenz für drei vorhandene Schilddrüsenpräparate
+* Zeitraffersimulation und gemeinsamer Zeitcursor
+* Persistente Szenarien und Forschungsläufe
+* Aktive medizinische Freigabesperre
+
+Prüfe diese Angaben anhand des tatsächlichen Projektarchivs.
+
+3. Entwicklungsgrundsätze
+
+Erhalte sämtliche bisherigen Funktionen, Einstellungen, Datenstrukturen, Dateien, Schnittstellen, Datenbankmigrationen und die vollständige Git-Historie.
+
+Vermeide redundante Berechnungen und parallele Datenbestände. Verwende vorhandene Module und eine gemeinsame Datenbasis.
+
+Prüfe bestehende und neue Anforderungen auf Dubletten, Widersprüche, Abhängigkeiten und Sicherheitsrisiken.
+
+Nutze weiterhin die vorhandene technische Architektur:
+
+* HTML, CSS und JavaScript
+* Python und FastAPI
+* SQLite
+* NumPy und SciPy
+* Vorhandene Optimierungsverfahren
+* SVG-basierte Visualisierungen
+* Responsive Browseroberfläche
+* Raspberry-Pi-Kompatibilität
+
+Trenne reale, verordnete, geplante, tatsächliche und simulierte Daten strikt voneinander.
+
+Die bisherige Beschränkung auf künstliche Testdaten bleibt bestehen, solange Datenschutz, Datensicherheit und medizinische Freigabe nicht ausreichend umgesetzt sind.
+
+AP-11.01 – Ausgangsstand und Anforderungen prüfen
+
+* Vollständiges Projektarchiv entpacken.
+* Git-Historie, Versionsstand und Integrität prüfen.
+* Vorhandene Medikamentenverwaltung, Tablettenoptimierung, Simulatoren und Wissensdatenbank analysieren.
+* Projektanforderungen mit dem tatsächlich implementierten Zustand abgleichen.
+* Offene Aufgaben aus vorherigen Arbeitspaketen erhalten.
+* Abhängigkeiten zu AP-12 bis AP-17 berücksichtigen.
+* Konkrete Implementierungs- und Abnahmekriterien festlegen.
+
+AP-11.02 – Medizinische Recherche und Wissensdatenbank
+
+Recherchiere aktuelle Fachinformationen, Leitlinien, Herstellerinformationen und wissenschaftliche Studien zu Einnahmebedingungen und Wechselwirkungen.
+
+Berücksichtige insbesondere:
+
+* Levothyroxin (LT4)
+* Liothyronin (LT3)
+* Kombinationsbehandlungen
+* Calcium
+* Eisen
+* Magnesium
+* Protonenpumpenhemmer
+* Antazida
+* Nahrung und Getränke
+* Kaffee
+* Nahrungsergänzungsmittel
+* Biotin und Laborwertverfälschungen
+* Weitere wissenschaftlich belegte Einflussgrößen
+
+Erfasse präparatspezifisch:
+
+* Einnahmebedingungen
+* Nüchternzeiten
+* Mindestabstände
+* Wechselwirkungen
+* Aufnahmehemmung
+* Zeitabhängigkeit
+* Wirkungsdauer
+* Besondere Warnhinweise
+* Kontraindikationen
+* Voraussetzungen für Einnahmepausen
+* Quellen, Versionsstände und Evidenzqualität
+
+Unterscheide pharmakokinetische, pharmakodynamische und laboranalytische Wechselwirkungen.
+
+Verwende keine erfundenen Zeitparameter oder pauschalen Wirkungsfaktoren.
+
+Erweitere die vorhandene Wissensdatenbank versioniert und nachvollziehbar.
+
+AP-11.03 – Medikamentenübergreifende Einnahmeplanung
+
+Implementiere eine gemeinsame Tages- und Wochenplanung für mehrere Medikamente, Wirkstoffe und Nahrungsergänzungsmittel.
+
+Berücksichtige:
+
+* Individuelle Einnahmezeiten
+* Unterschiedliche Tagesdosierungen
+* Wochentage
+* Mehrfache tägliche Einnahmen
+* Wiederkehrende Einnahmeintervalle
+* Beginn und Ende einer Einnahmephase
+* Verordnete Einnahmen
+* Geplante Einnahmen
+* Tatsächliche Einnahmen
+* Ausgelassene Einnahmen
+* Simulierte Einnahmen
+* Ärztlich bestätigte Einnahmepausen
+* Mahlzeiten und Getränke
+* Individuelle Tagesabläufe
+* Schlafens- und Aufstehzeiten
+* Gesperrte Einnahmezeitpunkte
+
+Unterstütze unterschiedliche Tages- und Wochenmuster sowie zeitlich begrenzte Dosierungsänderungen.
+
+Berücksichtige lokale Zeitzonen, Datumswechsel und Sommerzeit.
+
+Verhindere eine unbeabsichtigte Änderung vorhandener Verordnungen.
+
+AP-11.04 – Einnahmekonflikte und Wechselwirkungen
+
+Entwickle eine regelbasierte Konfliktprüfung für den gesamten Einnahmeplan.
+
+Erkenne:
+
+* Zeitliche Überschneidungen
+* Unzureichende Einnahmeabstände
+* Widersprüchliche Einnahmebedingungen
+* Mögliche Resorptionshemmungen
+* Medikamentenwechselwirkungen
+* Konflikte mit Mahlzeiten
+* Konflikte mit Laboruntersuchungen
+* Unzulässige Tablettenteilungen
+* Unzulässige Einnahmepausen
+* Fehlende oder widersprüchliche Informationen
+
+Unterscheide:
+
+1. Harte, verbindliche Sicherheitsbedingungen.
+2. Wissenschaftlich belegte Einnahmebedingungen.
+3. Ärztlich bestätigte individuelle Vorgaben.
+4. Nachrangige Optimierungswünsche.
+5. Unsichere oder nicht ausreichend belegte Zusammenhänge.
+
+Zeige zu jedem Konflikt Ursache, betroffene Medikamente, Zeitpunkt, Schweregrad, Quellen und mögliche Lösungsoptionen.
+
+Fehlende Informationen dürfen nicht automatisch als Unbedenklichkeit interpretiert werden.
+
+AP-11.05 – Tablettenteilung und Wirkstoffoptimierung
+
+Integriere den bereits vorhandenen Tablettenteilungs- und Optimierungsrechner vollständig in die Einnahmeplanung.
+
+Erhalte:
+
+* Wirkstoffauswahl per Dropdown
+* Präparateauswahl per Dropdown
+* Auswahl verfügbarer Tablettenstärken
+* Kombinierbarkeit mehrerer Präparate
+* Anklickbare und geometrisch dargestellte Tablettenteilung
+* Tages- und Wochenwirkstoffmengen
+* Automatische Neuberechnung
+* Vorratsverwaltung
+* Teilstückverwaltung
+* Abweichungsberechnung
+* Gewichtbare Optimierungsziele
+
+Berücksichtige bei der Optimierung:
+
+* Bestätigte präparatspezifische Teilbarkeit
+* Verordnete Sollwirkstoffmenge
+* Nominale Wirkstoffmenge
+* Chemische Wirkstoffäquivalenz
+* Anzahl ganzer Tabletten
+* Anzahl benötigter Teilstücke
+* Teilungsaufwand
+* Reststücke
+* Vorräte
+* Einnahmehäufigkeit
+* Wirkstoffschwankungen
+* Wissenschaftlich zulässige Einnahmepausen
+
+Verbindliche Sicherheitsbedingungen haben Vorrang vor mathematischen Optimierungszielen.
+
+Hypothetische Teilungen sind ausschließlich im Simulationsmodus zulässig und deutlich zu kennzeichnen.
+
+AP-11.06 – Automatische Einnahmeoptimierung
+
+Entwickle eine medikamentenübergreifende Optimierung geeigneter Einnahmezeitpunkte.
+
+Berücksichtige sämtliche bestätigten Nebenbedingungen und vorhandenen Benutzerpräferenzen.
+
+Optimiere nachrangig:
+
+* Anzahl täglicher Einnahmezeitpunkte
+* Einhaltung gewünschter Tagesabläufe
+* Aufwand der Tablettenteilung
+* Anzahl benötigter Tabletten
+* Nutzung vorhandener Vorräte
+* Nominale Sollmengenabweichung
+* Gleichmäßigkeit der Wirkstoffzufuhr
+
+Zeige transparent, welche Optimierungsziele erfüllt oder nicht erfüllt werden können.
+
+Falls kein zulässiger Einnahmeplan gefunden wird, erkläre die Ursache. Verletze niemals unbemerkt verbindliche Nebenbedingungen.
+
+Trenne die mathematische Optimierung von der medizinischen Bewertung.
+
+AP-11.07 – Individuelle Einnahmevarianten
+
+Erzeuge mehrere nachvollziehbare Einnahmevarianten, sofern ausreichend bestätigte Daten vorliegen.
+
+Vergleiche beispielsweise:
+
+* Möglichst wenige Einnahmezeitpunkte
+* Möglichst geringe Tablettenteilung
+* Möglichst gleichmäßige nominale Wirkstoffzufuhr
+* Möglichst geringe Sollmengenabweichung
+* Möglichst gute Nutzung vorhandener Vorräte
+* Möglichst geringe zeitliche Konflikte
+* Möglichst einfache Integration in den Tagesablauf
+
+Zeige je Variante:
+
+* Tages- und Wochenplan
+* Präparate und Tablettenteilstücke
+* Wirkstoffmengen
+* Einnahmezeiten
+* Abweichungen
+* Vorratsverbrauch
+* Vorteile und Nachteile
+* Wechselwirkungen
+* Warnungen
+* Wissenschaftliche Begründung
+* Medizinischen Freigabestatus
+
+Kennzeichne Varianten ohne ärztliche Bestätigung ausdrücklich als hypothetische Planungsoptionen.
+
+AP-11.08 – Kopplung mit dem physiologischen Simulator
+
+Verbinde die Einnahmeplanung kontrolliert mit den bereits vorhandenen Forschungsmodellen.
+
+Berücksichtige:
+
+* Exakte Einnahmezeitpunkte
+* Unterschiedliche Einnahmeintervalle
+* Kombinierte LT4-/LT3-Ereignisse
+* Chemische Wirkstoffäquivalenz
+* Tablettenauflösung
+* Resorption
+* Verteilung
+* Umwandlung
+* Elimination
+* Wirkstoffanreicherung
+* Wirkstoffschwankungen
+* Physiologische Rückkopplung
+* Vorhandene Modellgrenzen
+
+Nutze bestehende Modellfunktionen und verhindere doppelte Berücksichtigung von Aufnahme-, Umwandlungs- und Eliminationsprozessen.
+
+Prüfe Stoffmengenbilanzen erneut.
+
+Unterscheide chemische Äquivalenz, pharmazeutische Äquivalenz und klinische Bioäquivalenz.
+
+Verwende quantitative Wechselwirkungsparameter ausschließlich bei ausreichender wissenschaftlicher Absicherung.
+
+Unbekannte Einflussgrößen müssen als unbekannt dargestellt werden.
+
+Keine ungeprüften individuellen TSH-, fT4- oder fT3-Prognosen.
+
+Die medizinische Freigabesperre aus AP-10 bleibt verbindlich erhalten.
+
+AP-11.09 – Grafische Tages- und Wochenplanung
+
+Erstelle eine kompakte, responsive und interaktive Benutzeroberfläche.
+
+Vorgesehene Elemente:
+
+* Tagesansicht von 00:00 bis 24:00 Uhr
+* Siebentägige Wochenübersicht
+* Medikamentensymbole
+* Tabletten und Tablettenteilstücke
+* Einnahmemengen
+* Mahlzeiten
+* Getränke
+* Schlafenszeiten
+* Gesperrte Zeitbereiche
+* Mindestabstände
+* Farblich gekennzeichnete Konflikte
+* Anklickbare Erläuterungen
+* Alternative Einnahmevarianten
+* Wirkstoffsummen
+* Vorratsinformationen
+
+Ermögliche Änderungen über Dropdowns, numerische Eingabefelder, Schieberegler und geeignete interaktive Steuerelemente.
+
+Einnahmezeitpunkte sollen nach Möglichkeit auch grafisch verschiebbar sein. Stelle dafür eine tastaturbedienbare Alternative bereit.
+
+Bei jeder Änderung müssen alle abhängigen Anzeigen, Berechnungen und Konfliktprüfungen synchron aktualisiert werden.
+
+Verwende die drei globalen Verständlichkeitsstufen des Projekts.
+
+AP-11.10 – Simulation und Zeitraffer
+
+Integriere die Einnahmeplanung in den vorhandenen Simulationsmodus.
+
+Bei aktiviertem Simulator:
+
+* Hypothetische Änderungen ermöglichen.
+* Originaldaten schützen.
+* Einnahmevarianten vergleichen.
+* Tablettenteilung automatisch neu berechnen.
+* Zeitabhängige Forschungsmodellkurven aktualisieren.
+* Wirkungsnetze und Konfliktanzeigen synchronisieren.
+* Gemeinsamen Zeitcursor verwenden.
+* Szenarien speichern und wiederherstellen.
+
+Beim Ausschalten:
+
+* Wiedergabe stoppen.
+* Simulationsbedienelemente ausblenden.
+* Szenario zwischenspeichern.
+* Ursprünglichen Datenzustand anzeigen.
+
+Keine automatische Übertragung simulierter Einnahmen in reale Verordnungen.
+
+AP-11.11 – Medizinische Bewertung und ärztliche Freigabe
+
+Implementiere einen nachvollziehbaren Freigabestatus für Einnahmepläne und Planungsvarianten.
+
+Unterscheide:
+
+* Mathematisch zulässig
+* Wissenschaftlich begründet
+* Hypothetisch simuliert
+* Medizinisch ungeprüft
+* Ärztlich bestätigt
+* Abgelehnt
+* Nicht ausreichend bewertbar
+
+Der Status „ärztlich bestätigt“ darf nicht automatisch durch Berechnungen oder KI-Ausgaben vergeben werden.
+
+Dokumentiere Quelle, Datum und Herkunft einer bestätigten Vorgabe.
+
+Änderungen an bestätigten Plänen müssen nachvollziehbar versioniert werden. Eine geänderte Variante darf den bisherigen Freigabestatus nicht ungeprüft übernehmen.
+
+AP-11.12 – Speicherung und Versionsverwaltung
+
+Erweitere die bestehende Datenbank nur bei tatsächlichem Bedarf.
+
+Implementiere:
+
+* Persistente Einnahmepläne
+* Persistente Planungsvarianten
+* Persistente Simulationsszenarien
+* Versionshistorie
+* Änderungsprotokolle
+* Wiederherstellung vorheriger Versionen
+* Konfliktergebnisse
+* Quellenbezüge
+* Modellversionen
+* Freigabestatus
+* Reproduzierbare Optimierungsergebnisse
+
+Beachte Transaktionssicherheit, Datenintegrität, konkurrierende Änderungen und Schutz vor unbeabsichtigtem Überschreiben.
+
+Falls eine Datenbankmigration erforderlich ist, muss diese abwärtskompatibel im Sinne des Erhalts aller vorhandenen Daten sein. Teste die Migration anhand bestehender Datenbankstände.
+
+AP-11.13 – Medizinische und technische Sicherheitsprüfungen
+
+Prüfe insbesondere:
+
+* Verwechslung von mg und µg
+* Verwechslung nominaler und äquivalenter Wirkstoffmengen
+* Verwechslung von T4 und T3
+* Doppelte Einnahmeereignisse
+* Falsche Tablettenstärken
+* Unzulässige Teilungen
+* Unzulässige Einnahmepausen
+* Fehlerhafte Einnahmeintervalle
+* Mitternachtsüberschreitungen
+* Sommerzeitumstellungen
+* Fehlende Quellen
+* Widersprüchliche Einnahmeregeln
+* Fehlende Freigaben
+* Unzulässige Übernahme simulierter Werte
+* Gleichzeitige Änderungen mehrerer Szenarien
+* Nicht lösbare Optimierungsaufgaben
+
+Sicherheitskritische Regeln dürfen nicht durch Gewichtungsregler, Optimierungswünsche oder Simulationsparameter unbemerkt deaktiviert werden.
+
+AP-11.14 – Tatsächliche Tests und Regression
+
+Führe die bestehenden automatisierten Tests erneut aus.
+
+Erweitere die Tests um:
+
+* Medikamentenübergreifende Planungslogik
+* Tablettenteilung
+* Wochenmengen
+* Einnahmeabstände
+* Konflikterkennung
+* Mehrfachmedikation
+* Unlösbare Nebenbedingungen
+* Alternative Optimierungsvarianten
+* Wirkstoffäquivalenz
+* Physiologische Modellkopplung
+* Stoffmengenbilanz
+* Szenariotrennung
+* Freigabestatus
+* Datenbankmigrationen
+* Persistenz
+* Versionswiederherstellung
+* JavaScript-Steuerelemente
+* Synchronisierte Anzeigen
+* Fehlerbehandlung
+
+Nutze unabhängige numerische Vergleichsrechnungen, wo dies sinnvoll ist.
+
+Führe nach Möglichkeit tatsächliche Browser-, Mobil- und Performancetests durch.
+
+Kann ein Test nicht ausgeführt werden, dokumentiere den konkreten Grund. Werte nicht ausgeführte Tests niemals als bestanden.
+
+Unterscheide technische Funktionsprüfung, numerische Modellprüfung und medizinische Validierung.
+
+AP-11.15 – Projektprotokolle und Dokumentation
+
+Aktualisiere sämtliche relevanten Projektdateien, insbesondere:
+
+* README.md
+* CHANGELOG.md
+* docs/Arbeitsstand.md
+* docs/Entscheidungen.md
+* docs/Fehlerprotokoll.md
+* docs/Abnahmekriterien.md
+
+Erstelle zusätzlich:
+
+* docs/Einnahmeplanung_AP11.md
+* docs/Testprotokoll_AP11.txt
+* Wissenschaftliche Quellenübersicht AP-11
+* Dokumentation der neuen API-Schnittstellen
+* Übersicht der implementierten Einnahmeregeln
+* Dokumentation der medizinischen Freigabesperren
+* Übersicht verbleibender Fehler und Risiken
+
+Konsolidiere doppelte Einträge, ohne relevante historische Informationen zu verlieren.
+
+Erhalte sämtliche offenen wissenschaftlichen Validierungsaufgaben aus AP-10.1 bis AP-10.9.
+
+AP-11.16 – Versionsverwaltung und vollständiges Projektarchiv
+
+Erstelle nach tatsächlicher Implementierung und Testausführung die neue Entwicklungsversion:
+
+V0.10.0
+
+* Git-Commit erstellen.
+* Versions-Tag v0.10.0 erstellen.
+* Abstammung von V0.9.9 überprüfen.
+* Git-Integrität prüfen.
+* Sauberen Arbeitsstand prüfen.
+* Ursprüngliche Projektanforderungen erhalten.
+* Vollständige Git-Historie erhalten.
+* Temporäre Dateien, unnötige Caches und Testdatenbanken ausschließen.
+
+Erstelle das vollständige Projektarchiv:
+
+Turtlewatch_AP11_V0.10.0.zip
+
+Prüfe das tatsächlich erzeugte ZIP-Archiv auf Integrität. Entpacke es zur Kontrolle erneut und prüfe den enthaltenen Versionsstand.
+
+Stelle das tatsächlich erstellte Archiv als Download bereit.
+
+4. Vorgehensweise bei Werkzeug- und Ausführungsproblemen
+
+Verwende kleine, getrennte, nicht streamende Ausführungsbefehle.
+
+Führe umfangreiche Regressionstests bei Bedarf in mehreren getrennten Testgruppen durch.
+
+Speichere überprüfbare Zwischenstände und tatsächliche Testprotokolle.
+
+Bei Werkzeugfehlern:
+
+1. Konkreten Fehler analysieren.
+2. Aufruf korrigieren.
+3. Kleinere Ausführungsschritte verwenden.
+4. Alternative verfügbare Ausführungswerkzeuge prüfen.
+5. Vorhandene Programmänderungen und Daten schützen.
+6. Tatsächliche Ergebnisse überprüfen.
+7. Nicht ausgeführte Arbeiten ausdrücklich kennzeichnen.
+
+Vermeide wiederholte reine Statusmeldungen ohne tatsächlichen Entwicklungsfortschritt.
+
+Eine erneute Benutzerbestätigung ist nicht erforderlich, sofern die Aufgabe eindeutig definiert ist.
+
+Setze die Arbeiten im aktuellen Ausführungsschritt soweit technisch möglich tatsächlich um.
+
+5. Abnahmekriterien
+
+AP-11 gilt technisch erst als abgeschlossen, wenn:
+
+* Die vorgesehenen Funktionen tatsächlich implementiert wurden.
+* Bestehende Funktionen erhalten sind.
+* Die medikamentenübergreifende Einnahmeplanung funktioniert.
+* Konflikte korrekt erkannt werden.
+* Verbindliche Sicherheitsbedingungen eingehalten werden.
+* Die Tablettenoptimierung integriert ist.
+* Einnahmevarianten nachvollziehbar verglichen werden können.
+* Reale und simulierte Daten getrennt bleiben.
+* Die physiologische Modellkopplung kontrolliert erfolgt.
+* Persistenz und Versionsverwaltung funktionieren.
+* Medizinische Freigabesperren erhalten sind.
+* Neue und bestehende Tests tatsächlich ausgeführt wurden.
+* Fehler und Einschränkungen dokumentiert sind.
+* Das vollständige Projektarchiv erstellt und geprüft wurde.
+
+Medizinisch nicht validierte Funktionen dürfen als technische Forschungsfunktionen bereitgestellt werden, sofern sie eindeutig gekennzeichnet und ausreichend abgesichert sind.
+
+6. Abschließende Ergebnisdarstellung
+
+Zeige nach Abschluss:
+
+1. Download des tatsächlich erstellten Projektarchivs.
+2. Versionsnummer und Git-Commit.
+3. Zusammenfassung der implementierten Funktionen.
+4. Aktualisierte Arbeitsliste mit tatsächlichem Erledigungsstatus.
+5. Darstellung der neuen Benutzeroberfläche.
+6. Wissenschaftliche Quellen und deren Gültigkeitsbereiche.
+7. Tatsächliche numerische Prüfergebnisse.
+8. Anzahl bestandener und fehlgeschlagener Tests.
+9. Nicht ausgeführte Prüfungen.
+10. Neue und geänderte Dateien.
+11. Datenbankschema und Migrationen.
+12. Behobene Fehler.
+13. Verbleibende Fehler und Risiken.
+14. Medizinische und wissenschaftliche Einschränkungen.
+15. Empfohlenes nächstes Arbeitspaket AP-12.
+16. Vollständigen kopierbaren Arbeitsprompt für AP-12.
+
+Beginne jetzt mit der tatsächlichen Bearbeitung von AP-11.

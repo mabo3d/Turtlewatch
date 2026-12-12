@@ -91,3 +91,8 @@ Periodische Initialisierung und synthetische physiologische Kalibrierung mit SVD
 
 ## V0.9.9
 - AP109: interne Solveroptionen, Toleranzvergleich, Langzeitdiagnostik und synthetische Intervallabdeckung. 174 Tests bestanden. Keine klinische Freigabe.
+
+## V0.10.0-dev.2 (AP-11 Zwischenstand)
+- Additive Migration V6 → V7; synthetische Planrevisionen.
+- Begrenzte Zeitkandidatensuche und kombinierte LT4/LT3-Forschungsmodellkopplung.
+- Browser-Grundansicht; keine klinische Empfehlung oder automatische Übernahme.

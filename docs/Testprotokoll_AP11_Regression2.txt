@@ -1,0 +1,33 @@
+........................................................................ [ 41%]
+........................................................................ [ 83%]
+............................F                                            [100%]
+=================================== FAILURES ===================================
+________________________________ test_ui_assets ________________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-5/test_ui_assets0')
+
+    def test_ui_assets(tmp_path):
+        with TestClient(create_app(tmp_path/'synthetic.sqlite3')) as c:
+            html=c.get('/').text
+            for name in ['overview','records','simulations','settings','controls']:
+                assert f'data-page="{name}"' in html
+            assert 'Nur künstliche Testdaten' in html
+            for name in ['app.js','controls.js','state.js','style.css']:
+                assert c.get('/static/'+name).status_code==200
+>           assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.2'
+E           AssertionError: assert '0.10.0-dev.2' == '0.10.0-dev.1'
+E             
+E             - 0.10.0-dev.1
+E             ?            ^
+E             + 0.10.0-dev.2
+E             ?            ^
+
+tests/test_ui.py:12: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ui.py::test_ui_assets - AssertionError: assert '0.10.0-dev.2' == '0.10.0-dev.1'
+  
+  - 0.10.0-dev.1
+  ?            ^
+  + 0.10.0-dev.2
+  ?            ^
+1 failed, 172 passed in 55.26s

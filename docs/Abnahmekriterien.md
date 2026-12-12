@@ -23,3 +23,6 @@
 | T20 | 17 | Regression: alle relevanten früheren Tests erneut ausführen und Ergebnisse versionieren. |
 
 Numerische Prognosetoleranzen, Performancegrenzen und klinische Akzeptanzschwellen bleiben offen; keine erfundenen Grenzwerte. Jeder Test erhält bei Durchführung Version, Eingaben, Ist-Ergebnis und Status.
+
+## AP-11 Zwischenstand V0.10.0-dev.2
+Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](Einnahmeplanung_AP11.md) und Testprotokoll_AP11.txt. Alle bisherigen offenen Validierungsaufgaben bleiben erhalten.

@@ -1,0 +1,94 @@
+...............                                                          [100%]
+15 passed in 2.07s
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: calibration cursor picks the last available sample
+ok 1 - calibration cursor picks the last available sample
+  ---
+  duration_ms: 1.000244
+  type: 'test'
+  ...
+# Subtest: step and bounds
+ok 2 - step and bounds
+  ---
+  duration_ms: 1.018732
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 3 - decimal step
+  ---
+  duration_ms: 0.253191
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 4 - invalid inputs
+  ---
+  duration_ms: 0.442395
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 5 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 1.61653
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 6 - independent mode preserves old separate controls
+  ---
+  duration_ms: 0.373762
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 7 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 0.616347
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 8 - reject invalid target
+  ---
+  duration_ms: 0.343477
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 9 - initial state and notifications
+  ---
+  duration_ms: 0.890649
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 10 - independent stores and retained keys
+  ---
+  duration_ms: 0.40575
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 11 - speed affects cursor only
+  ---
+  duration_ms: 0.562165
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 12 - reverse selects existing samples
+  ---
+  duration_ms: 0.22565
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 220.767984
+
+Projektstrukturprüfung: 4/4 bestanden. Browser/Mobil/ARM nicht ausgeführt. Vollständiger aktueller Python-Regressionslauf: noch nicht bestätigt.
+
+Regression 1: 168 bestanden, 5 fehlgeschlagen (alte Migrationsfixtures). Alle 5 nach Korrektur einzeln bestanden (1,46 s).
+Regression 2: 172 bestanden, 1 fehlgeschlagen (Versionsassertion vor Aktualisierung der Testdatei geladen). Dieser Test nach Korrektur einzeln bestanden (0,92 s). Kein abschließender vollständiger grüner Lauf belegt.
+Chromium: gestartet, Navigation auf localhost durch ERR_BLOCKED_BY_ADMINISTRATOR verhindert. Keine Browser-/Mobilabnahme.

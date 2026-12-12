@@ -60,10 +60,10 @@ def test_network(setup):
 def test_migration(setup):
  c,p,*_=setup
  with connection(p) as db:
-  db.execute('DROP TABLE research_run');db.execute('DROP TABLE sim_revision');db.execute('DROP TABLE sim_workspace');db.execute('PRAGMA user_version=4')
+  db.execute('DROP TABLE planning_revision');db.execute('DROP TABLE research_run');db.execute('DROP TABLE sim_revision');db.execute('DROP TABLE sim_workspace');db.execute('PRAGMA user_version=4')
  migrate(p);migrate(p)
  with connection(p) as db:
-  assert db.execute('PRAGMA user_version').fetchone()[0]==6
+  assert db.execute('PRAGMA user_version').fetchone()[0]==7
   assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==22
   assert not db.execute('PRAGMA foreign_key_check').fetchall()
 

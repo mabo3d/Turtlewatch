@@ -207,3 +207,6 @@ Periodische Initialisierung und künstliche physiologische Zweiparameter-Kalibri
 
 ### AP-10.9 / V0.9.9
 Interne Solverparameter konfigurierbar; neun TSH-Abweichungen mit strengerer LSODA-Toleranz untersucht, keine Erklärung durch diese Toleranzen. Sechs 120-Tage-Rechnungen und acht künstliche Abdeckungsexperimente dokumentiert. 158 pytest, 4 Projektstruktur-, 12 JS-Tests bestanden. Originalausführung, Lizenz, strukturelle Identifizierbarkeit, klinische Validierung, Browser und Pi offen.
+
+## AP-11 Zwischenstand V0.10.0-dev.2
+Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](Einnahmeplanung_AP11.md) und Testprotokoll_AP11.txt. Alle bisherigen offenen Validierungsaufgaben bleiben erhalten.

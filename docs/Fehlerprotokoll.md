@@ -125,3 +125,6 @@ R057: Nur lokale synthetische Identifikation; keine klinische Unsicherheit, kein
 - R007/R037 und alle anderen bisherigen offenen Freigabe-, Datenschutz-, Zielgeräte-, Export- und Validierungsanforderungen bleiben bestehen.
 
 AP109: R056: neun TSH-Abweichungen bleiben offen; Toleranzvariation max. 2.0651e-6 mIU/L. R057: acht bedingt auswertbare Experimente, keine belastbare Abdeckungsgarantie. R058: sechs Langzeitfälle, keine allgemeine Stabilitätsgarantie. R059: Koordinateninterpretation unverändert, empirisch offen. R007/R051/R061 weiterhin offen.
+
+## AP-11 Zwischenstand V0.10.0-dev.2
+Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](Einnahmeplanung_AP11.md) und Testprotokoll_AP11.txt. Alle bisherigen offenen Validierungsaufgaben bleiben erhalten.

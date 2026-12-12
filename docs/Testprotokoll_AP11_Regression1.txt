@@ -1,0 +1,252 @@
+...................................F.....................F..F........... [ 41%]
+......................................................F................. [ 83%]
+...F.........................                                            [100%]
+=================================== FAILURES ===================================
+________________________________ test_migration ________________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_migration0')
+
+    def test_migration(tmp_path):
+        p=tmp_path/'old.sqlite3'
+        with sqlite3.connect(p) as db:
+            db.execute('CREATE TABLE settings (id INTEGER PRIMARY KEY,language_level INTEGER,revision INTEGER)'); db.execute('INSERT INTO settings VALUES (1,3,7)'); db.execute('PRAGMA user_version=1')
+        migrate(p); migrate(p)
+        with connection(p) as db:
+            assert tuple(db.execute('SELECT * FROM settings').fetchone())==(1,3,7)
+>           assert db.execute('PRAGMA user_version').fetchone()[0]==6
+E           assert 7 == 6
+
+tests/test_health.py:28: AssertionError
+______________________________ test_migration_v3 _______________________________
+
+setup = (<starlette.testclient.TestClient object at 0x7fb343892cf0>, PosixPath('/tmp/pytest-of-root/pytest-3/test_migration_v30/test.sqlite3'))
+
+    def test_migration_v3(setup):
+        c,p=setup
+        with connection(p) as db:
+            db.execute('UPDATE settings SET language_level=3,revision=9')
+            for table in ['research_run','sim_revision','sim_workspace','knowledge_fact','knowledge_source','knowledge_model_assumption']: db.execute('DROP TABLE '+table)
+            db.execute('PRAGMA user_version=3')
+>       migrate(p); migrate(p)
+        ^^^^^^^^^^
+
+tests/test_knowledge.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-3/test_migration_v30/test.sqlite3')
+
+    def migrate(path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE')
+            version = db.execute('PRAGMA user_version').fetchone()[0]
+            if version > SCHEMA_VERSION:
+                raise RuntimeError('Datenbankversion neuer als Anwendung')
+            if version == 0:
+                db.execute('CREATE TABLE settings (id INTEGER PRIMARY KEY CHECK(id=1), language_level INTEGER NOT NULL CHECK(language_level BETWEEN 1 AND 3), revision INTEGER NOT NULL CHECK(revision>=0))')
+                db.execute('INSERT INTO settings VALUES (1,2,0)')
+                db.execute('PRAGMA user_version=1')
+            if version <= 1:
+                from turtlewatch.health import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=2')
+            if version <= 2:
+                from turtlewatch.medication import DDL, seed
+                for statement in DDL: db.execute(statement)
+                seed(db)
+                db.execute('PRAGMA user_version=3')
+            if version <= 3:
+                from turtlewatch.knowledge import DDL, seed
+                for statement in DDL: db.execute(statement)
+                seed(db)
+                db.execute('PRAGMA user_version=4')
+            if version <= 4:
+                from turtlewatch.simulator import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=5')
+            if version <= 5:
+                from turtlewatch.research import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=6')
+            if version <= 6:
+                from turtlewatch.planning import DDL
+>               for statement in DDL: db.execute(statement)
+                                      ^^^^^^^^^^^^^^^^^^^^^
+E               sqlite3.OperationalError: table planning_revision already exists
+
+turtlewatch/db.py:57: OperationalError
+________________________________ test_migration ________________________________
+
+setup = (<starlette.testclient.TestClient object at 0x7fb3407f7020>, '72d40a03-80f5-4231-8e99-c3ecd61e124a', PosixPath('/tmp/pytest-of-root/pytest-3/test_migration1/test.sqlite3'))
+
+    def test_migration(setup):
+        c,sid,path=setup
+        with connection(path) as db:
+            for table in ['research_run','sim_revision','sim_workspace','knowledge_fact','knowledge_source','knowledge_model_assumption','med_entry','med_plan','product','ingredient']: db.execute('DROP TABLE '+table)
+            db.execute('PRAGMA user_version=2')
+>       migrate(path); migrate(path)
+        ^^^^^^^^^^^^^
+
+tests/test_medication.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-3/test_migration1/test.sqlite3')
+
+    def migrate(path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE')
+            version = db.execute('PRAGMA user_version').fetchone()[0]
+            if version > SCHEMA_VERSION:
+                raise RuntimeError('Datenbankversion neuer als Anwendung')
+            if version == 0:
+                db.execute('CREATE TABLE settings (id INTEGER PRIMARY KEY CHECK(id=1), language_level INTEGER NOT NULL CHECK(language_level BETWEEN 1 AND 3), revision INTEGER NOT NULL CHECK(revision>=0))')
+                db.execute('INSERT INTO settings VALUES (1,2,0)')
+                db.execute('PRAGMA user_version=1')
+            if version <= 1:
+                from turtlewatch.health import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=2')
+            if version <= 2:
+                from turtlewatch.medication import DDL, seed
+                for statement in DDL: db.execute(statement)
+                seed(db)
+                db.execute('PRAGMA user_version=3')
+            if version <= 3:
+                from turtlewatch.knowledge import DDL, seed
+                for statement in DDL: db.execute(statement)
+                seed(db)
+                db.execute('PRAGMA user_version=4')
+            if version <= 4:
+                from turtlewatch.simulator import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=5')
+            if version <= 5:
+                from turtlewatch.research import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=6')
+            if version <= 6:
+                from turtlewatch.planning import DDL
+>               for statement in DDL: db.execute(statement)
+                                      ^^^^^^^^^^^^^^^^^^^^^
+E               sqlite3.OperationalError: table planning_revision already exists
+
+turtlewatch/db.py:57: OperationalError
+________________________________ test_migration ________________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_migration3')
+
+    def test_migration(tmp_path):
+     p=tmp_path/'x.db';migrate(p)
+     with connection(p) as db:db.execute('DROP TABLE research_run');db.execute('PRAGMA user_version=5');db.execute('UPDATE settings SET language_level=3')
+>    migrate(p);migrate(p)
+     ^^^^^^^^^^
+
+tests/test_research.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-3/test_migration3/x.db')
+
+    def migrate(path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE')
+            version = db.execute('PRAGMA user_version').fetchone()[0]
+            if version > SCHEMA_VERSION:
+                raise RuntimeError('Datenbankversion neuer als Anwendung')
+            if version == 0:
+                db.execute('CREATE TABLE settings (id INTEGER PRIMARY KEY CHECK(id=1), language_level INTEGER NOT NULL CHECK(language_level BETWEEN 1 AND 3), revision INTEGER NOT NULL CHECK(revision>=0))')
+                db.execute('INSERT INTO settings VALUES (1,2,0)')
+                db.execute('PRAGMA user_version=1')
+            if version <= 1:
+                from turtlewatch.health import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=2')
+            if version <= 2:
+                from turtlewatch.medication import DDL, seed
+                for statement in DDL: db.execute(statement)
+                seed(db)
+                db.execute('PRAGMA user_version=3')
+            if version <= 3:
+                from turtlewatch.knowledge import DDL, seed
+                for statement in DDL: db.execute(statement)
+                seed(db)
+                db.execute('PRAGMA user_version=4')
+            if version <= 4:
+                from turtlewatch.simulator import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=5')
+            if version <= 5:
+                from turtlewatch.research import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=6')
+            if version <= 6:
+                from turtlewatch.planning import DDL
+>               for statement in DDL: db.execute(statement)
+                                      ^^^^^^^^^^^^^^^^^^^^^
+E               sqlite3.OperationalError: table planning_revision already exists
+
+turtlewatch/db.py:57: OperationalError
+________________________________ test_migration ________________________________
+
+setup = (<starlette.testclient.TestClient object at 0x7fb34157d370>, PosixPath('/tmp/pytest-of-root/pytest-3/test_migration4/t...ve_at': '2026-01-01T10:00:00Z', 'source': {'kind': 'synthetic_manual', 'reference': 'TEST-SOURCE'}, 'synthetic': True})
+
+    def test_migration(setup):
+     c,p,*_=setup
+     with connection(p) as db:
+      db.execute('DROP TABLE research_run');db.execute('DROP TABLE sim_revision');db.execute('DROP TABLE sim_workspace');db.execute('PRAGMA user_version=4')
+>    migrate(p);migrate(p)
+     ^^^^^^^^^^
+
+tests/test_simulator.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-3/test_migration4/test.sqlite3')
+
+    def migrate(path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE')
+            version = db.execute('PRAGMA user_version').fetchone()[0]
+            if version > SCHEMA_VERSION:
+                raise RuntimeError('Datenbankversion neuer als Anwendung')
+            if version == 0:
+                db.execute('CREATE TABLE settings (id INTEGER PRIMARY KEY CHECK(id=1), language_level INTEGER NOT NULL CHECK(language_level BETWEEN 1 AND 3), revision INTEGER NOT NULL CHECK(revision>=0))')
+                db.execute('INSERT INTO settings VALUES (1,2,0)')
+                db.execute('PRAGMA user_version=1')
+            if version <= 1:
+                from turtlewatch.health import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=2')
+            if version <= 2:
+                from turtlewatch.medication import DDL, seed
+                for statement in DDL: db.execute(statement)
+                seed(db)
+                db.execute('PRAGMA user_version=3')
+            if version <= 3:
+                from turtlewatch.knowledge import DDL, seed
+                for statement in DDL: db.execute(statement)
+                seed(db)
+                db.execute('PRAGMA user_version=4')
+            if version <= 4:
+                from turtlewatch.simulator import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=5')
+            if version <= 5:
+                from turtlewatch.research import DDL
+                for statement in DDL: db.execute(statement)
+                db.execute('PRAGMA user_version=6')
+            if version <= 6:
+                from turtlewatch.planning import DDL
+>               for statement in DDL: db.execute(statement)
+                                      ^^^^^^^^^^^^^^^^^^^^^
+E               sqlite3.OperationalError: table planning_revision already exists
+
+turtlewatch/db.py:57: OperationalError
+=========================== short test summary info ============================
+FAILED tests/test_health.py::test_migration - assert 7 == 6
+FAILED tests/test_knowledge.py::test_migration_v3 - sqlite3.OperationalError: table planning_revision already exists
+FAILED tests/test_medication.py::test_migration - sqlite3.OperationalError: table planning_revision already exists
+FAILED tests/test_research.py::test_migration - sqlite3.OperationalError: table planning_revision already exists
+FAILED tests/test_simulator.py::test_migration - sqlite3.OperationalError: table planning_revision already exists
+5 failed, 168 passed in 55.88s

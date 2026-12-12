@@ -19,7 +19,7 @@ def test_catalog(setup):
 def test_migration(setup):
     c,sid,path=setup
     with connection(path) as db:
-        for table in ['research_run','sim_revision','sim_workspace','knowledge_fact','knowledge_source','knowledge_model_assumption','med_entry','med_plan','product','ingredient']: db.execute('DROP TABLE '+table)
+        for table in ['planning_revision','research_run','sim_revision','sim_workspace','knowledge_fact','knowledge_source','knowledge_model_assumption','med_entry','med_plan','product','ingredient']: db.execute('DROP TABLE '+table)
         db.execute('PRAGMA user_version=2')
     migrate(path); migrate(path)
     assert c.get(base(sid)).status_code==200

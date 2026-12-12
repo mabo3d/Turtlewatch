@@ -48,11 +48,11 @@ def test_migration_v3(setup):
     c,p=setup
     with connection(p) as db:
         db.execute('UPDATE settings SET language_level=3,revision=9')
-        for table in ['research_run','sim_revision','sim_workspace','knowledge_fact','knowledge_source','knowledge_model_assumption']: db.execute('DROP TABLE '+table)
+        for table in ['planning_revision','research_run','sim_revision','sim_workspace','knowledge_fact','knowledge_source','knowledge_model_assumption']: db.execute('DROP TABLE '+table)
         db.execute('PRAGMA user_version=3')
     migrate(p); migrate(p)
     with connection(p) as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0]==6
+        assert db.execute('PRAGMA user_version').fetchone()[0]==7
         assert tuple(db.execute('SELECT language_level,revision FROM settings').fetchone())==(3,9)
         assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==22
         assert not db.execute('PRAGMA foreign_key_check').fetchall()

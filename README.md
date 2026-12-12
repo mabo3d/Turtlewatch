@@ -79,3 +79,6 @@ Keine echten Gesundheitsdaten, keine individuelle Dosis- oder Blutwertprognose. 
 
 ### V0.9.9
 AP109-Forschungsdiagnostik: siehe docs/Validierung_AP109.md und JSON-Prüfergebnisse. Keine klinische Freigabe.
+
+### V0.10.0-dev.2 – AP-11 Forschungszwischenstand
+Nur künstliche Testdaten. Einnahmeereignisse, Konfliktprüfung, Revisionen, begrenzte Zeitvarianten und ein separat bestätigter systemischer Forschungsmodelllauf sind verfügbar. Keine klinische Freigabe. Vollständige AP-11-Abnahme steht aus; siehe docs/Einnahmeplanung_AP11.md.

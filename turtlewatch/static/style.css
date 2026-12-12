@@ -3,3 +3,4 @@
 
 #med-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30rem;overflow:auto} #med-source{overflow-wrap:anywhere} #med-parts button{display:block;margin:.3rem 0} #medications fieldset label{display:inline-block;margin:.3rem}
 #opt-products fieldset{min-width:0;margin:.5rem 0}#opt-result pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:16rem;overflow:auto}#opt-result table{width:100%;border-collapse:collapse;overflow-wrap:anywhere}#opt-result td,#opt-result th{padding:.3rem;border-bottom:1px solid #888;text-align:left}
+#pl-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto}#pl-events{overflow-wrap:anywhere;padding-left:1.5rem}#planning input:not([type=checkbox]),#planning textarea{max-width:100%}#pl-times{display:block;width:min(100%,32rem);min-height:4rem;font:inherit}#pl-alternatives,#pl-versions{display:flex;flex-wrap:wrap;gap:.3rem}
