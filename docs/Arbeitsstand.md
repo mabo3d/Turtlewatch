@@ -133,3 +133,14 @@ AP-06 geprüft: Bezugssystemwechsel, Bestandspersistenz und Pausenregeln bleiben
 - [x] 08.10–08.13 Szenarien separat gespeichert, Revisionen wiederherstellbar, Vergleich gespeicherter Daten, Pufferung beim AUS und Schutz des Ausgangssnapshots auf API-Ebene. Browserabnahme offen.
 - [ ] Export, vollständige Szenariodaten (alle Ereignistypen), globaler Schreibschutz unabhängiger Module, AP-09-Zeitereignisse, medizinische Modellkopplung, echte Browserabnahme.
 AP-06.16 Solver-Anbindung teilweise umgesetzt; zeitlich datierte Ereignisse offen. AP-06.04/05 Bezugssystemwechsel nur in Sandbox korrigiert. AP-07 keine zusätzliche Fachfreigabe.
+
+## V0.8.0 – AP-09
+- [x] 09.01 Dimensionslose zentrale Lern-Engine, exakte exponentielle Zustandsübergänge.
+- [x] 09.02 Nominale Zeitereignisse aus gespeicherter Solverrevision abrufbar; keine physiologische Kopplung.
+- [x] 09.03–09.04 Mathematische Totzeit, Halbwertszeit und Anreicherung/Abbau.
+- [ ] 09.05 Medizinisches Wirkstoffgleichgewicht: keine freigegebenen Parameter.
+- [ ] 09.06 Klinische Wirkung: offen; zweiter verzögerter Lernzustand ist keine klinische Wirkung.
+- [x] 09.07–09.11 Wiedergabe, Zeit-/Geschwindigkeitssteuerung, Rückwärtsbetrachtung und synchronisierte Lernanzeigen implementiert; Browserabnahme offen.
+- [x] 09.12 Cursorlogik separat getestet; unabhängige numerische Vergleichsrechnung bestanden.
+- [ ] Modellannahmen und Lernläufe dauerhaft speichern, medizinische Mehrkompartimentmodelle, individuelles Wirkungsnetz und Prognosen.
+- [ ] AP-08 globale Schreibsperre, Mehrwirkstoffszenarien, vollständiger Snapshot und Export weiterhin offen.

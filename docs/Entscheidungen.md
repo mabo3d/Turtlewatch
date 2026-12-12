@@ -47,3 +47,9 @@ Evidenzkatalog als append-only Tabellen mit zusammengesetzten Versionsschlüssel
 - Wochensoll intern kanonisch, technische Auflösung 0.001 µg; kein medizinisches Dosisraster. Snapshot-Vergleich ist kein Vergleich klinischer Prognosen.
 - Sperren serverseitig: erst separat entsperren; Restore bei Sperren blockiert. AUS speichert Entwurf, bei Fehler bleibt AN. Keine globalen Schreibrechte oder Authentifizierung implementiert.
 - Evidenznetz ohne quantitative Koeffizienten; Messinterferenzen getrennt. Keine neuen Modellparameter oder medizinischen Freigaben.
+
+## AP-09
+- Lernmodell dimensionless-decay-lag/1: Impulse nach frei gewählter Totzeit, exponentieller Zustand x und verzögerter Zustand y mit dy/dt=(x-y)/tau. Keine physiologische Bedeutung. Startantwort null; Ereignisse am Rasterpunkt rechtsseitig ausgewertet.
+- Zeitraster enthält alle wirksamen Ereignisse. Nominale Solverereignisse separat aus unveränderlicher Szenariorevision; Stunde 24*j ist technische Konvention, nicht empfohlene Einnahmezeit.
+- Wissensrevisionen werden beim Abruf als Katalogreferenzen ausgegeben, nicht als Modellparameter oder historisch eingefrorene Evidenz. Keine Freigabe.
+- Kein Schemawechsel; Lernläufe sind flüchtig. Geschwindigkeit verändert ausschließlich Cursor, Rückwärtslauf ist Ablesen gespeicherter Punkte. Anzeige verwendet letzten Rasterpunkt, keine Interpolation.

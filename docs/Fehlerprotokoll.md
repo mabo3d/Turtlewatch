@@ -64,3 +64,10 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R030: Sandbox-Snapshot nur Labor, aktive geplante Medikation und nomineller Bestand; weitere Ereignisse und physische Bestände nicht automatisch übernommen.
 - R031: Entwurfspufferung bei explizitem AUS/Speichern, nicht bei Browserabbruch; globale AN/AUS-Steuerung betrifft Sandbox, nicht Schreibzugriffe unabhängiger Module.
 - R032: Mehrwirkstoffkopplung, vollständiges Netz, Exporte und Zeitereignisse offen; Browserabnahme für Sperren und automatische Aktualisierung fehlt.
+
+## AP-09
+- R033: Lernläufe und Modellannahmen noch nicht persistent, keine individuelle Modellfreigabe. Offen.
+- R034: Grafische Darstellung verbindet Rasterpunkte linear; Ereignissprünge nicht separat gezeichnet. Cursor zeigt letzten Rasterpunkt. Offen.
+- R035: Zeitereignisse nur nominale Tagesmengen mit technischer Stundenkonvention; keine tatsächlichen Uhrzeiten oder Mehrwirkstoffkopplung. Offen.
+- R007: Chromium erneut ERR_BLOCKED_BY_ADMINISTRATOR; echte Browser-/Mobilabnahme offen.
+- R030–R032 bleiben offen; keine Änderungen an bisherigen medizinischen Daten oder Solver.

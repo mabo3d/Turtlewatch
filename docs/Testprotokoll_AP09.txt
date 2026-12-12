@@ -1,0 +1,117 @@
+........................................................................ [ 69%]
+...............................                                          [100%]
+103 passed in 9.10s
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.012s
+
+OK
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: step and bounds
+ok 1 - step and bounds
+  ---
+  duration_ms: 1.080347
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 2 - decimal step
+  ---
+  duration_ms: 0.314807
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 3 - invalid inputs
+  ---
+  duration_ms: 0.463939
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 4 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 0.834823
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 5 - reject invalid target
+  ---
+  duration_ms: 0.447264
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 6 - initial state and notifications
+  ---
+  duration_ms: 1.155976
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 7 - independent stores and retained keys
+  ---
+  duration_ms: 0.298814
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 8 - speed affects cursor only
+  ---
+  duration_ms: 0.941746
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 9 - reverse selects existing samples
+  ---
+  duration_ms: 0.394173
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 282.388401
+Traceback (most recent call last):
+  File "/mnt/data/ap09_work/Turtlewatch/tests/browser_ap09.py", line 13, in <module>
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox']);page=browser.new_page(viewport={'width':390,'height':844});page.goto(url)
+                                                                                                                                                          ~~~~~~~~~^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 9050, in goto
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.goto(
+        ^^^^^^^^^^^^^^^^^^^^
+            url=url, timeout=timeout, waitUntil=wait_until, referer=referer
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_page.py", line 552, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 153, in goto
+    await self._channel.send(
+        "goto", self._navigation_timeout, locals_to_params(locals())
+    )
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:18764/
+Call log:
+  - navigating to "http://127.0.0.1:18764/", waiting until "load"
+

@@ -44,3 +44,8 @@
 - Qualitatives Evidenznetz; keine numerischen Blutwertprognosen oder medizinischen Freigaben.
 - Kanonische Wochenmenge in Sandbox, Tagesansicht ohne Änderung des Sollwerts.
 - Tests erweitert; Browserzugriff weiter blockiert. Siehe docs/Simulator.md.
+
+## 0.8.0 – AP-09
+- Dimensionslose Zeit-Engine mit verzögerten Impulsen und zwei Zuständen; getrennte nominale Szenario-Zeitereignisse.
+- Wiedergabesteuerung, synchronisierte Lernkurven und Zustandsanzeige. Keine medizinische Prognose.
+- 103 pytest-, 4 Projektstruktur- und 9 JavaScript-Tests bestanden. Browser blockiert. Schema V5 unverändert.

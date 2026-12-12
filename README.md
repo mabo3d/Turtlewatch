@@ -38,3 +38,6 @@ Schema V4, neue Navigation Wirkungsdatenbank. Quellenkatalog ohne Modell- oder k
 
 ### V0.7.0 – Simulator
 Globalen Simulator-Schalter aktivieren, künstliche Ausgangsakte wählen und neues Szenario erstellen. Laborwerte und mathematische Medikamentensollmengen ändern, Revision speichern oder durch AUS-Schalten puffern. Alte Revisionen können als neue Revision wiederhergestellt werden. Keine echten Gesundheitsdaten, keine medizinische Prognose. Schema V5 wird automatisch migriert; vorher geschlossene Datenbank sichern. Details: docs/Simulator.md. Browsertest: `python tests/browser_ap08.py`.
+
+### AP-09 (V0.8.0)
+Im Simulator AN, Szenario auswählen, Zeitabhängiges Lernmodell öffnen. Nur dimensionslose Modellannahmen; keine Medikamenten- oder Blutwertsimulation. Nominale Zeitereignisse separat abrufbar. Details: docs/Zeitmodell.md. Browserprüfung: python tests/browser_ap09.py (Playwright/Chromium erforderlich). Tests ausschließlich mit künstlichen Daten.
