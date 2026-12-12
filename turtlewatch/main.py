@@ -10,7 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from turtlewatch.db import migrate, SCHEMA_VERSION
 from turtlewatch.services.state import settings, update_settings, Conflict
 
-VERSION = '0.6.0'
+VERSION = '0.7.0'
 STATIC = Path(__file__).parent / 'static'
 MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
 
@@ -59,7 +59,7 @@ def create_app(db_path=None):
     @app.get('/')
     def index(): return FileResponse(STATIC/'index.html')
     @app.get('/api/v1/status')
-    def status(): return {'version':VERSION,'schema_version':SCHEMA_VERSION,'clinical_ready':False,'health_api':'synthetic_only','health_ui':'synthetic_demo','medication_ui':'synthetic_only','modules':[{'name':m,'status':'planned'} for m in MODULES]}
+    def status(): return {'version':VERSION,'schema_version':SCHEMA_VERSION,'clinical_ready':False,'health_api':'synthetic_only','health_ui':'synthetic_demo','medication_ui':'synthetic_only','simulator_ui':'synthetic_revisioned','forecast_ready':False,'modules':[{'name':m,'status':'planned'} for m in MODULES]}
     @app.get('/api/v1/settings',response_model=SettingsResponse)
     def read_settings(): return settings(path)
     @app.put('/api/v1/settings',response_model=SettingsResponse)
@@ -72,6 +72,8 @@ def create_app(db_path=None):
     app.include_router(optimizer_router(path))
     from turtlewatch.knowledge import router as knowledge_router
     app.include_router(knowledge_router(path))
+    from turtlewatch.simulator import router as simulator_router
+    app.include_router(simulator_router(path))
     app.mount('/static',StaticFiles(directory=STATIC),name='static')
     return app
 

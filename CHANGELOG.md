@@ -37,3 +37,10 @@
 - Versionierter, schreibgeschützter Evidenzkatalog mit 10 Quellen und 22 Aussagen; Schema V4, REST-API und Browseransicht.
 - Modellannahmen getrennt vorbereitet; keine medizinische oder Modellfreigabe.
 - 77 pytest-, 4 Projekt- und 5 Node-Tests bestanden. Browser blockiert. AP-07 fachlich unvollständig, siehe Arbeitsstand.
+
+## v0.7.0 – AP-08
+- Schema V5: unveränderliche Sandbox-Snapshots und append-only Revisionen.
+- API und Oberfläche für synthetische Laborannahmen, mathematische Medikationsvarianten, Sperren, Vergleich, Wiederherstellung und AN/AUS-Pufferung.
+- Qualitatives Evidenznetz; keine numerischen Blutwertprognosen oder medizinischen Freigaben.
+- Kanonische Wochenmenge in Sandbox, Tagesansicht ohne Änderung des Sollwerts.
+- Tests erweitert; Browserzugriff weiter blockiert. Siehe docs/Simulator.md.

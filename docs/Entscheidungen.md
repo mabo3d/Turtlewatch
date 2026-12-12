@@ -41,3 +41,9 @@ Native HTML-Elemente und ES-Module ohne zusätzliche Laufzeitbibliothek. Getrenn
 
 ## AP-07
 Evidenzkatalog als append-only Tabellen mit zusammengesetzten Versionsschlüsseln. Neue Revisionen durch zukünftige kontrollierte Migrationen, keine Schreib-API. Modellannahmen separat, derzeit leer; keine freigegebenen Modellparameter oder Pausenregeln. Quellenextraktion ist keine unabhängige fachliche Prüfung. Publizierte Punktschätzungen werden als gleiche Unter-/Obergrenze gespeichert, nicht als Konfidenzintervall interpretiert. Keine automatische Ableitung von Zeitkonstanten. Literaturangaben zu verschiedenen Populationen bleiben separat.
+
+## V0.7.0 – AP-08
+- Separater Sandbox-Workspace statt Änderung der AP-03-Simulations-API, unveränderlicher Snapshot und append-only Revisionen. Wiederherstellung als neue Revision. Bestehende Akten und Simulationen bleiben erhalten.
+- Wochensoll intern kanonisch, technische Auflösung 0.001 µg; kein medizinisches Dosisraster. Snapshot-Vergleich ist kein Vergleich klinischer Prognosen.
+- Sperren serverseitig: erst separat entsperren; Restore bei Sperren blockiert. AUS speichert Entwurf, bei Fehler bleibt AN. Keine globalen Schreibrechte oder Authentifizierung implementiert.
+- Evidenznetz ohne quantitative Koeffizienten; Messinterferenzen getrennt. Keine neuen Modellparameter oder medizinischen Freigaben.

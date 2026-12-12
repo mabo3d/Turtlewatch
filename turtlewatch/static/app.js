@@ -1,3 +1,4 @@
+import {simulatorUI} from './simulator.js';
 import {optimizerUI} from './optimizer.js';
 import {medicationUI} from './medication.js';
 import {createStore} from './state.js';
@@ -19,7 +20,8 @@ const isHealth=()=>['records','simulations'].includes(page);
 function healthLock(v){for(const id of ['scope','refresh','create','baseline','sample','history','more','lab-save'])$(id).disabled=v; if(!v){$('sample').disabled=!chosen[page];$('lab-save').disabled=!chosen[page];$('create').disabled=page==='simulations'&&!$('baseline').value;}}
 const loadMedication=medicationUI(api,message);
 const loadOptimizer=optimizerUI(api);
-function navigate(p){generation++;page=p;$('lab-prev').value='';if(p==='medications')loadMedication();if(p==='optimizer')loadOptimizer();if(p==='knowledge')loadKnowledge();for(const e of document.querySelectorAll('.page'))e.hidden=e.id!==(isHealth()?'health':p);for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}if(isHealth()){ $('health-title').textContent=p==='records'?'Test-Gesundheitsakte · Ausgangsdaten':'Test-Simulation · getrennte Kopie';$('baseline-box').hidden=p!=='simulations';$('events').replaceChildren();$('scope-info').textContent='';options($('scope'),[]);refresh();}}
+const loadSimulator=simulatorUI(api,navigate);
+function navigate(p){generation++;page=p;$('lab-prev').value='';if(p==='medications')loadMedication();if(p==='optimizer')loadOptimizer();if(p==='knowledge')loadKnowledge();if(p==='sandbox')loadSimulator();for(const e of document.querySelectorAll('.page'))e.hidden=e.id!==(isHealth()?'health':p);for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}if(isHealth()){ $('health-title').textContent=p==='records'?'Test-Gesundheitsakte · Ausgangsdaten':'Test-Simulation · getrennte Kopie';$('baseline-box').hidden=p!=='simulations';$('events').replaceChildren();$('scope-info').textContent='';options($('scope'),[]);refresh();}}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>navigate(b.dataset.page);
 function field(parent,name,value){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value??'Nicht hinterlegt';parent.append(dt,dd);}
 const quantity=q=>q?`${q.value} ${q.unit}`:'–';const bounds=r=>r?`${quantity(r.low)} bis ${quantity(r.high)}`:'Nicht hinterlegt';

@@ -122,3 +122,14 @@ AP-04/AP-05 verbleibende Punkte nicht geschlossen. Keine echte Patientenakte, ke
 - [x] 07.13 Population, Bedingungen, Einheit, Unsicherheit und Quellenrevision vorhanden.
 - [ ] 07.14 Unabhängige fachliche Prüfung, Modellfreigabe und medizinische Freigabe offen.
 AP-06 geprüft: Bezugssystemwechsel, Bestandspersistenz und Pausenregeln bleiben offen; keine Änderung des Solvers. AP-04/05, ARM und Datenschutz weiterhin offen.
+
+## V0.7.0 – AP-08
+- [x] 08.01–08.02 Globaler Schalter für Sandbox und transaktionaler, unveränderlicher Ausgangssnapshot.
+- [x] 08.03 Fiktive Werte vorhandener Laborereignisse, Originalanzeige und Sperren.
+- [x] 08.04–08.06 Ein Wirkstoff je mathematischem Optimierungsauftrag, mehrere Stärken und Bestände, Solver angebunden. Weitere Einflussgrößen nur qualitativ; gleichzeitige Mehrwirkstoffszenarien offen.
+- [x] 08.07 Automatische mathematische Neuberechnung und kanonische Wochenmenge in Sandbox.
+- [x] 08.08 Prüfung widersprüchlicher IDs, Einheiten, Sperren, Revisionen und Solvervorgaben; medizinische Randbedingungen offen.
+- [ ] 08.09 Endzustand medizinisch nicht berechenbar; keine freigegebenen Parameter.
+- [x] 08.10–08.13 Szenarien separat gespeichert, Revisionen wiederherstellbar, Vergleich gespeicherter Daten, Pufferung beim AUS und Schutz des Ausgangssnapshots auf API-Ebene. Browserabnahme offen.
+- [ ] Export, vollständige Szenariodaten (alle Ereignistypen), globaler Schreibschutz unabhängiger Module, AP-09-Zeitereignisse, medizinische Modellkopplung, echte Browserabnahme.
+AP-06.16 Solver-Anbindung teilweise umgesetzt; zeitlich datierte Ereignisse offen. AP-06.04/05 Bezugssystemwechsel nur in Sandbox korrigiert. AP-07 keine zusätzliche Fachfreigabe.

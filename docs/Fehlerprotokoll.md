@@ -56,3 +56,11 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R029: Datenmodell für Modellannahmen nur vorbereitet; kein Editor, keine produktive Modellkopplung.
 - R007: Chromium erneut ERR_BLOCKED_BY_ADMINISTRATOR; keine Browser-/Mobilabnahme.
 - Regression: künstlicher V2-Migrationstest ließ V4-Tabellen bestehen; Testvorbereitung korrigiert (keine Änderung der ursprünglichen Migrationslogik). Erneuter Test bestanden.
+
+## V0.7.0 – AP-08
+- R007: Chromium-Navigation weiter blockiert (ERR_BLOCKED_BY_ADMINISTRATOR), echte UI/Mobilabnahme offen.
+- R024: Optimierereingaben in Sandbox-Revisionen speicherbar; eigenständiger Optimierer unverändert.
+- R025/R028/R029: Pausenregeln, Fachprüfung und Modellkopplung weiter offen.
+- R030: Sandbox-Snapshot nur Labor, aktive geplante Medikation und nomineller Bestand; weitere Ereignisse und physische Bestände nicht automatisch übernommen.
+- R031: Entwurfspufferung bei explizitem AUS/Speichern, nicht bei Browserabbruch; globale AN/AUS-Steuerung betrifft Sandbox, nicht Schreibzugriffe unabhängiger Module.
+- R032: Mehrwirkstoffkopplung, vollständiges Netz, Exporte und Zeitereignisse offen; Browserabnahme für Sperren und automatische Aktualisierung fehlt.
