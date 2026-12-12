@@ -1,0 +1,114 @@
+AP-10.8 Abschlusslauf, 12.12.2026
+Ein zusammenhängender pytest-Aufruf wurde durch das Ausführungszeitlimit beendet; anschließend drei disjunkte Testgruppen:
+$ python -m pytest -q --ignore=tests/test_ap108.py
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+....                                                                     [100%]
+148 passed in 24.43s
+$ python -m pytest -q tests/test_ap108.py -k "not noisy"
+......                                                                   [100%]
+6 passed, 1 deselected in 12.03s
+$ python -m pytest -q tests/test_ap108.py -k noisy
+.                                                                        [100%]
+1 passed, 6 deselected in 19.71s
+$ python tests/check_project.py
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+$ npm test
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: calibration cursor picks the last available sample
+ok 1 - calibration cursor picks the last available sample
+  ---
+  duration_ms: 0.663463
+  type: 'test'
+  ...
+# Subtest: step and bounds
+ok 2 - step and bounds
+  ---
+  duration_ms: 0.687749
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 3 - decimal step
+  ---
+  duration_ms: 0.105314
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 4 - invalid inputs
+  ---
+  duration_ms: 0.236036
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 5 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 1.197556
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 6 - independent mode preserves old separate controls
+  ---
+  duration_ms: 0.268013
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 7 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 0.873361
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 8 - reject invalid target
+  ---
+  duration_ms: 0.296525
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 9 - initial state and notifications
+  ---
+  duration_ms: 0.701048
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 10 - independent stores and retained keys
+  ---
+  duration_ms: 0.134878
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 11 - speed affects cursor only
+  ---
+  duration_ms: 0.789809
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 12 - reverse selects existing samples
+  ---
+  duration_ms: 0.193383
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158.915293
+$ node --check (all static JS)
+Syntaxprüfung bestanden.
+30 Referenzfälle erneut ausgeführt: 21 Treffer, 9 TSH-Abweichungen; maximale molare Bilanzabweichung 1.0125233984581428e-13 µmol. Details: Referenzvergleich_AP108.json.
+155 pytest + 4 unittest + 12 Node = 171 bestandene Einzeltests. Reale Browser-/Originalsoftware-/klinische-/Zielhardwareabnahme nicht ausgeführt.

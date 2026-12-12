@@ -195,3 +195,12 @@ Teilweise: Quelltexte und Lizenz eingesehen, deterministischer Regelkreis portie
 
 ## AP-10.7 – V0.9.7 (Teilstand)
 Periodische Initialisierung und künstliche physiologische Zweiparameter-Kalibrierung implementiert und getestet. Externe Referenzvalidierung, anthropometrische Skalierung, Unsicherheitsmodell, GUI/Persistenz und Wirkstoffäquivalenz offen. Siehe Kalibrierung_AP107.md.
+
+## AP-10.8 – V0.9.8 (technischer Teilstand, keine klinische Freigabe)
+- [x] Zwei Originalnotebooks abgerufen, relevante Gleichungen, Skalierung, Ausgabe, gespeicherte Referenzwerte untersucht.
+- [x] Separater anthropometrischer Referenzdienst für zwei feste Profile und 15 RTF-Werte; Koordinatenbilanz dokumentiert, alle 30 Referenzfälle ausgeführt (21 Rundungstreffer, 9 TSH-Abweichungen).
+- [x] Verrauschte synthetische physiologische Kalibrierung mit Mehrstart, Raster, SVD, lokalen nominalen Intervallen, Holdout und unabhängigem Solververgleich.
+- [x] Chemischer Wochenplanadapter für drei Katalogprodukte, nur künstliche Testdaten und ausdrückliche Bestätigung; keine präparatspezifische PK oder individuelle Prognose.
+- [x] Browserimplementierung und persistente revisionsbezogene Forschungsläufe; API-Persistenz, JS-Logik und Regression bestanden.
+- [ ] Vollständige Originalsoftware-/Lizenzklärung, unabhängige externe klinische Validierung, Ursachen der 9 Referenzabweichungen, tatsächliche Browserabnahme, freie anthropometrische Modellkalibrierung und globaler Identifizierbarkeitsnachweis, statistische Intervallabdeckung, Datenschutz und Zielhardware offen.
+- [x] Dokumentation, numerische Referenzergebnisse und Testprotokoll im Archiv. Schema V6 unverändert. Frühere offene Anforderungen bleiben bestehen; siehe Kalibrierung_AP108.md und Referenzvergleich_AP108.json.

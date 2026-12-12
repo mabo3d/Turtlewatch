@@ -81,3 +81,10 @@ Isolierte analytische orale LT4/LT3-Aufnahmebilanz, lesender Szenarioplanadapter
 
 ## V0.9.7 – AP-10.7 Teilstand
 Periodische Initialisierung und synthetische physiologische Kalibrierung mit SVD-Diagnostik; 148 pytest, 4 Projektstruktur- und 11 JS-Tests bestanden.
+
+## V0.9.8 – AP-10.8 (12.12.2026)
+- Separater anthropometrischer Notebook-Referenzdienst mit konsistenter Koordinatenbilanz, 30 Referenzrechnungen, davon 21 Rundungstreffer; neun TSH-Abweichungen dokumentiert.
+- Künstliche verrauschte physiologische Mehrstart-Kalibrierung, 121 Rasterpunkte, Sensitivität, lokale nominale Unsicherheitsintervalle und Holdout-Prüfung.
+- Künstlicher chemischer Wochenplanadapter für drei Präparate, getrennte nominale/chemische/molbezogene Mengen, explizite Bestätigung; keine klinische Dosierungsfreigabe.
+- Drei Forschungsansichten, gemeinsamer Zeitcursor und persistente revisionsbezogene Forschungsläufe. Schema V6 unverändert.
+- 155 pytest, 4 Projektstruktur- und 12 JS-Tests bestanden. Browserabnahme, konkrete Fremdsoftwarelizenz und klinische Validierung offen.

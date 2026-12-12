@@ -111,3 +111,15 @@ R047 teilweise: Originalkubik und Forschungsoberfläche implementiert; Original-
 
 ## AP-10.7
 R057: Nur lokale synthetische Identifikation; keine klinische Unsicherheit, keine externe Referenzvalidierung. R058: Periodizität nur für geprüfte Standardkonfiguration; keine globale Stabilitätsgarantie. R051/R053/R056 bleiben offen. Browser nicht erneut geprüft.
+
+## AP-10.8 – konsolidierte Fortschreibung (keine medizinische Freigabe)
+- R051 offen: Repository rchen724/pthyrosim öffentlich, konkrete Softwarelizenz nicht nachgewiesen; beide Julia-Notebooks abrufbar, keine vollständige Originalsoftwareausführung, Python-Langzeitversion nicht eindeutig lokalisiert.
+- R052/R053 teilweise: getrennte anthropometrische Koordinatenrekonstruktion und chemischer künstlicher Wochenplanadapter vorhanden; keine klinisch geprüfte Personalisierung, präparatspezifische PK/Bioäquivalenz oder tatsächliche Einnahmezeitkopplung.
+- R054 teilweise: neue Kalibrierungs-, Referenz- und chemische Läufe persistent, Cursor eingebunden; isolierte alte Aufnahme weiterhin ohne eigene Persistenz. Keine Browserabnahme.
+- R056 teilweise: gespeicherte Original-Notebook-Endwerte verglichen; 21/30 Treffer, 9 TSH-Abweichungen, max. 0.15785 mIU/L, Ursache nicht geklärt. Keine vollständige Trajektorien-/Originalsoftware-/klinische Referenzvalidierung.
+- R057 teilweise: lokale SVD, Mehrstart, Raster, künstliche Unsicherheitsintervalle. Kein globaler Identifizierbarkeitsbeweis oder Intervallabdeckung; künstlicher Gütevergleich auffällig, Warnung implementiert.
+- R058 weiterhin offen außerhalb der geprüften Standardkonfiguration; Notebook-Endwerte nach 60 Tagen nicht als periodische Gleichgewichte ausgegeben.
+- R059: Anthropometrische Gewebe-Koordinateninterpretation bilanziell konsistent, aber kein empirischer Nachweis ihrer physiologischen Volumensemantik. Feste Profile und RTF-Raster.
+- R060: Chemische Äquivalenz aus nominalen Salzstärken; Rundungsdaten nur Plausibilität. Tatsächlicher Gehalt, Wassergehalt, Bioäquivalenz und produktspezifische PK nicht verifiziert.
+- R061: Aufwendige synchrone Forschungsberechnungen und Ressourcenverbrauch auf Zielhardware ungeprüft. Ein gemeinsamer pytest-Aufruf überschritt Ausführungszeitlimit; alle Tests anschließend in drei Gruppen erfolgreich ausgeführt. Kein bestätigter Programmfehler aus diesem Timeout.
+- R007/R037 und alle anderen bisherigen offenen Freigabe-, Datenschutz-, Zielgeräte-, Export- und Validierungsanforderungen bleiben bestehen.

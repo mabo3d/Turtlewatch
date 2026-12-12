@@ -1,4 +1,4 @@
-# Turtlewatch V0.9.6 – AP-10.6
+# Turtlewatch V0.9.8 – AP-10.8
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 ## Start (Linux / Raspberry Pi OS als noch ungetestetes Ziel)
@@ -65,3 +65,14 @@ Aktueller Entwicklungsstand: unskalierte THYROSIM-Forschungsrekonstruktion (19 d
 
 ### AP-10.7 (V0.9.7)
 POST /api/v1/research/physiological-calibration mit {"synthetic":true,"task":"periodic"} oder task calibration. Nur Forschung; siehe docs/Kalibrierung_AP107.md.
+
+### AP-10.8 (V0.9.8)
+Aktueller technischer Forschungsstand: erweiterte synthetische Kalibrierung mit Mehrstart, Raster und nominalen lokalen Unsicherheitsintervallen; fester anthropometrischer Notebook-Referenzdienst; bestätigungspflichtiger chemischer Wochenplanadapter. Im Simulator künstliches Szenario auswählen, neue Forschungsbereiche öffnen. Forschungsläufe revisionsbezogen persistent, Schema V6 unverändert. Details und Grenzen: `docs/Kalibrierung_AP108.md`, `docs/Referenzvergleich_AP108.json`, `docs/Testprotokoll_AP108.txt`. Tests bei knappem Zeitlimit getrennt ausführen:
+```sh
+python -m pytest -q --ignore=tests/test_ap108.py
+python -m pytest -q tests/test_ap108.py -k 'not noisy'
+python -m pytest -q tests/test_ap108.py -k noisy
+python tests/check_project.py
+npm test
+```
+Keine echten Gesundheitsdaten, keine individuelle Dosis- oder Blutwertprognose. Keine neue Browser-, ARM- oder Neuinstallationsabnahme.

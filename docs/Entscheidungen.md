@@ -80,3 +80,6 @@ Eigene unskalierte Flussbilanz der eingesehenen THYROSIM-Gleichungen statt Über
 
 ## AP-10.7
 Separate Forschungs-API; unveränderte Standard-RHS; feste künstliche Sekretionsfaktoren, getrennte Trainings-/Holdout-Zeiten, keine statistischen Intervalle ohne Messfehlermodell. Keine neue Migration.
+
+## AP-10.8
+Feste Notebookprofile statt frei parametrierbarer klinischer Personalisierung; separate mathematische Koordinateninterpretation mit konsistenten molaren Transferflüssen, keine ungeprüfte Übernahme asymmetrisch skalierter Stoffmengen. Ausgabefunktionen nur im Referenzdienst. Originalrundung als absolute Toleranz .005 je Einheit; abweichende Fälle nicht als Treffer behandeln. Kalibrierung auf zwei Faktoren und künstliches bekanntes Log-Rauschen beschränkt, fünf Startpunkte plus 121 Rasterpunkte, lokale asymptotische Intervalle und Gütewarnung; kein globaler Beweis oder klinische Kalibrierung. Chemischer Adapter nutzt nominale Salzmasse und separate Modellmolmasse, ausdrückliche Bestätigung, feste Referenzphysiologie. Kein Hybrid oder automatische Therapieänderung. Vorhandenes research_run-Schema, separate Modellkennungen, gemeinsamer Präsentationscursor. Originalnotebooks und fremde Programmtexte nicht weiterverteilt. Tests wegen Ausführungszeitlimit in drei pytest-Gruppen getrennt.

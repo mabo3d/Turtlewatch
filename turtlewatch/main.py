@@ -10,7 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from turtlewatch.db import migrate, SCHEMA_VERSION
 from turtlewatch.services.state import settings, update_settings, Conflict
 
-VERSION = '0.9.7'
+VERSION = '0.9.8'
 STATIC = Path(__file__).parent / 'static'
 MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
 
@@ -92,6 +92,12 @@ def create_app(db_path=None):
     app.include_router(systemic_router(path))
     from turtlewatch.calibration import router as calibration_router
     app.include_router(calibration_router())
+    from turtlewatch.calibration_extended import router as extended_calibration_router
+    app.include_router(extended_calibration_router(path))
+    from turtlewatch.personalized_reference import router as reference_router
+    app.include_router(reference_router(path))
+    from turtlewatch.equivalence import router as equivalence_router
+    app.include_router(equivalence_router(path))
     app.mount('/static',StaticFiles(directory=STATIC),name='static')
     return app
 

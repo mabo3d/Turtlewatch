@@ -145,9 +145,12 @@ def integrate(events,duration,times,method):
 
 
 def run(body,method='DOP853'):
+    return run_events(body,fixture_events(body.scenario),method)
+
+def run_events(body,events,method='DOP853'):
+    # Internal research adapter only. Public fixture API still exposes fixed cases.
     if not body.synthetic or (body.workspace_id is None)!=(body.revision is None):
         raise ValueError('Nur künstliche Daten; Szenario und Revision gemeinsam angeben')
-    events=fixture_events(body.scenario)
     oral=oral_run(OralRequest(synthetic=True,duration=float(body.duration),events=events))
     times=[p['hour'] for p in oral['points']]
     samples,inputs=integrate(events,body.duration,times,method)

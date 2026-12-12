@@ -1,3 +1,4 @@
+import {calibrationUI} from "./calibration_extended.js";
 import {sharedCursor} from "./cursor.js";
 import {systemicUI} from "./systemic.js";
 import {absorptionUI} from "./absorption.js";
@@ -30,6 +31,7 @@ timelineUI(api);
 simthyrUI(api);
 absorptionUI(api);
 systemicUI(api);
+calibrationUI(api);
 $('shared-clock').onchange=()=>sharedCursor.setEnabled($('shared-clock').checked);
 for(const id of ['sim-workspace','sim-toggle'])$(id).addEventListener('change',()=>sharedCursor.reset());
 for(const id of ['sim-save','sim-restore','sim-create'])$(id).addEventListener('click',()=>sharedCursor.reset());
