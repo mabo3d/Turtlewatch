@@ -76,3 +76,6 @@ python tests/check_project.py
 npm test
 ```
 Keine echten Gesundheitsdaten, keine individuelle Dosis- oder Blutwertprognose. Keine neue Browser-, ARM- oder Neuinstallationsabnahme.
+
+### V0.9.9
+AP109-Forschungsdiagnostik: siehe docs/Validierung_AP109.md und JSON-Prüfergebnisse. Keine klinische Freigabe.

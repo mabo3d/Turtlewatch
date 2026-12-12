@@ -88,3 +88,6 @@ Periodische Initialisierung und synthetische physiologische Kalibrierung mit SVD
 - Künstlicher chemischer Wochenplanadapter für drei Präparate, getrennte nominale/chemische/molbezogene Mengen, explizite Bestätigung; keine klinische Dosierungsfreigabe.
 - Drei Forschungsansichten, gemeinsamer Zeitcursor und persistente revisionsbezogene Forschungsläufe. Schema V6 unverändert.
 - 155 pytest, 4 Projektstruktur- und 12 JS-Tests bestanden. Browserabnahme, konkrete Fremdsoftwarelizenz und klinische Validierung offen.
+
+## V0.9.9
+- AP109: interne Solveroptionen, Toleranzvergleich, Langzeitdiagnostik und synthetische Intervallabdeckung. 174 Tests bestanden. Keine klinische Freigabe.

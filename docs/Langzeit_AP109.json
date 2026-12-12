@@ -1,0 +1,176 @@
+[
+  {
+    "profile": {
+      "height_m": 2.032,
+      "weight_kg": 139.706336,
+      "sex_model": "male",
+      "raw_plasma_l": 4.6712337957807355,
+      "reference_plasma_l": 2.715391753644522,
+      "ratio": 1.7202798784047046,
+      "scaled_plasma_l": 5.504895610895055,
+      "tsh_volume_l": 7.504895610895055
+    },
+    "rtf": 0.001,
+    "last_day_scaled_state_difference": 3.2155561581900103e-07,
+    "max_balance_error_umol": 3.4638958368304884e-14,
+    "computed_endpoint": [
+      2.6873413843308502,
+      1.1527359267553736,
+      0.5247229925561913,
+      580.1983194182507
+    ],
+    "solver_configuration": {
+      "rtol": 2e-09,
+      "atol": 2e-11,
+      "max_step_h": 0.5,
+      "warmup_h": 720,
+      "simulation_h": 2160,
+      "output_step_h": 24
+    }
+  },
+  {
+    "profile": {
+      "height_m": 2.032,
+      "weight_kg": 139.706336,
+      "sex_model": "male",
+      "raw_plasma_l": 4.6712337957807355,
+      "reference_plasma_l": 2.715391753644522,
+      "ratio": 1.7202798784047046,
+      "scaled_plasma_l": 5.504895610895055,
+      "tsh_volume_l": 7.504895610895055
+    },
+    "rtf": 0.5,
+    "last_day_scaled_state_difference": 2.3776281475136966e-10,
+    "max_balance_error_umol": 7.460698725481052e-14,
+    "computed_endpoint": [
+      10.896034959136566,
+      2.6436580394967972,
+      1.0467367356968797,
+      3.288416628906957
+    ],
+    "solver_configuration": {
+      "rtol": 2e-09,
+      "atol": 2e-11,
+      "max_step_h": 0.5,
+      "warmup_h": 720,
+      "simulation_h": 2160,
+      "output_step_h": 24
+    }
+  },
+  {
+    "profile": {
+      "height_m": 2.032,
+      "weight_kg": 139.706336,
+      "sex_model": "male",
+      "raw_plasma_l": 4.6712337957807355,
+      "reference_plasma_l": 2.715391753644522,
+      "ratio": 1.7202798784047046,
+      "scaled_plasma_l": 5.504895610895055,
+      "tsh_volume_l": 7.504895610895055
+    },
+    "rtf": 1.0,
+    "last_day_scaled_state_difference": 2.521000310010019e-10,
+    "max_balance_error_umol": 1.687538997430238e-13,
+    "computed_endpoint": [
+      15.526214550115554,
+      3.3279781730993254,
+      1.2350936173388811,
+      2.1546145452640557
+    ],
+    "solver_configuration": {
+      "rtol": 2e-09,
+      "atol": 2e-11,
+      "max_step_h": 0.5,
+      "warmup_h": 720,
+      "simulation_h": 2160,
+      "output_step_h": 24
+    }
+  },
+  {
+    "profile": {
+      "height_m": 1.651,
+      "weight_kg": 63.50288,
+      "sex_model": "female",
+      "raw_plasma_l": 2.461778130422248,
+      "reference_plasma_l": 2.7573517811095467,
+      "ratio": 0.8928052442520188,
+      "scaled_plasma_l": 2.8569767816064604,
+      "tsh_volume_l": 4.85697678160646
+    },
+    "rtf": 0.001,
+    "last_day_scaled_state_difference": 3.446184390862469e-07,
+    "max_balance_error_umol": 3.4638958368304884e-14,
+    "computed_endpoint": [
+      2.5452118315781234,
+      1.1684797136903657,
+      0.5471193975633954,
+      461.6444340266192
+    ],
+    "solver_configuration": {
+      "rtol": 2e-09,
+      "atol": 2e-11,
+      "max_step_h": 0.5,
+      "warmup_h": 720,
+      "simulation_h": 2160,
+      "output_step_h": 24
+    }
+  },
+  {
+    "profile": {
+      "height_m": 1.651,
+      "weight_kg": 63.50288,
+      "sex_model": "female",
+      "raw_plasma_l": 2.461778130422248,
+      "reference_plasma_l": 2.7573517811095467,
+      "ratio": 0.8928052442520188,
+      "scaled_plasma_l": 2.8569767816064604,
+      "tsh_volume_l": 4.85697678160646
+    },
+    "rtf": 0.5,
+    "last_day_scaled_state_difference": 2.1312616872301759e-10,
+    "max_balance_error_umol": 6.306066779870889e-14,
+    "computed_endpoint": [
+      9.304680015421765,
+      2.501607252260334,
+      1.0933626425512881,
+      2.620657090825904
+    ],
+    "solver_configuration": {
+      "rtol": 2e-09,
+      "atol": 2e-11,
+      "max_step_h": 0.5,
+      "warmup_h": 720,
+      "simulation_h": 2160,
+      "output_step_h": 24
+    }
+  },
+  {
+    "profile": {
+      "height_m": 1.651,
+      "weight_kg": 63.50288,
+      "sex_model": "female",
+      "raw_plasma_l": 2.461778130422248,
+      "reference_plasma_l": 2.7573517811095467,
+      "ratio": 0.8928052442520188,
+      "scaled_plasma_l": 2.8569767816064604,
+      "tsh_volume_l": 4.85697678160646
+    },
+    "rtf": 1.0,
+    "last_day_scaled_state_difference": 2.0024719881043566e-10,
+    "max_balance_error_umol": 8.881784197001252e-14,
+    "computed_endpoint": [
+      12.68150359590062,
+      3.044093810856326,
+      1.2902813419459944,
+      1.7173595563113129
+    ],
+    "solver_configuration": {
+      "rtol": 2e-09,
+      "atol": 2e-11,
+      "max_step_h": 0.5,
+      "warmup_h": 720,
+      "simulation_h": 2160,
+      "output_step_h": 24
+    }
+  }
+]

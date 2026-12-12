@@ -1,0 +1,218 @@
+{
+  "synthetic": true,
+  "clinical_ready": false,
+  "forecast": null,
+  "truth": [
+    0.8,
+    0.7
+  ],
+  "log_sigma": 0.02,
+  "rows": [
+    {
+      "seed": 109,
+      "estimate": [
+        0.853317488777767,
+        0.6774669855077877
+      ],
+      "condition": 3.145674199826836,
+      "interval_available": true,
+      "covered": [
+        true,
+        true
+      ],
+      "intervals": [
+        [
+          0.6899717062245653,
+          1.016663271330969
+        ],
+        [
+          0.6114452370528419,
+          0.7434887339627335
+        ]
+      ]
+    },
+    {
+      "seed": 110,
+      "estimate": [
+        0.7233320326998967,
+        0.7226321082026838
+      ],
+      "condition": 3.107052944696088,
+      "interval_available": true,
+      "covered": [
+        true,
+        true
+      ],
+      "intervals": [
+        [
+          0.5614656762586818,
+          0.8851983891411115
+        ],
+        [
+          0.6563878973172672,
+          0.7888763190881003
+        ]
+      ]
+    },
+    {
+      "seed": 111,
+      "estimate": [
+        0.8044060471329911,
+        0.7187518558485902
+      ],
+      "condition": 3.1259523307398926,
+      "interval_available": true,
+      "covered": [
+        true,
+        true
+      ],
+      "intervals": [
+        [
+          0.6412809484207147,
+          0.9675311458452676
+        ],
+        [
+          0.6523383294493323,
+          0.7851653822478482
+        ]
+      ]
+    },
+    {
+      "seed": 112,
+      "estimate": [
+        0.678260213957715,
+        0.7261882087158188
+      ],
+      "condition": 3.0962005039126788,
+      "interval_available": true,
+      "covered": [
+        true,
+        true
+      ],
+      "intervals": [
+        [
+          0.5170773994982828,
+          0.8394430284171471
+        ],
+        [
+          0.6600205367524562,
+          0.7923558806791814
+        ]
+      ]
+    },
+    {
+      "seed": 113,
+      "estimate": [
+        0.6859036955716576,
+        0.7355964321330171
+      ],
+      "condition": 3.09600718651527,
+      "interval_available": true,
+      "covered": [
+        true,
+        true
+      ],
+      "intervals": [
+        [
+          0.5244673441403545,
+          0.8473400470029608
+        ],
+        [
+          0.6692899615607566,
+          0.8019029027052775
+        ]
+      ]
+    },
+    {
+      "seed": 114,
+      "estimate": [
+        0.8349366928712967,
+        0.704641697536322
+      ],
+      "condition": 3.135706278231089,
+      "interval_available": true,
+      "covered": [
+        true,
+        true
+      ],
+      "intervals": [
+        [
+          0.6715130126595654,
+          0.9983603730830279
+        ],
+        [
+          0.6383240922758259,
+          0.7709593027968181
+        ]
+      ]
+    },
+    {
+      "seed": 115,
+      "estimate": [
+        0.8956864960290679,
+        0.6987723089012273
+      ],
+      "condition": 3.150400455873319,
+      "interval_available": true,
+      "covered": [
+        true,
+        true
+      ],
+      "intervals": [
+        [
+          0.731366578123034,
+          1.0600064139351018
+        ],
+        [
+          0.6323653859237526,
+          0.7651792318787021
+        ]
+      ]
+    },
+    {
+      "seed": 116,
+      "estimate": [
+        0.8026775546312718,
+        0.6919594139022776
+      ],
+      "condition": 3.131252845402874,
+      "interval_available": true,
+      "covered": [
+        true,
+        true
+      ],
+      "intervals": [
+        [
+          0.6399486280671964,
+          0.9654064811953471
+        ],
+        [
+          0.6258896051256821,
+          0.758029222678873
+        ]
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "covered": 8,
+      "available": 8,
+      "total": 8,
+      "exact_binomial_95": [
+        0.6305833524471808,
+        1.0
+      ]
+    },
+    {
+      "covered": 8,
+      "available": 8,
+      "total": 8,
+      "exact_binomial_95": [
+        0.6305833524471808,
+        1.0
+      ]
+    }
+  ],
+  "global_identifiability_proven": false,
+  "limitations": "Small conditional Monte Carlo sample; one optimizer start; no clinical coverage or structural proof."
+}

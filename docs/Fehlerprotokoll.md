@@ -123,3 +123,5 @@ R057: Nur lokale synthetische Identifikation; keine klinische Unsicherheit, kein
 - R060: Chemische Äquivalenz aus nominalen Salzstärken; Rundungsdaten nur Plausibilität. Tatsächlicher Gehalt, Wassergehalt, Bioäquivalenz und produktspezifische PK nicht verifiziert.
 - R061: Aufwendige synchrone Forschungsberechnungen und Ressourcenverbrauch auf Zielhardware ungeprüft. Ein gemeinsamer pytest-Aufruf überschritt Ausführungszeitlimit; alle Tests anschließend in drei Gruppen erfolgreich ausgeführt. Kein bestätigter Programmfehler aus diesem Timeout.
 - R007/R037 und alle anderen bisherigen offenen Freigabe-, Datenschutz-, Zielgeräte-, Export- und Validierungsanforderungen bleiben bestehen.
+
+AP109: R056: neun TSH-Abweichungen bleiben offen; Toleranzvariation max. 2.0651e-6 mIU/L. R057: acht bedingt auswertbare Experimente, keine belastbare Abdeckungsgarantie. R058: sechs Langzeitfälle, keine allgemeine Stabilitätsgarantie. R059: Koordinateninterpretation unverändert, empirisch offen. R007/R051/R061 weiterhin offen.

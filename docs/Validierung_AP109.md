@@ -1,0 +1,8 @@
+# AP-10.9 Forschungsvalidierung
+Ausgangspunkt v0.9.8. Keine klinische Freigabe. Die gespeicherten Notebook-Referenzwerte aus AP108 bleiben unverändert. Originalsoftware nicht ausgeführt (Julia nicht im PATH); Lizenz nicht erneut verifiziert. Keine neue externe Trajektorie beschafft. 
+
+`python -c 'from turtlewatch.validation import solver_audit; print(solver_audit())'` reproduziert die neun Abweichungen. Die strengere LSODA-Rechnung (rtol 2e-11, atol 2e-13, max_step 0.25 h) ändert TSH maximal um 2.06507e-6 mIU/L. Keine Ursache nachgewiesen. Die Koordinateninterpretation der vorherigen Version bleibt eine Hypothese. Keine neue physiologische Skalierung.
+
+`python -c 'from turtlewatch.validation import coverage; print(coverage())'` reproduziert acht Experimente mit künstlichem lognormalem Rauschen (log-SD 0.02), Seeds 109–116, Wahrheit 0.8/0.7, sechs Trainingszeitpunkte. LSODA-Fit mit einem Startpunkt; Radau erzeugt künstliche Wahrheit. Wald-Intervalle nur für erfolgreiche innere Fits mit lokalem Rang 2. Acht von acht decken je Parameter ab, exaktes binomiales 95%-Intervall 0.63058–1. Keine strukturelle Identifizierbarkeit oder klinische Abdeckung nachgewiesen; keine Untersuchung der Prognoseintervallabdeckung.
+
+Langzeit_AP109.json: 30 Tage warmup + 90 Tage Simulation, zwei feste Profile, RTF 0.001/0.5/1. Last-day scaled difference: Maximum der 19 Zustandsdifferenzen, skaliert mit max(abs(Vortageszustand),1e-6). Bilanzzähler ausgeschlossen. Keine neue Oberfläche oder Datenbankmigration. JS-Tests und Persistenzregression ausgeführt, keine reale Browser- oder Hardwareabnahme. Ressourcenbedarf nicht gemessen.

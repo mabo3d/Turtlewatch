@@ -1,0 +1,6 @@
+python -m pytest -q --ignore=tests/test_ap108.py: 151 passed in 26.45s
+python -m pytest -q tests/test_ap108.py -k 'not noisy_and_persistence': 6 passed, 1 deselected in 12.60s
+python -m pytest -q tests/test_ap108.py -k noisy_and_persistence: 1 passed, 6 deselected in 22.47s
+python tests/check_project.py: 4 passed
+npm test: 12 passed
+Summe 174 (158 Python + 4 + 12), 3 neue Tests. Browser/Pi nicht ausgeführt.

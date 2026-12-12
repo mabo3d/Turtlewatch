@@ -108,16 +108,18 @@ def balance(y,start):
     return [float(t4),float(t3)]
 
 
-def run(case,rtf,method='LSODA'):
+def run(case,rtf,method='LSODA', *, rtol=2e-9, atol=2e-11, max_step=.5, warmup_h=720, simulation_h=720):
+    if method not in ('LSODA','Radau','DOP853','BDF') or not (0<rtol<=1e-4 and 0<atol<=1e-5 and 0<max_step<=24): raise ValueError('Ungültige Solverparameter')
+    if not (24<=warmup_h<=8760 and 24<=simulation_h<=8760 and warmup_h%24==0 and simulation_h%24==0): raise ValueError('Nur vollständige Tagesperioden')
     p,r,profile=configuration(case); initial=initial_state(r)
     # 30-day warmup with the same RTF, then 30 days, matching notebook calls.
-    times=np.arange(0.,1441.,24.)
-    sol=solve_ivp(lambda t,y:rhs(t,y,p,r,rtf),(0,1440),initial,t_eval=times,method=method,rtol=2e-9,atol=2e-11,max_step=.5)
+    times=np.arange(0.,warmup_h+simulation_h+1,24.)
+    sol=solve_ivp(lambda t,y:rhs(t,y,p,r,rtf),(0,warmup_h+simulation_h),initial,t_eval=times,method=method,rtol=rtol,atol=atol,max_step=max_step)
     if not sol.success or len(sol.t)!=len(times) or not np.isfinite(sol.y).all() or sol.y.min() < -1e-8:raise ValueError('Referenzintegration fehlgeschlagen')
     err=max(abs(v) for y in sol.y.T for v in balance(y,initial))
     if err>1e-7:raise ValueError('Molare Koordinatenbilanz fehlgeschlagen')
     expected=REFERENCE[case][rtf];end=model_outputs(sol.y[:,-1],p,r)
-    return {'model':MODEL,'synthetic':True,'clinical_ready':False,'forecast':None,'source':SOURCE,'source_blobs':BLOBS,'source_tree':TREE,'profile':profile,'rtf':rtf,'parameters':p,'units':['ng/L','ng/L','µg/L','mIU/L'],'analytes':['fT4','fT3','TT3','TSH'],'stored_notebook_endpoint':expected,'computed_endpoint':end,'endpoint_difference':[a-b for a,b in zip(end,expected)],'matches_rounding':all(abs(a-b)<=.005 for a,b in zip(end,expected)),'max_balance_error_umol':float(err),'points':[{'hour':float(t-720),'values':model_outputs(y,p,r)} for t,y in zip(sol.t,sol.y.T) if t>=720],'solver':method,'solver_configuration':{'rtol':2e-9,'atol':2e-11,'max_step_h':.5,'warmup_h':720,'simulation_h':720,'output_step_h':24},'initial_states':dict(zip(NAMES,map(float,initial[:19]))),'limitations':['Feste künstliche Notebookprofile, keine Patientendaten','Gewebe-Zustände mit konstantem r gewichtet: mathematische Koordinateninterpretation, nicht extern bestätigte Gewebevolumina','Gespeicherte gerundete Notebook-Endwerte, keine klinische Validierung oder Originalsoftwareausführung','30-Tage-Endwerte sind keine nachgewiesenen periodischen Gleichgewichte','Keine klinische Prognose; keine frei wählbare Dosis']}
+    return {'model':MODEL,'synthetic':True,'clinical_ready':False,'forecast':None,'source':SOURCE,'source_blobs':BLOBS,'source_tree':TREE,'profile':profile,'rtf':rtf,'parameters':p,'units':['ng/L','ng/L','µg/L','mIU/L'],'analytes':['fT4','fT3','TT3','TSH'],'stored_notebook_endpoint':expected,'computed_endpoint':end,'endpoint_difference':[a-b for a,b in zip(end,expected)],'last_day_scaled_state_difference':float(np.max(np.abs(sol.y[:19,-1]-sol.y[:19,-2])/np.maximum(np.abs(sol.y[:19,-2]),1e-6))),'matches_rounding':all(abs(a-b)<=.005 for a,b in zip(end,expected)),'max_balance_error_umol':float(err),'points':[{'hour':float(t-warmup_h),'values':model_outputs(y,p,r)} for t,y in zip(sol.t,sol.y.T) if t>=warmup_h],'solver':method,'solver_configuration':{'rtol':rtol,'atol':atol,'max_step_h':max_step,'warmup_h':warmup_h,'simulation_h':simulation_h,'output_step_h':24},'initial_states':dict(zip(NAMES,map(float,initial[:19]))),'limitations':['Feste künstliche Notebookprofile, keine Patientendaten','Gewebe-Zustände mit konstantem r gewichtet: mathematische Koordinateninterpretation, nicht extern bestätigte Gewebevolumina','Gespeicherte gerundete Notebook-Endwerte, keine klinische Validierung oder Originalsoftwareausführung','30-Tage-Endwerte sind keine nachgewiesenen periodischen Gleichgewichte','Keine klinische Prognose; keine frei wählbare Dosis']}
 
 class Request(BaseModel):
     model_config=ConfigDict(extra='forbid',strict=True)

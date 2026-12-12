@@ -204,3 +204,6 @@ Periodische Initialisierung und künstliche physiologische Zweiparameter-Kalibri
 - [x] Browserimplementierung und persistente revisionsbezogene Forschungsläufe; API-Persistenz, JS-Logik und Regression bestanden.
 - [ ] Vollständige Originalsoftware-/Lizenzklärung, unabhängige externe klinische Validierung, Ursachen der 9 Referenzabweichungen, tatsächliche Browserabnahme, freie anthropometrische Modellkalibrierung und globaler Identifizierbarkeitsnachweis, statistische Intervallabdeckung, Datenschutz und Zielhardware offen.
 - [x] Dokumentation, numerische Referenzergebnisse und Testprotokoll im Archiv. Schema V6 unverändert. Frühere offene Anforderungen bleiben bestehen; siehe Kalibrierung_AP108.md und Referenzvergleich_AP108.json.
+
+### AP-10.9 / V0.9.9
+Interne Solverparameter konfigurierbar; neun TSH-Abweichungen mit strengerer LSODA-Toleranz untersucht, keine Erklärung durch diese Toleranzen. Sechs 120-Tage-Rechnungen und acht künstliche Abdeckungsexperimente dokumentiert. 158 pytest, 4 Projektstruktur-, 12 JS-Tests bestanden. Originalausführung, Lizenz, strukturelle Identifizierbarkeit, klinische Validierung, Browser und Pi offen.
