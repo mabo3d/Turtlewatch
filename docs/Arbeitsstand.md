@@ -48,3 +48,16 @@ Nächster Schritt: AP-02 technische Grundstruktur. Bestehende Aufgaben-IDs und A
 - [ ] 02.09 Raspberry-Pi-Kompatibilität: Konzept vorhanden, Hardwaretest offen
 - [x] 02.10 Migration, Fehlerbehandlung und Datenschutz-Grundarchitektur; produktiver Datenschutz bleibt AP-16
 AP-01 unverändert abgeschlossen auf Organisationsebene. AP-03–17 nicht abgeschlossen. AP-04.03/04.04 teilweise implementiert (Auswahl und Persistenz, noch keine fachlichen Inhalte). Nächster Entwicklungsblock AP-03; ARM-Test bleibt offene Voraussetzung. 01.09 fortlaufend.
+
+## Fortschreibung V0.3.1 – AP-03
+- [x] 03.01 Medizinisches Grundschema V2 und typisierte Ereignisse.
+- [x] 03.02 Synthetisches Profil (Testkennung, optional Alter, Größe, Gewicht).
+- [x] 03.03 Laborwerte mit Originaleinheit und dezimaler Zeichenfolge.
+- [x] 03.04 Befundbezogene Referenzgrenzen.
+- [x] 03.05 Getrennte Ziel-, Wohlfühl-, Warn- und kritische Bereiche als Daten, ohne medizinische Bewertung.
+- [x] 03.06 Diagnosen; 03.07 Symptome/Befinden; 03.08 Maßnahmen und Medikationsereignisse als Grundmodell.
+- [x] 03.09 Chronologische API, append-only Korrekturhistorie.
+- [x] 03.10 Herkunft, Fundstelle und synthetischer Prüfstatus.
+- [x] 03.11 Getrennte API-Namensräume und Szenario-Snapshots, keine Rückschreibung.
+- [x] 03.12 Begrenzte dimensionsgleiche Umrechnung und getrennte Zeitpunkte.
+Alle Haken beziehen sich auf die synthetische API-Grundimplementierung. Keine produktive Gesundheitsakte, keine klinische Validierung. GUI der Gesundheitsakte folgt AP-04; Dokumentenprüfung AP-12; Löschung/Verschlüsselung AP-16; ARM-Test AP-02.09 bleibt offen. AP-05–17 nicht abgeschlossen. 01.09 fortlaufend.

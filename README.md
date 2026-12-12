@@ -19,3 +19,6 @@ python tests/check_project.py
 npm test
 ```
 Node.js nur für JS-Tests nötig; kein npm install nötig. Getestet mit Python 3.13.5, Node 22.16.0, x86_64, bereits vorhandenen Paketen. Neuinstallation nicht geprüft. `docs/Architektur.md` beschreibt API und Grenzen; `docs/Testprotokoll_AP02.txt` enthält Testergebnisse. Git-Historie und AP-01-Dokumente sind enthalten. Originale Aufgabenliste im Chat bleibt gültig.
+
+## V0.3.1 – synthetische Gesundheitsakte
+Schema V2 wird beim Start automatisch aus V1 migriert; Einstellungen bleiben erhalten. Vor Migration eine lokale Sicherung der geschlossenen Datenbank anfertigen. Die Gesundheitsakte ist als Test-API implementiert, noch nicht als Eingabemaske. Details: [docs/Gesundheitsakte.md](docs/Gesundheitsakte.md). Ausschließlich künstliche Testdaten verwenden; keine echten Gesundheitsdaten. Tests: `python -m pytest -q tests/test_core.py tests/test_health.py`, `python tests/check_project.py`, `npm test`.

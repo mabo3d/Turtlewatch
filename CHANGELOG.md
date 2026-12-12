@@ -10,3 +10,8 @@
 - API-Grundvertrag, persistente Sprachstufe, Revision, transaktionale Migration und Eingabeprüfung.
 - Lokaler Start, grundlegende Datenschutzmaßnahmen und automatisierte Tests.
 - Historische Projektunterlagen und Git-Tags erhalten. Raspberry-Pi- und Browserabnahme offen; keine medizinische Freigabe.
+
+## V0.3.1 – AP-03 (12.12.2026)
+- Transaktionale SQLite-Migration V1 → V2, typisierte synthetische Gesundheitsakte, getrennte Szenarien und unveränderliche Ereignishistorie.
+- Herkunft/Fundstelle, Prüfstatus, Originaleinheiten, getrennte Zeitpunkte, begrenzte exakte Einheitenumrechnung.
+- Neue API-Tests und Regressionstests; keine medizinische oder produktive Datenschutzfreigabe.

@@ -1,0 +1,37 @@
+..................................                                       [100%]
+34 passed in 1.74s
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+
+> test
+> node --test tests/state.test.js
+
+TAP version 13
+# Subtest: initial state and notifications
+ok 1 - initial state and notifications
+  ---
+  duration_ms: 0.790469
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 2 - independent stores and retained keys
+  ---
+  duration_ms: 0.29073
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75.858645

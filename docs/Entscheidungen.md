@@ -17,3 +17,9 @@
 - D10: Standardstart nur Loopback, keine Gesundheitsdaten in dieser Version.
 - D11: Sprachstufe 2 als technischer Standardwert (änderbar); optimistische Revision für Einstellungen.
 - D12: Python- und JS-Tests getrennt; Node.js nur für Entwicklungstests.
+
+## AP-03
+- Synthetische Testakte und Simulation sind unterschiedliche Namensräume; beide ausschließlich Testdaten. Szenario kopiert den aktuellen Stand einschließlich Prüfstatus, Herkunft und ursprünglicher Medikationsereignisse als historischen Kontext. Neue simulierte Medikationsereignisse sind ausschließlich im Szenario zulässig.
+- Typisierte Ereignisse in SQLite mit JSON-Nutzdaten statt einer Tabelle je medizinischem Typ. Beziehungen für Bereich und Korrektur sind relational abgesichert. Erweiterung des Typs erfordert versionierte Schema-/API-Änderung.
+- Korrekturen erzeugen Nachfolger, keine Änderung bestehender Ereignisse. Standardansicht zeigt die jüngste Revision jedes Ereignisses (auch abgelehnte; Prüfstatus ist auszuwerten). Keine klinische Nutzung.
+- Originalwerte als Dezimalzeichenfolgen; Umrechnung explizit und ohne Überschreibung. UTC für chronologische Zeit, weitere Zeitpunkte mit Originaloffset im JSON.
