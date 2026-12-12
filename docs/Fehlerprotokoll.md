@@ -48,3 +48,11 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R024: Optimierer-Eingaben nicht persistent; Produktwechsel/Teilungsmodus kann lokale Auswahl zurücksetzen. Bezugszeitraumwechsel interpretiert Sollwert neu. Keine automatische Übernahme.
 - R025: Keine medizinischen Pausenregeln, keine PK-Parameter; sämtliche Varianten bleiben mathematisch.
 - R007: Chromium erneut blockiert: ERR_BLOCKED_BY_ADMINISTRATOR. Keine mobile/visuelle Abnahme. AP-04/AP-05 offene Eingabemasken, Katalogpflege und weitere Risiken bleiben bestehen.
+
+## AP-07
+- R026: Evidenzkatalog unvollständig; Cmax, Freisetzung, quantitative Wechselwirkungen, Totzeiten und individuelle Grenzen fehlen. Offen.
+- R027: Dokumentrevisionen nicht durchgehend als aktuell verifiziert; deutscher LT4-Fachinformationstext nicht abrufbar, Thybon-PDF-Screenshot fehlgeschlagen; einige PMC-Volltexte mit Zugriffssperre. Offen.
+- R028: Unabhängige Fachprüfung und Freigabeprozess fehlen. Alle Freigaben gesperrt.
+- R029: Datenmodell für Modellannahmen nur vorbereitet; kein Editor, keine produktive Modellkopplung.
+- R007: Chromium erneut ERR_BLOCKED_BY_ADMINISTRATOR; keine Browser-/Mobilabnahme.
+- Regression: künstlicher V2-Migrationstest ließ V4-Tabellen bestehen; Testvorbereitung korrigiert (keine Änderung der ursprünglichen Migrationslogik). Erneuter Test bestanden.

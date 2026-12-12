@@ -32,3 +32,8 @@
 - Zustandsloser ganzzahliger Mehrziel-Optimierer mit exakten Brüchen, Produktprüfung, Tages-/Wochensoll, bis zu drei Varianten, Reststückbilanz und optional harten Bestandsgrenzen.
 - Browserseite mit SVG-Teilungswahl, Sollregler und sechs Gewichten; keine medizinische Freigabe oder Planübernahme.
 - 15 neue Python-Tests; bestehende Tests erhalten (Versionsassertionen angepasst). Browserabnahme weiterhin blockiert. Schema V3 unverändert.
+
+## V0.6.0 – AP-07
+- Versionierter, schreibgeschützter Evidenzkatalog mit 10 Quellen und 22 Aussagen; Schema V4, REST-API und Browseransicht.
+- Modellannahmen getrennt vorbereitet; keine medizinische oder Modellfreigabe.
+- 77 pytest-, 4 Projekt- und 5 Node-Tests bestanden. Browser blockiert. AP-07 fachlich unvollständig, siehe Arbeitsstand.

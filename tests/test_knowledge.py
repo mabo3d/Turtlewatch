@@ -1,0 +1,63 @@
+import sqlite3
+from decimal import Decimal
+import pytest
+from fastapi.testclient import TestClient
+from turtlewatch.main import create_app
+from turtlewatch.db import connection,migrate
+
+@pytest.fixture
+def setup(tmp_path):
+    p=tmp_path/'test.sqlite3'
+    with TestClient(create_app(p)) as c: yield c,p
+
+def test_catalog(setup):
+    c,p=setup
+    sources={(s['id'],s['revision']) for s in c.get('/api/v1/knowledge/sources').json()}
+    facts=c.get('/api/v1/knowledge/facts').json()
+    assert len(sources)==10 and len(facts)==22
+    for f in facts:
+        assert (f['source_id'],f['source_revision']) in sources
+        assert f['population'] and f['conditions'] and f['uncertainty'] and f['locator']
+        assert not f['model_release'] and not f['clinical_release']
+        if f['lower'] is not None: assert f['unit'] and Decimal(f['lower'])<=Decimal(f['upper'])
+        else: assert f['upper'] is None and f['unit'] is None
+
+def test_filter(setup):
+    c,p=setup
+    rows=c.get('/api/v1/knowledge/facts?subject=LT3&category=pk').json()
+    assert len(rows)==4 and all(r['subject']=='LT3' and r['category']=='pk' for r in rows)
+
+def test_release(setup):
+    c,p=setup
+    r=c.get('/api/v1/knowledge/release').json()
+    assert not r['clinical_ready'] and not r['model_ready'] and not r['approved_pause_rules'] and not r['model_parameters']
+
+def test_revision(setup):
+    c,p=setup
+    assert c.get('/api/v1/knowledge/facts/lt4-half/1').json()['lower']=='7.5'
+    assert c.get('/api/v1/knowledge/facts/lt4-half/2').status_code==404
+
+def test_immutable(setup):
+    c,p=setup
+    with pytest.raises(sqlite3.IntegrityError):
+        with connection(p) as db: db.execute('DELETE FROM knowledge_fact')
+    with pytest.raises(sqlite3.IntegrityError):
+        with connection(p) as db: db.execute('UPDATE knowledge_source SET revision=2')
+
+def test_migration_v3(setup):
+    c,p=setup
+    with connection(p) as db:
+        db.execute('UPDATE settings SET language_level=3,revision=9')
+        for table in ['knowledge_fact','knowledge_source','knowledge_model_assumption']: db.execute('DROP TABLE '+table)
+        db.execute('PRAGMA user_version=3')
+    migrate(p); migrate(p)
+    with connection(p) as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0]==4
+        assert tuple(db.execute('SELECT language_level,revision FROM settings').fetchone())==(3,9)
+        assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==22
+        assert not db.execute('PRAGMA foreign_key_check').fetchall()
+
+def test_read_only(setup):
+    c,p=setup
+    assert c.post('/api/v1/knowledge/facts',json={}).status_code==405
+    assert 'data-page="knowledge"' in c.get('/').text

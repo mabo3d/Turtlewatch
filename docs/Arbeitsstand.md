@@ -108,3 +108,17 @@ AP-04.14 teilweise nachgearbeitet: freie synthetische Laborerfassung und Korrekt
 - [ ] 06.19 Browser/Mobilabnahme blockiert.
 - [x] 06.20 Dokumentation und Archiv.
 AP-04/AP-05 verbleibende Punkte nicht geschlossen. Keine echte Patientenakte, keine Therapieübernahme.
+
+## V0.6.0 – AP-07
+- [x] 07.01 Versioniertes Quellen-/Evidenzschema, schreibgeschützte API, Migration V4.
+- [x] 07.02–07.03 LT4/LT3: begrenzter recherchierter Startkatalog (10 Quellen, 22 Aussagen).
+- [ ] 07.04 Freisetzung vollständig; Aufnahme teilweise erfasst.
+- [ ] 07.05 Bioverfügbarkeit/Tmax teilweise; Cmax und präparatspezifische Bedingungen offen.
+- [x] 07.06 Halbwertszeiten als kontextabhängige Literaturdaten; vollständige Abbauparameter offen.
+- [ ] 07.07 Totzeiten und Zeitkonstanten; Kontrollintervalle sind keine Modellparameter.
+- [ ] 07.08 Umwandlung/Rückkopplung qualitativ begonnen; quantitative Modelle offen.
+- [ ] 07.09–07.11 Wechselwirkungen, Nahrung und Organfunktion: Startkatalog, nicht vollständig.
+- [x] 07.12 Messinterferenz separat kategorisiert (Biotin, methodenabhängig).
+- [x] 07.13 Population, Bedingungen, Einheit, Unsicherheit und Quellenrevision vorhanden.
+- [ ] 07.14 Unabhängige fachliche Prüfung, Modellfreigabe und medizinische Freigabe offen.
+AP-06 geprüft: Bezugssystemwechsel, Bestandspersistenz und Pausenregeln bleiben offen; keine Änderung des Solvers. AP-04/05, ARM und Datenschutz weiterhin offen.
