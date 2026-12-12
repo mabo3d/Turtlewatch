@@ -146,7 +146,7 @@ class JointSearch(Plan):
     schedules: list[list[str]] = Field(min_length=1,max_length=8)
 
 
-def joint_variants(db,sid,body):
+def joint_variants(db,sid,body, *, all_candidates=False):
     """Combine existing solver's three best amount plans with explicit seven-day schedules."""
     req=body.optimizer
     if req.hypothetical or req.allow_zero_days or not Fraction(req.target) or any(c.denominator not in (1,2) for c in req.choices):
@@ -186,35 +186,69 @@ def joint_variants(db,sid,body):
             key=(sum(c['severity']=='unknown' for c in result['conflicts']),abs(Fraction(v['deviation'])),v['secondary_score'],len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
             ranked.append((key,dict(result,amount_variant=v)))
     ranked.sort(key=lambda x:x[0])
-    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':len(ranked)+rejected,'rejected':rejected,'variants':[r for _,r in ranked[:3]],'coverage':'Begrenzte Kombination der drei besten Mengenpläne mit expliziten Wochenzeitmustern; kein globales Optimum, keine medizinische Freigabe.'}
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':len(ranked)+rejected,'rejected':rejected,'variants':[r for _,r in (ranked if all_candidates else ranked[:3])],'coverage':'Begrenzte Kombination der drei besten Mengenpläne mit expliziten Wochenzeitmustern; kein globales Optimum, keine medizinische Freigabe.'}
 
 
 class MultiSearch(Plan):
     events: list[Event] = Field(max_length=200)
     optimizers: list[OptimizeRequest] = Field(min_length=1,max_length=2)
     monday: date
-    schedules: list[list[str]] = Field(min_length=1,max_length=8)
+    schedules: list[list[str]] = Field(default_factory=list,max_length=8)
+    automatic_hours: list[StrictInt] = Field(default_factory=list,max_length=8)
+
+
+def generated_schedules(body):
+    if body.schedules and body.automatic_hours:
+        raise HTTPException(422,'Explizite oder automatisch erzeugte Zeitmuster wählen')
+    if body.schedules: return body.schedules
+    if not body.automatic_hours or any(not 0<=h<=23 for h in body.automatic_hours):
+        raise HTTPException(422,'Gültige hypothetische Stunden erforderlich')
+    try: zone=ZoneInfo(body.timezone)
+    except (ValueError,ZoneInfoNotFoundError): raise HTTPException(422,'Unbekannte Zeitzone')
+    schedules=[]
+    for h in sorted(set(body.automatic_hours)):
+        pattern=[]
+        for i in range(7):
+            local=datetime.combine(body.monday+timedelta(days=i),datetime.min.time()).replace(hour=h)
+            valid=[]
+            for fold in (0,1):
+                t=local.replace(tzinfo=zone,fold=fold)
+                try: u=instant(t.isoformat(),zone)
+                except HTTPException: continue
+                if u not in valid: valid.append(u)
+            if len(valid)!=1: break # no silent DST assumption
+            pattern.append(valid[0].astimezone(zone).isoformat())
+        if len(pattern)==7: schedules.append(pattern)
+    if not schedules: raise HTTPException(422,'Keine eindeutigen lokalen Zeitmuster')
+    return schedules
 
 
 def multi_variants(db,sid,body):
-    """Bounded beam search; preserve all context and never claim global optimality."""
+    """Exhaustive cross-product of retained single-ingredient candidates, not global dose optimum."""
     if len({r.ingredient_id for r in body.optimizers})!=len(body.optimizers):
         raise HTTPException(422,'Wirkstoff doppelt ausgewählt')
-    beam=[(body.events,[])]; searched=rejected=0
-    for req in body.optimizers:
-        expanded=[]
-        for events,amounts in beam:
-            trial=JointSearch(synthetic=True,timezone=body.timezone,events=events,optimizer=req,monday=body.monday,schedules=body.schedules)
-            result=joint_variants(db,sid,trial)
-            searched+=result['searched']; rejected+=result['rejected']
-            for v in result['variants']:
-                es=[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in v['events']]
-                expanded.append((es,amounts+[{'ingredient':req.ingredient_id,'variant':v['amount_variant']}],v))
-        # Never compare raw microgram deviations across different hormones.
-        expanded.sort(key=lambda x:(sum(c['severity']=='unknown' for c in x[2]['conflicts']),sum(abs(a['variant']['relative_percent']) for a in x[1]),len({r['utc'] for r in x[2]['events'] if r['kind']=='medication'})))
-        beam=[(es,a) for es,a,_ in expanded[:3]]
-        if not beam: break
-    return {'clinical_ready':False,'status':'research_only' if beam else 'no_candidate','searched':searched,'rejected':rejected,'variants':[dict(evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=es)),amount_variants=a) for es,a in beam],'coverage':'Begrenzte sequenzielle Suche mit drei Zwischenvarianten; Reihenfolge beeinflusst Ergebnis; keine medizinische Freigabe.'}
+    schedules=generated_schedules(body)
+    groups=[]; searched=rejected=0
+    for req in sorted(body.optimizers,key=lambda r:r.ingredient_id,reverse=True):
+        trial=JointSearch(synthetic=True,timezone=body.timezone,events=body.events,optimizer=req,monday=body.monday,schedules=schedules)
+        result=joint_variants(db,sid,trial,all_candidates=True)
+        searched+=result['searched']; rejected+=result['rejected']
+        groups.append(result['variants'])
+    ranked=[]; combined=0
+    for candidates in combinations(*groups):
+        combined+=1
+        events=list(body.events); amounts=[]
+        for v in candidates:
+            events.extend(Event.model_validate({k:r[k] for k in Event.model_fields}) for r in v['events'] if r['index']>=len(body.events))
+            amounts.append({'ingredient':v['amount_variant'].get('ingredient_id') or next(r['ingredient'] for r in v['events'] if r['index']>=len(body.events)), 'variant':v['amount_variant']})
+        if len(events)>200: rejected+=1; continue
+        result=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=events))
+        if any(c['severity'] in ('hard','evidence') for c in result['conflicts']): rejected+=1; continue
+        key=(sum(c['severity']=='unknown' for c in result['conflicts']),sum(abs(a['variant']['relative_percent']) for a in amounts),sum(a['variant']['secondary_score'] for a in amounts),len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
+        ranked.append((key,dict(result,amount_variants=amounts)))
+    ranked.sort(key=lambda x:x[0])
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':searched+combined,'rejected':rejected,'combined_candidates':combined,'variants':[r for _,r in ranked[:3]],'coverage':'Vollständiges Kreuzprodukt der begrenzten Einzelwirkstoff-Kandidaten; kein globales Mengenoptimum, keine medizinische Freigabe.'}
+
 
 class WorkspacePlan(Synthetic):
     expected_revision: StrictInt = Field(ge=0)
@@ -313,6 +347,7 @@ def router(path):
             if baseline!=w['baseline_id']: raise HTTPException(422,'Ausgangsakte stimmt nicht überein')
             result=multi_variants(db,body.scope_id,body.search)
             payload=old['payload']|{'planning':{'scope_id':body.scope_id,'search':body.search.model_dump(mode='json'),'result':result,'selected':None}}
+            payload.pop('planning_invalidated',None)
             return insert(db,wid,old['revision']+1,payload)
     @r.post('/workspaces/{wid}/select-variant')
     def select_variant(wid:str,body:WorkspaceSelection):

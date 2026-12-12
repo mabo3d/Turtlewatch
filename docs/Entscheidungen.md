@@ -103,3 +103,6 @@ Reine Zeitoptimierung darf den lokalen Einnahmetag nicht verändern. Wochen werd
 - Forschungsläufe können direkt aus gespeicherter ausgewählter Revision erzeugt werden. Modellzeit bleibt elapsed UTC; Kalenderanzeige lokal. Andere Modellursprünge bleiben relativ. Kein Rückwirkungsmodell für Wiedergabe.
 - Neue Leitlinieninformationen versioniert als vier Fakten (Katalog 2), keine klinische oder quantitative Modellfreigabe. Bestehende V7-Datenbanken werden idempotent erweitert.
 - Automatische Suche verzögert Eingabeereignisse, verwirft veraltete Antworten. Sprachstufe zunächst nur Einführungstext. Browser-/Mobil-/ARM-Abnahme bleibt offen. Kein finales v0.10.0.
+
+### AP-11 dev.6
+Kreuzprodukt statt sequenzieller Beam-Suche; deterministische Wirkstoffsortierung; maximal 3 Mengenvarianten × 8 Zeitmuster je Wirkstoff, maximal zwei Wirkstoffe. Automatische Stunden sind ausschließlich hypothetische Benutzerparameter; DST-Lücken und mehrdeutige Stunden verwerfen das gesamte betroffene Wochenmuster. Änderungen des alten Mengenentwurfs invalidieren die aktuelle Planung, historische Revisionen bleiben unverändert. Kein vollständiger gemeinsamer Zustandsautomat.

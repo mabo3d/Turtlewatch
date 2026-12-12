@@ -35,3 +35,6 @@ Automatisiert geprüft: gemeinsame Mengen-/Zeitvarianten, Sollwochensumme 175 Te
 
 ## AP-11 dev.5 Teilabnahme
 Automatisierte Nachweise: zwei unterschiedliche Wirkstoffe, getrennte Wochensummen, persistente Suchkonfiguration/Ergebnis/Auswahl, Revisionserhalt bei normalem Simulatorspeichern, Wiederherstellung einer älteren Revision, Fremdakte und falscher Bereich abgewiesen, konkurrierende Revision und Medikationssperre abgewiesen, streng boolesche Bestätigung, exakte relative Stunden und UTC-Start, revisionsgebundene Modellkopplung, Stoffmengenbilanz unter 1e-8 µmol, keine Medikationsbuchungen, Katalogerweiterung auf bestehendem V7-Stand, JavaScript-Kalenderzeit über Sommerzeitwechsel. Tatsächliche Testausgaben siehe Testprotokoll_AP11_dev5.txt. Keine vollständige technische Abnahme: Browser-/Mobil-/ARM-Prüfung, vollständige medizinische Regelabdeckung, gemeinsame Zustandsintegration, globale Optimierung, sämtliche Sprachstufen und wissenschaftliche Prüfungen aus AP-10.1–10.9 bleiben offen.
+
+### AP-11 dev.6 – Teilabnahme
+Gezielt bestanden: Reihenfolgeunabhängigkeit, DST-Validierung automatischer Zeitmuster, Invalidierung und Historienerhalt. Gesamtregression, vollständige Simulatorintegration, Browser/Mobil/ARM, medizinische Regeln und Validierung weiterhin offen.

@@ -53,3 +53,6 @@ Pro Stufe werden die bis zu drei Mengenvarianten des vorhandenen Optimierers mit
 
 ### Wissensbasis
 Vier neue Einträge (siehe `Quellen_AP11_dev5.md`) sind unveränderlich versioniert, werden idempotent bei Start auch in bestehende V7-Datenbanken ergänzt und sind nicht klinisch oder als Modellparameter freigegeben. Keine Erweiterung auf sämtliche Präparate, Wechselwirkungen oder Einnahmezustände in diesem Schritt. Kein neues individuelles Prognosemodell.
+
+### dev.6 API
+`multi-variants` und `save-search` akzeptieren alternativ zu `schedules` ein Feld `automatic_hours` (1–8 ganzzahlige Stunden 0–23). Keine Kombination beider Felder. Mehrdeutige oder fehlende lokale Zeiten verwerfen das entsprechende Wochenmuster; kein gültiges Muster ergibt HTTP 422. Ergebnis `combined_candidates` zählt kombinierte Kandidaten. `searched` zählt Einzel- und Kombinationsprüfungen. Kein globales Optimum. Browserbedienung automatischer Stunden noch offen. Bei geändertem alten Mengenentwurf enthält die neue Revision `planning_invalidated` statt einer gültigen Planung.

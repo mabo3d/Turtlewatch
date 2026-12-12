@@ -91,3 +91,6 @@ Gemeinsame Mengen-/Zeitkandidatensuche, siebentägige Wochenansicht, automatisch
 
 ### V0.10.0-dev.5 – AP-11 Forschungszwischenstand
 Die Einnahmeplanung kann zwei unterschiedliche Wirkstoffe über eine begrenzte kombinierte Mengen-/Zeitsuche bearbeiten. Suchkonfiguration, Ergebnisse und Auswahl können im globalen synthetischen Szenario versioniert gespeichert und geladen werden. Ausgewählte Varianten sind revisionsgenau mit dem vorhandenen systemischen Forschungsmodell und der Ereignisübersicht gekoppelt. Automatische Suche bei Eingabeänderungen, separate Wirkstofffelder und ein sprachstufenabhängiger Einführungstext sind vorhanden. Katalog 2 ergänzt vier LT4-Leitlinienbefunde, Schema V7 bleibt unverändert. Keine vollständige technische Abnahme und keine medizinische Freigabe. Bedienung, API und Grenzen: `docs/Einnahmeplanung_AP11.md`; tatsächliche Prüfungen: `docs/Testprotokoll_AP11_dev5.txt`.
+
+### V0.10.0-dev.6 – AP-11 Zwischenstand
+Reihenfolgeunabhängige begrenzte Kombinationssuche, automatische Wochenzeitmuster (API), Invalidierung veralteter Planungszustände. Nur künstliche Testdaten. Gesamtregression und Browserabnahme offen. Siehe `docs/Testprotokoll_AP11_dev6.txt`.

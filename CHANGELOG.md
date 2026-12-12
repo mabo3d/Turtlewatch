@@ -116,3 +116,9 @@ Periodische Initialisierung und synthetische physiologische Kalibrierung mit SVD
 - Strikte explizite chemische Bestätigung, API-Sicherheits- und Stoffmengenprüfungen, Zeitzonentest.
 - Vier neue unveränderliche Evidenzeinträge aus ETA 2025, Katalogversion 2; keine neuen freigegebenen Modellparameter; Schema V7 unverändert.
 - Alle bisherigen Endpunkte und historischen Modellvalidierungsaufgaben bleiben erhalten. Keine finale AP-11-Abnahme.
+
+## V0.10.0-dev.6 (AP-11 Zwischenstand)
+- Kreuzprodukt der begrenzten Einzelwirkstoff-Kandidaten statt Beam-Suche.
+- Optionale automatische Zeitmuster mit DST-Sicherheitsprüfung.
+- Invalidierung veralteter Planung bei geändertem Mengenentwurf; Historie erhalten.
+- Gezielte Tests bestanden; Gesamtregression abgebrochen, keine finale Abnahme.

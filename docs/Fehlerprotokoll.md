@@ -141,3 +141,6 @@ Chromium: ERR_BLOCKED_BY_ADMINISTRATOR beim lokalen Testserver; Browser-/Mobilab
 - Explizite chemische Bestätigung jetzt strikt boolesch und wahr; keine numerische 1 als Bestätigung. Neue Modelllaufprüfung mit unabhängig berechneter LT4/LT3-Stoffmenge.
 - Browser: `ERR_BLOCKED_BY_ADMINISTRATOR` bei Navigation zum lokalen Testserver; keine erfolgreiche Browser-/Mobilabnahme. Kein ARM-/Pi-Leistungstest. Die neuen UI-Verknüpfungen sind implementiert, aber nicht mit erfolgreich ausgeführtem End-to-End-Browsertest nachgewiesen.
 - Verbleibend: stufenweise Suche abhängig von Reihenfolge, nur explizite Wochenmuster, mögliche übersehene Lösungen, alte globale Mengenoptimierung separat, keine absolute Synchronisation aller Modellursprünge, keine vollständigen Sprachstufen oder medizinischen Konfliktregeln, historische Varianten-Snapshots müssen nach Kontextänderung neu geprüft werden. Keine klinische Freigabe.
+
+### AP-11 dev.6
+Reihenfolgeabhängigkeit der begrenzten Suche und veraltete aktuelle Planung nach Änderung des bisherigen Mengenentwurfs behoben und gezielt getestet. Vollständiger pytest-Lauf durch Werkzeug-Zeitlimit abgebrochen; kein Gesamtergebnis. Browserprüfung in dev.6 nicht ausgeführt; früherer Administratorblocker bleibt offen. Keine medizinische Validierung.

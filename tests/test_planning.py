@@ -158,3 +158,35 @@ def test_workspace_planning_security(setup):
     with connection(p) as db:
         assert db.execute('SELECT count(*) FROM med_entry').fetchone()[0]==0
         assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==1
+
+def test_multi_order_independent(setup):
+    c,p,r,s=setup; b=multi_body()
+    a=c.post(url(s,'multi-variants'),json=b).json()
+    b['optimizers'].reverse()
+    assert c.post(url(s,'multi-variants'),json=b).json()==a
+    assert a['combined_candidates']>0
+
+
+def test_auto_hours_and_dst(setup):
+    c,p,r,s=setup;b=multi_body();b.pop('schedules');b['automatic_hours']=[7,8]
+    a=c.post(url(s,'multi-variants'),json=b);assert a.status_code==200,a.text
+    assert a.json()['variants']
+    b['monday']='2026-03-23';b['automatic_hours']=[2]
+    assert c.post(url(s,'multi-variants'),json=b).status_code==422
+    b['monday']='2026-10-19'
+    assert c.post(url(s,'multi-variants'),json=b).status_code==422
+    b['automatic_hours']=[2,7]
+    a=c.post(url(s,'multi-variants'),json=b);assert a.status_code==200,a.text
+    assert all(e['at'][11:13]=='07' for e in a.json()['variants'][0]['events'])
+
+
+def test_changed_optimizer_invalidates_plan(setup):
+    c,p,r,s=setup;b=multi_body()
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-invalid','baseline_id':r}).json()['id']
+    u=f'/api/v1/planning/workspaces/{w}'; v=f'/api/v1/simulator/workspaces/{w}'
+    assert c.post(u+'/save-search',json={'synthetic':True,'expected_revision':0,'scope_id':s,'search':b}).status_code==200
+    assert c.post(u+'/select-variant',json={'synthetic':True,'expected_revision':1,'variant':0}).status_code==200
+    a=c.post(v+'/save',json={'synthetic':True,'expected_revision':2,'optimizer':b['optimizers'][0]});assert a.status_code==200,a.text
+    assert 'planning' not in a.json()['payload'] and 'planning_invalidated' in a.json()['payload']
+    assert c.post(u+'/3/model-run',json={'synthetic':True,'confirm_chemical_assumptions':True}).status_code==422
+    assert c.get(v+'/revisions').json()[1]['payload']['planning']['selected']==0
