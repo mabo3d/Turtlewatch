@@ -47,3 +47,6 @@ Prognoseforschung: synthetischer Kalibrierungsbenchmark und gesperrte klinische 
 
 ### AP-10.1 (V0.9.1)
 POST `/api/v1/research/nonlinear-benchmark` akzeptiert ausschließlich synthetische dimensionslose Daten (`synthetic: true`, `train`, `holdout`, jeweils `time` und `value`). Siehe docs/Modellintegration.md. Kein medizinisches Modell, keine persönliche Prognose. Neue Abhängigkeiten NumPy/SciPy. Kein neuer Browserdialog.
+
+### AP-10.2 (V0.9.2)
+POST `/api/v1/research/physiology-fixture` mit `{"synthetic":true,"scenario":"equilibrium"}` oder `half_capacity`. Ausschließlich fest definierte künstliche Forschungsfixtures; kein vollständiges SimThyr-Modell, keine Therapieentscheidung. Siehe `docs/Physiologie_AP102.md`.

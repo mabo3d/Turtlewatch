@@ -159,3 +159,8 @@ AP-06.16 Solver-Anbindung teilweise umgesetzt; zeitlich datierte Ereignisse offe
 - [x] Nichtlinearer dimensionsloser Benchmark, lokale Sensitivität, SVD-Rang, approximative Unsicherheit, chronologischer Holdout; unabhängige numerische Tests.
 - [ ] Originalcode 2026, vollständige Gleichungen, Parameter, Anfangszustände, Referenztrajektorien und Nutzungsrechte nicht verifiziert.
 - [ ] Physiologische Integration, LT4/LT3-Kopplung, individuelle Kalibrierung, klinische Validierung und Browserabnahme bleiben offen.
+
+## V0.9.2 – AP-10.2 (teilweise)
+- Originalarchive lokalisiert, Download und konkrete Lizenzprüfung offen.
+- SPINA-GT/GD-Bilanzen als eigenständige physiologische Teilstruktur mit ODE-Solver umgesetzt, künstliche feste Gleichgewichts- und Kapazitätsfixtures, unabhängige numerische Prüfung.
+- Vollständiger Regelkreis, LT4/LT3, publizierte Trajektorien, Originalinitialisierung, klinische Validierung und GUI bleiben offen. Alle bisherigen offenen Aufgaben bleiben bestehen.

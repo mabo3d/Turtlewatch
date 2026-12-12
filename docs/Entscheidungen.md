@@ -62,3 +62,6 @@ Evidenzkatalog als append-only Tabellen mit zusammengesetzten Versionsschlüssel
 - Eigenständiger dimensionsloser Exponentialbenchmark mit SciPy least_squares, vier Starts, technischen Schranken und analytischem Jacobian. Keine globale Optimalitätsgarantie.
 - Lokale SVD-Rangprüfung und approximative t-Intervalle unter IID-Normalannahme; bei aktiven Grenzen oder schlechter Kondition keine Kovarianz/Intervalle. Keine klinische Interpretation.
 - NumPy/SciPy als neue feste direkte Abhängigkeiten; ARM-Installation nicht geprüft. Schema V6 unverändert, API ohne Speicherung.
+
+## AP-10.2
+Eigenständige Rekonstruktion der publizierten SPINA-Gleichgewichtsbilanzen bei festem TSH; kein weiterer abstrakter Benchmark, kein Original-SimThyr-Port. Keine freien medizinischen Eingaben. DOP853 mit verschärfter numerischer Toleranz nach Gleichgewichtstest; Datenbankschema V6 unverändert.

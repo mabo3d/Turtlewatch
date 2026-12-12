@@ -83,3 +83,7 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R039 neu: lokale Identifizierbarkeit und linearisierte Unsicherheit des Benchmarks sind keine globale Identifizierbarkeit oder empirisch validierte Intervallabdeckung.
 - R040 neu: SciPy/NumPy auf Raspberry Pi und frischer Installation nicht geprüft.
 - R041 neu: kein eigener Browserdialog oder persistenter Lauf für nichtlinearen Benchmark.
+
+- R042 (offen): SimThyr-Originalarchive lokalisiert, DNS verhindert Download; konkrete BSD-Lizenzdatei und MD5 ungeprüft. p-THYROSIM-Link weiter nicht zugänglich.
+- R043 (offen): SPINA-Teilstruktur ohne geschlossene TSH-Regelung, exogene Medikation oder publizierte Zeittrajektorien; keine klinische Freigabe.
+- R044 (behoben im Test): erste ODE-Integration überschritt Gleichgewichtstoleranz; Solver-Toleranz verschärft, unabhängiger Test unverändert.

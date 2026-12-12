@@ -57,3 +57,7 @@ Forschungsbenchmark, Prognosesperre, Kontext-API und Migration V6 für Lernlaufp
 - Nichtlinearer synthetischer Forschungsbenchmark mit Sensitivitätsmatrix, SVD, lokaler Kovarianz und chronologischer Prüfung.
 - Neue Modell-/Lizenzrecherche; physiologische Integration weiterhin gesperrt.
 - Neue API POST /api/v1/research/nonlinear-benchmark; Schema V6 unverändert.
+
+## 0.9.2 – AP-10.2
+- Physiologische SPINA-Teilstruktur aus publizierten Gleichgewichtsbilanzen, ODE-Solver und feste synthetische Szenarien; keine klinische Prognose.
+- Quellen- und Lizenzrecherche, unabhängige analytische und Quadraturtests. Originalmodellintegration offen.
