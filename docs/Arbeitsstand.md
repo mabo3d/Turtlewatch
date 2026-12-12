@@ -35,3 +35,16 @@ Nächster Schritt: AP-02 technische Grundstruktur. Bestehende Aufgaben-IDs und A
 | 18 | 04, 05, 06, 08, 09, 10 |
 | 19 | 01, 17 |
 | 20–23 | 01, 17 |
+
+## Fortschreibung V0.3.0 – AP-02
+- [x] 02.01 Modulare Architektur (docs/Architektur.md)
+- [x] 02.02 Projektstruktur
+- [x] 02.03 FastAPI-Backend
+- [x] 02.04 HTML/CSS/JS-Grundoberfläche (Browser-Abnahme offen)
+- [x] 02.05 SQLite-Grundschema für Einstellungen
+- [x] 02.06 API-Grundvertrag; fachliche Verträge folgen in jeweiligen AP
+- [x] 02.07 Zentraler Grundzustand und persistente Einstellungen; fachliche Zustände folgen
+- [x] 02.08 Automatisierte Testumgebung
+- [ ] 02.09 Raspberry-Pi-Kompatibilität: Konzept vorhanden, Hardwaretest offen
+- [x] 02.10 Migration, Fehlerbehandlung und Datenschutz-Grundarchitektur; produktiver Datenschutz bleibt AP-16
+AP-01 unverändert abgeschlossen auf Organisationsebene. AP-03–17 nicht abgeschlossen. AP-04.03/04.04 teilweise implementiert (Auswahl und Persistenz, noch keine fachlichen Inhalte). Nächster Entwicklungsblock AP-03; ARM-Test bleibt offene Voraussetzung. 01.09 fortlaufend.

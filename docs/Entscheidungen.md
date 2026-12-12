@@ -11,3 +11,9 @@
 - O02: Dosierungs-/Intervallgrenzen und Prognosetoleranzen offen (AP-06/10/11).
 - O03: Raspberry-Pi-Zielhardware und Leistungsgrenzen offen (AP-02/17).
 - O04: Medizinprodukterechtliche Einordnung offen (AP-17, frühzeitig prüfen).
+
+## V0.3.0
+- D09: Modularer Monolith, versionierte REST-API, lokale SQLite-Datenbank.
+- D10: Standardstart nur Loopback, keine Gesundheitsdaten in dieser Version.
+- D11: Sprachstufe 2 als technischer Standardwert (änderbar); optimistische Revision für Einstellungen.
+- D12: Python- und JS-Tests getrennt; Node.js nur für Entwicklungstests.

@@ -2,3 +2,6 @@ __pycache__/
 *.sqlite*
 .env
 private/
+.venv/
+.pytest_cache/
+*.pyc

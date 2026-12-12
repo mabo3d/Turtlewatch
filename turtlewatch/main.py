@@ -1,0 +1,70 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
+import os
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.exceptions import RequestValidationError
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from turtlewatch.db import migrate, SCHEMA_VERSION
+from turtlewatch.services.state import settings, update_settings, Conflict
+
+VERSION = '0.3.0'
+STATIC = Path(__file__).parent / 'static'
+MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
+
+class SettingsUpdate(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    language_level: int = Field(ge=1,le=3)
+    revision: int = Field(ge=0)
+
+class SettingsResponse(SettingsUpdate):
+    pass
+
+def create_app(db_path=None):
+    path = Path(db_path or os.environ.get('TURTLEWATCH_DB', str(Path.home()/'.turtlewatch'/'turtlewatch.sqlite3')))
+    @asynccontextmanager
+    async def lifespan(app):
+        migrate(path)
+        yield
+    app = FastAPI(title='Turtlewatch', version=VERSION, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url='/api/v1/schema')
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1','[::1]','testserver'])
+    @app.middleware('http')
+    async def protect(request: Request, call_next):
+        # No cross-origin writes, no external scripts, no caching of application data.
+        if request.method not in ('GET','HEAD','OPTIONS'):
+            origin = request.headers.get('origin')
+            if origin and origin != str(request.base_url).rstrip('/'):
+                return JSONResponse({'error':{'code':'origin','message':'Fremder Ursprung nicht erlaubt'}},403)
+            if request.headers.get('sec-fetch-site') == 'cross-site':
+                return JSONResponse({'error':{'code':'origin','message':'Fremder Ursprung nicht erlaubt'}},403)
+            if request.headers.get('content-type','').split(';')[0].strip().lower() != 'application/json':
+                return JSONResponse({'error':{'code':'content_type','message':'JSON erforderlich'}},415)
+        response = await call_next(request)
+        response.headers['Cache-Control']='no-store'
+        response.headers['X-Content-Type-Options']='nosniff'
+        response.headers['Content-Security-Policy']="default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+        response.headers['Referrer-Policy']='no-referrer'
+        return response
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request, exc):
+        return JSONResponse({'error':{'code':'validation','message':'Ungültige Eingabe'}},422)
+    @app.exception_handler(Conflict)
+    async def conflict(request, exc):
+        return JSONResponse({'error':{'code':'conflict','message':'Einstellungen wurden zwischenzeitlich geändert. Neu laden.'}},409)
+    @app.exception_handler(Exception)
+    async def internal(request, exc):
+        return JSONResponse({'error':{'code':'internal','message':'Interner Fehler'}},500)
+    @app.get('/')
+    def index(): return FileResponse(STATIC/'index.html')
+    @app.get('/api/v1/status')
+    def status(): return {'version':VERSION,'schema_version':SCHEMA_VERSION,'clinical_ready':False,'modules':[{'name':m,'status':'planned'} for m in MODULES]}
+    @app.get('/api/v1/settings',response_model=SettingsResponse)
+    def read_settings(): return settings(path)
+    @app.put('/api/v1/settings',response_model=SettingsResponse)
+    def write_settings(body: SettingsUpdate): return update_settings(path,body.language_level,body.revision)
+    app.mount('/static',StaticFiles(directory=STATIC),name='static')
+    return app
+
+app = create_app()
