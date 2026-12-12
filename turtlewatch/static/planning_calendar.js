@@ -49,3 +49,54 @@ export function variantExplanation(v,level=2){
  const words={1:`${s.times} Einnahmezeitpunkte · ${n} Prüfhinweise`,2:`${s.times} Einnahmezeitpunkte · ${n} Konflikte/Hinweise`,3:`${s.times} distinkte UTC-Einnahmezeitpunkte · ${n} regelbasierte Befunde`};
  return `${(words[level]||words[2])} · keine medizinische Freigabe`;
 }
+
+// Comparison is a read-only projection of a research result. Never infer
+// medical clearance from a score, missing conflict or missing source.
+export function comparisonRows(variants,level=2){
+ const l=[1,2,3].includes(level)?level-1:1;
+ const labels=(...a)=>a[l];
+ const rows=[];
+ const add=(label,get)=>rows.push({label,values:variants.map(v=>get(v)??null)});
+ add(labels('Anzahl Einnahmen','Medikamentenereignisse','Medikamentenereignisse'),v=>variantSummary(v).events);
+ add(labels('Verschiedene Einnahmezeiten','Einnahmezeitpunkte','Distinkte UTC-Zeitpunkte'),v=>variantSummary(v).times);
+ add(labels('Prüfhinweise','Konflikte/Hinweise','Regelbasierte Befunde'),v=>variantSummary(v).conflicts);
+ add(labels('Ungeklärte Einflüsse','Ungeklärte Konflikte','Zielfunktion: unbekannte Befunde'),v=>v.objectives?.unresolved_count);
+ add(labels('Abweichung gesamt (Punkte)','Summe absoluter relativer Sollabweichungen (%)','Zielfunktion: Summe |relative Sollabweichung| (%)'),v=>v.objectives?.sum_absolute_relative_percent);
+ add(labels('Weitere Rechenziele','Gewichteter Nebenzielfunktionswert','Sekundärer Optimierungsscore'),v=>v.objectives?.secondary_score);
+ const ingredients=[...new Set(variants.flatMap(v=>(v.amount_variants||[]).map(a=>a.ingredient)))].sort();
+ for(const ingredient of ingredients){
+  const amount=v=>(v.amount_variants||[]).find(a=>a.ingredient===ingredient)?.variant;
+  const name=ingredient.toUpperCase();
+  add(`${name} – berechnete Wochenmenge (µg)`,v=>amount(v)?.weekly);
+  add(`${name} – Abweichung (µg)`,v=>amount(v)?.deviation);
+  add(`${name} – Abweichung (%)`,v=>amount(v)?.relative_percent);
+  add(`${name} – mittlere Tagesmenge (µg)`,v=>amount(v)?.daily_average);
+ }
+ const products=[...new Set(variants.flatMap(v=>Object.keys(v.consumption_half_units||{})))].sort();
+ for(const product of products){
+  const inventory=v=>(v.amount_variants||[]).flatMap(a=>a.variant.inventory||[]).find(a=>a.product_id===product);
+  add(`${product} – Verbrauch (Halb-Einheiten)`,v=>Object.hasOwn(v.consumption_half_units||{},product)?v.consumption_half_units[product]:null);
+  add(`${product} – geöffnete Tabletten`,v=>inventory(v)?.whole_opened);
+  add(`${product} – geteilte Tabletten`,v=>inventory(v)?.split_tablets);
+  add(`${product} – Reststücke`,v=>inventory(v)?.loose_remaining);
+  add(`${product} – rechnerische Fehlmenge (ganze Tabletten)`,v=>inventory(v)?.whole_shortage);
+ }
+ return rows;
+}
+
+export function renderVariantComparison(root,variants,level=2){
+ root.replaceChildren();if(!variants.length)return;
+ const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+ const h=el('h3','Vergleich hypothetischer Varianten');
+ const warning=el('p','Keine medizinische Freigabe. Fehlende Angaben sind nicht bewertet; weniger Hinweise bedeuten nicht medizinische Unbedenklichkeit.');
+ const scroller=el('div');scroller.className='pl-comparison-scroll';
+ const table=el('table');const head=el('thead'),hr=el('tr');hr.append(el('th','Merkmal'));variants.forEach((v,i)=>hr.append(el('th',`Variante ${i+1}`)));head.append(hr);table.append(head);
+ const body=el('tbody');for(const row of comparisonRows(variants,level)){const tr=el('tr'),th=el('th',row.label);th.scope='row';tr.append(th);for(const value of row.values)tr.append(el('td',value===null?'Nicht bewertet':String(value)));body.append(tr);}table.append(body);scroller.append(table);root.append(h,warning,scroller);
+ for(const [i,v] of variants.entries()){
+  const detail=el('details');detail.append(el('summary',`Variante ${i+1} – Zeitplan und Prüfbelege`),el('p',variantExplanation(v,level)));
+  const calendar=el('div');renderCalendar(calendar,v.events||[],(v.conflicts||[]).map(c=>({...c,events:c.events.map(index=>(v.events||[]).findIndex(e=>e.index===index)).filter(index=>index>=0)})));detail.append(calendar);
+  const events=el('ul');for(const e of v.events||[])events.append(el('li',`${e.at} · ${e.kind}${e.product_id?' · '+e.product_id:''}${e.half_units!=null?' · '+e.half_units+' Halb-Einheiten':''}${e.nominal_ug!=null?' · '+e.nominal_ug+' µg nominal':''}${e.locked?' · gesperrt':''}`));detail.append(events);
+  for(const c of v.conflicts||[]){const info=el('p',`${c.severity||'unbekannt'} · ${c.message||c.code||'Prüfbefund'}${c.actual_minutes!=null?' · Ist-Abstand '+c.actual_minutes+' min':''}${c.minimum_minutes!=null?' · Prüfgrenze '+c.minimum_minutes+' min':''}`);detail.append(info);const source=el('p',c.source?`Quelle: ${c.source}${c.document_version?' · '+c.document_version:''}${c.locator?' · '+c.locator:''}${c.fact_revision!=null?' · Faktrevision '+c.fact_revision:''}`:'Quelle nicht hinterlegt');source.className='pl-source';detail.append(source);}
+  root.append(detail);
+ }
+}

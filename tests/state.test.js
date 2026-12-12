@@ -26,3 +26,18 @@ test('variant projection distinguishes original inputs from generated events aft
  const {events,generated}=variantEventProjection({events:[{index:2,kind:'medication',at:'first'},{index:0,kind:'coffee',at:'second'},{index:1,kind:'medication',at:'third'}]},2);
  assert.equal(generated.size,1);assert.deepEqual(events.filter(e=>!generated.has(e)).map(e=>e.at),['second','third']);
 });
+test('locked draft events require explicit unlock before removal or movement',async()=>{
+ const {editDraftEvent}=await import('../turtlewatch/static/scenario_sync.js');
+ const a={at:'2026-12-14T08:00:00+01:00',locked:true}, b={at:'2026-12-14T09:00:00+01:00',locked:false};const events=[a,b],generated=new Set([b]);
+ assert.throws(()=>editDraftEvent(events,generated,0,'remove'));
+ assert.throws(()=>editDraftEvent(events,generated,0,'move','2026-12-14T07:00:00+01:00'));
+ const unlocked=editDraftEvent(events,generated,0,'unlock');assert.equal(a.locked,true);assert.equal(unlocked.events[0].locked,false);assert.equal(unlocked.generated.has(b),true);
+ assert.equal(editDraftEvent(unlocked.events,unlocked.generated,0,'remove').events.length,1);
+});
+test('manual editing promotes only the affected generated row and preserves local day',async()=>{
+ const {editDraftEvent,timeVariantProjection}=await import('../turtlewatch/static/scenario_sync.js');
+ const a={at:'2026-12-14T08:00:00+01:00',locked:false},b={at:'2026-12-15T08:00:00+01:00',locked:false};const events=[a,b],generated=new Set(events);
+ assert.throws(()=>editDraftEvent(events,generated,0,'move','2026-12-15T07:00:00+01:00'));
+ const r=editDraftEvent(events,generated,0,'move','2026-12-14T07:00:00+01:00');assert.equal(r.generated.has(r.events[0]),false);assert.equal(r.generated.has(b),true);assert.equal(generated.size,2);
+ const t=timeVariantProjection({events:[{...b,index:1},{...r.events[0],index:0}]},r.events,r.generated);assert.equal(t.generated.has(t.events[0]),true);assert.equal(t.generated.has(t.events[1]),false);
+});

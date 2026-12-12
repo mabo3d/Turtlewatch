@@ -22,3 +22,14 @@ test('automatic and explicit patterns remain mutually exclusive',()=>{assert.dee
 test('variant summary counts shared times only once',()=>{assert.deepEqual(variantSummary({events:[{kind:'medication',utc:'a'},{kind:'medication',utc:'a'},{kind:'meal',utc:'b'}],conflicts:[{}]}),{amounts:{},events:2,times:1,conflicts:1,consumption:{}});});
 import {variantExplanation} from '../turtlewatch/static/planning_calendar.js';
 test('all language levels retain counts and safety warning',()=>{const v={events:[{kind:'medication',utc:'a'}],conflicts:[{}]};const labels=[1,2,3].map(l=>variantExplanation(v,l));assert.equal(new Set(labels).size,3);for(const s of labels){assert.match(s,/1 .*Einnahmezeitpunkte/);assert.match(s,/keine medizinische Freigabe/);}});
+import {comparisonRows} from '../turtlewatch/static/planning_calendar.js';
+test('variant comparison preserves numeric values and distinguishes unknown from zero in all language levels',()=>{
+ const v={events:[{kind:'medication',utc:'a'}],conflicts:[],objectives:{unresolved_count:0,sum_absolute_relative_percent:0,secondary_score:3},consumption_half_units:{p:7},amount_variants:[{ingredient:'t4',variant:{weekly:'175',deviation:'0',relative_percent:0,daily_average:25,inventory:[{product_id:'p',whole_opened:4,split_tablets:4,loose_remaining:1,whole_shortage:0}]}}]};
+ const missing={events:[],conflicts:[],consumption_half_units:{}};
+ const sets=[1,2,3].map(l=>comparisonRows([v,missing],l));
+ assert.deepEqual(sets[0].map(r=>r.values),sets[2].map(r=>r.values));
+ assert.deepEqual(sets[1].find(r=>r.label==='T4 – Abweichung (%)').values,[0,null]);
+ assert.deepEqual(sets[1].find(r=>r.label==='p – rechnerische Fehlmenge (ganze Tabletten)').values,[0,null]);
+ assert.deepEqual(sets[1].find(r=>r.label==='p – Verbrauch (Halb-Einheiten)').values,[7,null]);
+ assert.equal(sets[1].length,15);
+});
