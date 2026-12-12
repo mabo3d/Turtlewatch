@@ -1,0 +1,11 @@
+AP-06 tatsächlich ausgeführt
+pytest: 70 bestanden (15 neu, 55 Regression)
+Projektstruktur: 4 bestanden
+Node: 5 bestanden
+JS Syntax optimizer.js: bestanden
+Browser: blockiert
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:18764/
+Call log:
+  - navigating to "http://127.0.0.1:18764/", waiting until "load"
+

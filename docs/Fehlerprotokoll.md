@@ -40,3 +40,11 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R019: bisherige generische health_event-Medikation bleibt erhalten und separat lesbar; keine automatische Zuordnung oder Doppelzählung in Bestandsmodell. Einheitliche Migration/Verknüpfung ausstehend.
 - R020: keine Korrektur einzelner Bestands-/Einnahmeereignisse außer kompensierenden Bestandsbuchungen; keine Ereignis-Idempotenz bei Wiederholung eines POST. Kein vollständiger Löschprozess.
 - R021: Szenarien übernehmen aktive geplante Pläne als simuliert und positive Salden als unabhängige Anfangsbuchungen, nicht die gesamte Medikationshistorie; negative Salden werden nicht übernommen. Bestehende Szenarien werden nicht rückwirkend aktualisiert.
+
+## AP-06 / V0.5.0
+- F002: SVG-Teilungswahl implementiert, tatsächliche Browserfunktion nicht abgenommen.
+- R022: Suchgrenze bei großen Kombinationen; Fehler 422 statt ungesicherter Optimalaussage.
+- R023: Reststückwiederverwendung rein mathematisch, keine Lagerfähigkeit, Chargen oder tatsächlichen Bestandsbuchungen.
+- R024: Optimierer-Eingaben nicht persistent; Produktwechsel/Teilungsmodus kann lokale Auswahl zurücksetzen. Bezugszeitraumwechsel interpretiert Sollwert neu. Keine automatische Übernahme.
+- R025: Keine medizinischen Pausenregeln, keine PK-Parameter; sämtliche Varianten bleiben mathematisch.
+- R007: Chromium erneut blockiert: ERR_BLOCKED_BY_ADMINISTRATOR. Keine mobile/visuelle Abnahme. AP-04/AP-05 offene Eingabemasken, Katalogpflege und weitere Risiken bleiben bestehen.

@@ -27,3 +27,8 @@
 - Synthetische Pläne, Revisionen, Einzelereignisse, Bestandsbuchungen, nominale Reichweitenprojektion, unabhängige Szenario-Snapshots.
 - Medikamente-Ansicht mit Wirkstoff-/Stärken-Dropdowns und Mehrfachkombination; freie Laborerfassung/Korrektur als AP-04-Nacharbeit.
 - 20 zusätzliche Python-Tests; bisherige Tests auf neue Versions-/Schemaerwartungen angepasst, keine funktionalen Tests entfernt. Echte Browserabnahme blockiert. Grenzen siehe docs/Medikamentenverwaltung.md und Fehlerprotokoll.
+
+## V0.5.0 – AP-06
+- Zustandsloser ganzzahliger Mehrziel-Optimierer mit exakten Brüchen, Produktprüfung, Tages-/Wochensoll, bis zu drei Varianten, Reststückbilanz und optional harten Bestandsgrenzen.
+- Browserseite mit SVG-Teilungswahl, Sollregler und sechs Gewichten; keine medizinische Freigabe oder Planübernahme.
+- 15 neue Python-Tests; bestehende Tests erhalten (Versionsassertionen angepasst). Browserabnahme weiterhin blockiert. Schema V3 unverändert.

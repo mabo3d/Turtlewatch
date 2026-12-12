@@ -1,0 +1,54 @@
+import itertools
+from fractions import Fraction
+import pytest
+from fastapi.testclient import TestClient
+from turtlewatch.main import create_app
+from turtlewatch.optimizer import Request, solve
+
+@pytest.fixture
+def client(tmp_path):
+    with TestClient(create_app(tmp_path/'test.sqlite3')) as c: yield c
+
+def body(**kw):
+    return dict(synthetic=True,ingredient_id='t4',choices=[dict(product_id='henning50',denominator=2)],target='175',**kw)
+
+def post(c,b): return c.post('/api/v1/optimizer/solve',json=b)
+
+def test_exact(client):
+    r=post(client,body()).json(); assert r['clinical_ready'] is False; assert r['variants'][0]['weekly']=='175'; assert all(d['nominal']=='25' for d in r['variants'][0]['days']); assert not r['medical_pause_rules']
+
+def test_independent_brute_force(client):
+    # Independently enumerate all 3^7 schedules with at most one part/day, two products.
+    b=body(allow_zero_days=True,max_parts_per_day=1);b['choices'].append(dict(product_id='henning100',denominator=2)); b['target']='137'
+    r=post(client,b).json(); scores=[]
+    for days in itertools.product((0,25,50),repeat=7):
+        n=days.count(25); m=days.count(50); opened=(n+1)//2+(m+1)//2
+        score=sum(abs(Fraction(d)-Fraction(137,7)) for d in days)+opened+(n%2+m%2)+opened+days.count(0)+opened
+        scores.append((abs(sum(days)-137),score))
+    best=min(scores); v=r['variants'][0]; assert abs(Fraction(v['deviation']))==best[0]; assert float(best[1])==pytest.approx(v['secondary_score'])
+
+def test_stock_and_loose(client):
+    b=body(enforce_stock=True);b['choices'][0].update(whole_stock=3,loose_stock=1)
+    v=post(client,b).json()['variants'][0]; i=v['inventory'][0]; assert i['whole_opened']==3 and i['loose_remaining']==0 and i['whole_shortage']==0
+
+def test_no_solution(client):
+    r=post(client,body(enforce_stock=True)).json(); assert r['status']=='infeasible' and r['variants']==[]
+
+def test_zero(client):
+    b=body();b['target']='0';v=post(client,b).json()['variants'][0];assert v['weekly']=='0' and v['relative_percent'] is None
+
+def test_day_week(client):
+    b=body(period='day');b['target']='25';assert post(client,b).json()['weekly_target']=='175'
+
+def test_hypothetical(client):
+    b=body();b['choices'][0]['denominator']=4;assert post(client,b).status_code==422;b['hypothetical']=True;r=post(client,b).json();assert r['hypothetical'] and not r['clinical_ready']
+
+@pytest.mark.parametrize('change',[{'synthetic':False},{'ingredient_id':'t3'},{'target':'-1'},{'target':'NaN'},{'max_parts_per_day':0},{'weights':[1,1,1,1,1,99]}])
+def test_invalid(client,change):
+    b=body();b.update(change);assert post(client,b).status_code==422
+
+def test_no_mutation(client):
+    before=client.get('/api/v1/health/records').json();post(client,body());assert client.get('/api/v1/health/records').json()==before
+
+def test_ui_asset(client):
+    assert 'opt-ingredient' in client.get('/').text;assert client.get('/static/optimizer.js').status_code==200

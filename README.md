@@ -29,3 +29,6 @@ Tests: `python -m pytest -q`, `python tests/check_project.py`, `npm test`. Optio
 
 ## V0.4.1 – AP-05
 Schema V3 migriert V1/V2 automatisch. Vor Aktualisierung geschlossene Datenbank sichern. Medikamente: synthetische Akte/Szenario zuerst anlegen, dann Wirkstoff, Präparat, Mengen, Pläne, Ereignisse und Bestände erfassen. Initialer Katalog drei quellenbelegte Präparate, keine medizinische Freigabe. Dokumentation: docs/Medikamentenverwaltung.md. Freie künstliche Laborerfassung und Korrektur ergänzt. Tests wie V0.4.0; zusätzlich tests/test_medication.py. Browserprüfung weiterhin durch Umgebungsrichtlinie blockiert. Keine echten Gesundheitsdaten, kein LAN-/Internetbetrieb.
+
+### AP-06 (V0.5.0)
+Navigation „Tablettenoptimierung“: ausschließlich mathematische Testvarianten. API POST `/api/v1/optimizer/solve`, JSON-Schema unter `/api/v1/schema`. Keine Medikationsänderung, keine medizinisch validierten Pausen, keine echten Gesundheitsdaten. Details: `docs/Optimierer.md`. Tests: `python -m pytest -q`, `python tests/check_project.py`, `npm test`; Browser: `python tests/browser_ap06.py` (Playwright/Chromium erforderlich).

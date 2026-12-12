@@ -92,3 +92,19 @@ AP-04: 12 von 14 Punkten auf Implementierungsebene; keine vollständige Browsera
 - [x] 05.13 Migration V2→V3, Regressionstests; Browserabnahme weiterhin blockiert.
 - [ ] 05.14 End-to-End-Abnahme, vollständiger Produktkatalog, präparatspezifische Regel-/Quellenpflege, genaue Lager-/Reststücklogik und Integration allgemeiner Altmedikationsereignisse; siehe AP-06/07/17.
 AP-04.14 teilweise nachgearbeitet: freie synthetische Laborerfassung und Korrektur implementiert, weitere Ereignistypen und Browserabnahme offen. AP-04.11, AP-02.09, Datenschutz und medizinische Validierung weiterhin offen. AP-06 als nächster fachlicher Entwicklungsblock. Haken bedeuten technische Umsetzung im beschriebenen begrenzten Umfang, nicht klinische Abnahme.
+
+## Fortschreibung V0.5.0 – AP-06
+- [x] 06.01–06.05 SVG-Teilungswahl, bestätigte/hypothetische Teilung, nominelle Teilmengen und Tag/Woche (Bezugswechsel interpretiert die Eingabe neu).
+- [x] 06.06–06.07 Begrenzte exakte ganzzahlige Suche, mehrere Stärken desselben Wirkstoffs.
+- [ ] 06.08 Medizinisch geeignete Pausen: keine Regeln vorhanden; Nulltage nur mathematisch, alle Ausgaben ohne klinische Freigabe.
+- [x] 06.09 Absolute/relative Sollabweichung; bei Soll null relative Abweichung undefiniert.
+- [x] 06.10 Tagesgenaue nominelle Reststückbilanz (lose Teile zuerst), keine Haltbarkeits-/Chargenprüfung.
+- [ ] 06.11 Pharmakokinetische Schwankungen: kein validiertes Modell.
+- [x] 06.12 Gewichtbare nachrangige Kriterien (6).
+- [x] 06.13–06.14 Bis zu drei Varianten, unlösbare Vorgaben und explizite Suchgrenze.
+- [x] 06.15 API-Neuberechnung bei Änderungen implementiert, echte Browserabnahme offen.
+- [ ] 06.16 Simulatorintegration: JSON-Tagesplan verfügbar, Zeitereignisse und Persistenz folgen AP-08/09.
+- [x] 06.17–06.18 Mathematische Vergleichs- und Regressionstests ausgeführt.
+- [ ] 06.19 Browser/Mobilabnahme blockiert.
+- [x] 06.20 Dokumentation und Archiv.
+AP-04/AP-05 verbleibende Punkte nicht geschlossen. Keine echte Patientenakte, keine Therapieübernahme.
