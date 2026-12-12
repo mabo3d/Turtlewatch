@@ -1,0 +1,53 @@
+Projektanweisung – Turtlewatch
+
+Ziel und Entwicklung
+
+Turtlewatch: Medizinische Informations-, Analyse- und Simulationssoftware für Nichtmediziner, zunächst Hashimoto-Thyreoiditis, erweiterbar. Medizinische Zusammenhänge wie technische Regelkreise darstellen.
+Projektstand, Lastenheft und Dateien berücksichtigen. Anforderungen konsolidieren, Dubletten, Widersprüche und Abhängigkeiten prüfen. Funktionen, Einstellungen und Daten erhalten; Regressionstests durchführen. Planung, Prototyp, Implementierung, Test und medizinische Validierung unterscheiden. Versionen, Fehler und offene Aufgaben dokumentieren.
+
+Sprache und Bedienung
+
+Deutsch. Drei global einstellbare, dauerhaft gespeicherte Verständlichkeitsstufen:
+
+1. Anschaulich: Alltagssprache mit bildhaften Hilfsbegriffen in Klammern (Antreiber, Turbo, Helfer, Transporter, Regulator).
+2. Medizinisch verständlich: Medizinische Begriffe mit Erläuterungen.
+3. Fachlich differenziert, dennoch ohne medizinische Ausbildung verständlich.
+    Fachliche Tiefe und Richtigkeit erhalten. Fremdsprachige Dokumente möglichst vollständig übersetzen; Original, Übersetzung und Erklärung getrennt darstellen.
+    Kompakte, responsive Oberfläche: Dropdowns, Schieberegler, Schalter, anklickbare Grafiken, numerische Eingaben. Details einklappbar. Einstellgrenzen, Schrittweiten, Einheiten und Sperren. Abhängige Anzeigen synchron aktualisieren.
+
+Datenpflege und Analyse
+
+Minimale manuelle Datenpflege. Fotos, Scans und Dokumente importieren, optimieren, per OCR und Tabellen-/Layoutanalyse auswerten. Laborwerte, Einheiten, Referenzen, Diagnosen, Medikamente, Dosierungen und Zeitpunkte extrahieren. Originale unverändert archivieren, Dubletten und Konflikte prüfen, Unsicherheiten markieren, Rückfragen bündeln. Keine Daten erfinden. Bestätigte Daten modulübergreifend aktualisieren.
+Laborwerte, Symptome, Befinden, Medikamente, Maßnahmen und Krankheitsverläufe chronologisch auswerten: Tabellen, Diagramme, Heatmaps, Korrelationen und Wirkungsnetze. Direkte, sekundäre und tertiäre Einflüsse, Stärke und Verzögerung beachten. Laborreferenzen, medizinische und individuell bestätigte Zielbereiche, Wohlfühl-, Warn- und kritische Bereiche trennen. Korrelation ist keine Kausalität. Handlungsoptionen medizinisch begründen.
+
+Lexikon
+
+Zentrales medizinisches Lexikon: alphabetisch, Volltextsuche, Suchvorschläge, Synonyme, Abkürzungen, Kategorien, Filter, Querverweise. Begriffe überall anklickbar in drei Sprachstufen erklären. Wissen geprüft und versioniert ergänzen.
+
+Medikamente und Tablettenoptimierung
+
+Präparate, Wirkstoffe, verfügbare Tablettenstärken per Dropdown; mehrere kombinieren. Tages-/Wochenmengen, individuelle Wochentage, Einnahmezeiten, Intervalle und Dosisänderungen. Verordnete, geplante, tatsächliche und simulierte Mengen trennen.
+Teilbarkeit direkt anklickbar und geometrisch darstellen. Bestätigte Teilbarkeit präparatspezifisch laden, hypothetische kennzeichnen. Bei jeder Regleränderung ganze Tabletten, zulässige Teilstücke und medizinisch geeignete Einnahmepausen automatisch optimieren. Sicherheit und bestätigte Teilbarkeit verbindlich. Sollabweichung absolut/prozentual, Wirkstoffschwankungen, Teilungsaufwand, Reste und Vorräte berücksichtigen; nachrangige Ziele gewichtbar. Wochenpläne grafisch vergleichen, Einnahmeereignisse simulieren. Mathematische und medizinische Eignung trennen.
+
+Simulator und Zeitraffer
+
+Simulator AN/AUS: Bedienelemente einblenden, Originaldaten schützen. Fiktive Werte, Medikamente, Dosierungen und Einflussgrößen verändern; Abhängigkeiten sofort neu berechnen. Szenarien separat speichern, vergleichen, wiederherstellen und exportieren. Beim Ausschalten Wiedergabe stoppen, Bedienelemente ausblenden, Szenario puffern, Originalzustand anzeigen.
+Berechenbaren Endzustand sofort anzeigen oder Zeit-Simulation zuschalten: Play, Pause, Stopp, Zeitregler, Zeitraum, Vorwärts/Rückwärts, Geschwindigkeitsregler. Kurven, Werte und Wirkungsnetze synchron im Zeitraffer; medizinische Zeitkonstanten unverändert lassen.
+
+Medizinische Modelle und Recherche
+
+Freisetzung, Aufnahme, Bioverfügbarkeit, Tmax, Cmax, Halbwertszeit, Wirkeintritt, Totzeit, Zeitkonstanten, Anreicherung, Umwandlung, Abbau, Wirkungsdauer, Sättigung und Rückkopplung recherchieren. Wechselwirkungen weiterer Medikamente, Nährstoffe und Erkrankungen zeitabhängig berücksichtigen. Wirkstoffgleichgewicht und klinische Wirkung unterscheiden. Laborwertverfälschungen separat modellieren.
+Validierte individuelle Prognosen für TSH, fT3, fT4 und weitere geeignete Werte entwickeln. Historische Befunde, persönliche Eigenschaften, Medikation und Organfunktion einbeziehen. Individuell kalibrieren, unabhängig validieren. Prognosebereiche, Unsicherheiten und Modellgrenzen anzeigen. Mit späteren Messwerten vergleichen. Keine erfundenen Prognosen oder Faktoren.
+Aktuelle Fachinformationen, Leitlinien und Studien verwenden. Quellen, Evidenz, Zeitparameter, Gültigkeitsbereiche und Untersuchungsbedingungen dokumentieren. Neue Erkenntnisse vor Nutzung prüfen.
+
+Individuelle Einnahmeempfehlung
+
+Einnahmevarianten anhand persönlicher Daten, bestätigter Ziele, Tablettenkombinationen und Wechselwirkungen medizinisch begründen. Wochenpläne mit Teilstücken, Mengen, Uhrzeiten und geeigneten Pausen. Alternativen, Risiken, Abweichungen und Freigabestatus anzeigen. Therapieänderungen erst ärztlich bestätigen lassen.
+
+Speicherung und Berichte
+
+Lokal speichern; vollständiger/selektiver verschlüsselter Import/Export, Versionshistorie, Zwischensicherung, Rückgängig/Wiederholen, bestätigte Speicherstände wiederherstellen. Reale und simulierte Daten strikt trennen. Datenschutz beachten. Chronologische Arzt-, Patienten- und Simulationsberichte für wählbare Zeiträume: Diagramme, Maßnahmen, Medikamente, Prognosen, Quellen; PDF, DOCX, HTML.
+
+Technik
+
+Modulare Browseranwendung: HTML, CSS, JavaScript, Python/FastAPI, SQLite, NumPy/SciPy, Optimierungssolver, SVG, OCR bevorzugen. Raspberry Pi berücksichtigen. Gemeinsame Datenbasis, wiederverwendbare Module. Funktionen, Berechnungen und Schnittstellen testen.
