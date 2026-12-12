@@ -1,4 +1,4 @@
-# Turtlewatch V0.3.0 – AP-02
+# Turtlewatch V0.9.6 – AP-10.6
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 ## Start (Linux / Raspberry Pi OS als noch ungetestetes Ziel)
@@ -9,12 +9,12 @@ python -m pip install -r requirements.txt
 python -m turtlewatch
 ```
 Windows: `py -m venv .venv`, `.venv\Scripts\activate`, danach dieselben pip-/Python-Befehle. Windows nicht getestet. Browser öffnen: http://127.0.0.1:8000. Beenden mit Strg+C. Befehle im Projektordner ausführen.
-Datenbank: ~/.turtlewatch/turtlewatch.sqlite3; optional Pfad über TURTLEWATCH_DB setzen. Nur Einstellungen, keine Gesundheitsdaten. Keine Datenbank im Archiv.
+Datenbank: ~/.turtlewatch/turtlewatch.sqlite3; optional Pfad über TURTLEWATCH_DB setzen. Einstellungen und ausschließlich künstliche Gesundheitsdaten/Forschungsläufe. Keine Datenbank im Archiv.
 
 ## Tests
 ```sh
 python -m pip install -r requirements-dev.txt
-python -m pytest -q tests/test_core.py
+python -m pytest -q
 python tests/check_project.py
 npm test
 ```
@@ -59,3 +59,6 @@ Simulator einschalten, gespeichertes Test-Szenario auswählen und „SimThyr –
 
 ### AP-10.5: orale Aufnahme (Forschung)
 Im Simulator den Bereich LT4/LT3 öffnen. Einheitsimpuls oder gespeicherte mathematische Wochenvariante berechnen. Details: docs/Pharmakokinetik_AP105.md. Keine Blutwertprognose, keine medizinische Freigabe.
+
+## V0.9.6 – AP-10.6
+Aktueller Entwicklungsstand: unskalierte THYROSIM-Forschungsrekonstruktion (19 dynamische Modellzustände und 9 Bilanzzähler) mit künstlichen Einheitsimpulsen, eigener systemischer Stoffmengenbilanz, TSH-Regelung, Visualisierung und persistenten Forschungsläufen. Im Simulator gespeichertes Test-Szenario auswählen und „THYROSIM – systemische Forschungsrekonstruktion“ öffnen. Gemeinsame Zeitachse optional abschaltbar; reine Präsentationskopplung, keine medizinische Modellmischung. Nur künstliche Daten. Keine individuellen Dosierungen/Prognosen. Kein Originalsoftwarevergleich oder klinische Freigabe. Fremde Softwarelizenz ungeklärt; keine fremden Programmtexte übernommen. Details: `docs/Systemische_PK_AP106.md` und `docs/Testprotokoll_AP106.txt`. Datenbankschema V6. Vollständige Regression: `python -m pytest -q`, `python tests/check_project.py`, `npm test`; Browser-Abnahmetest (Playwright/Chromium erforderlich): `python tests/browser_ap106.py` (in Entwicklungsumgebung blockiert). Keine Neuinstallation auf Pi/Windows geprüft.

@@ -99,3 +99,12 @@ R047 teilweise: Originalkubik und Forschungsoberfläche implementiert; Original-
 - R052: Systemische Verteilung, Elimination und Modellkompatibilität nicht validiert; Kopplung gesperrt.
 - R053: Nominale Mengen und technische Tagesgrenzen, keine tatsächlichen Einnahmezeiten. Keine präparatspezifische Bioverfügbarkeit oder Salz/Base-Umrechnung.
 - R054: Aufnahme-Player ohne persistente Läufe, separater Cursor; lineare Kurvenverbindung kann Ereignissprünge optisch glätten. Browserabnahme offen.
+
+### AP-10.6
+- R051 weiterhin offen: Julia-Repository license=null, kein Lizenzfile im eingesehenen vollständigen Tree. Keine fremden Programmtextpassagen übernommen. 2026-Kurzlink nicht abrufbar, keine vollständige Rechtsprüfung.
+- R052 teilweise: unskalierte THYROSIM-Rekonstruktion mit eigener vollständiger modellinterner T4-/T3-Poolbilanz, gekoppelte orale Einheitsimpulse und separate SimThyr-Modellfamilie. Keine validierte physiologische Gesamtkopplung für individualisierte Dosierung; personalisierte Skalierungssemantik und geänderte 2026-Parameter offen.
+- R053 weiterhin: Optimierervarianten nur in AP-10.5 als nominale Testmengen, keine überprüfte Salz-/Base-/Präparatzuordnung in systemischem Modell, keine tatsächlichen Einnahmezeiten.
+- R054 teilweise: neue systemische Läufe inklusive Aufnahme persistent und gemeinsamer abschaltbarer Cursor über vier Ansichten; isolierte AP-10.5-Läufe weiterhin nicht persistent; Renderer verbindet Rasterpunkte linear, keine browser-/Pi-Performanceprüfung. Relative Modellzeit, kürzere Läufe am Endpunkt.
+- R055 (behoben für geprüfte Testfälle): 4 neue Solververgleichstests schlugen mit max_step=.5 h fehl (z. B. 1.51e−8 Abweichung im T3-Pool). Schrittgrenze .05 h, Vergleichstoleranz nicht abgeschwächt; vollständige Tests bestanden.
+- R056 (offen): unskalierte Initialzustände nicht als periodisch/stationär geprüft, kein Originalsoftware-Referenzlauf, keine veröffentlichten Zeitverläufe quantitativ reproduziert, keine individuelle Unsicherheits- oder klinische Validierung. Freie Hormonmodellmengen sind keine assaykalibrierten Labormessungen. Keine vollständige Iod-/Metabolitenbilanz.
+- R007: tatsächlicher Browserabnahmeversuch AP-10.6 blockiert (Chromium Page.goto ERR_BLOCKED_BY_ADMINISTRATOR). Automatisierte JavaScript-Logik-/Syntaxprüfungen erfolgreich, keine UI-/Mobilabnahme.

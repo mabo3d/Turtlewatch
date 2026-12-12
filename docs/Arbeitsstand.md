@@ -181,3 +181,14 @@ Teilweise: Quelltexte und Lizenz eingesehen, deterministischer Regelkreis portie
 - Nominale Optimierervarianten aus unveränderlichen Szenariorevisionen lesend angebunden; Zeitpunkte sind technische Tagesgrenzen. Hypothetische Teilungen werden abgelehnt.
 - Browserbereich mit separatem Zeitplayer implementiert; Browserabnahme offen.
 - Vollständige systemische Verteilung, Elimination, Rückkopplung, Originalreferenztrajektorien und klinische Validierung offen. Kein physiologischer Hybrid aus SimThyr und p-THYROSIM.
+
+### AP-10.6 / V0.9.6 (teilweise)
+- [x] Originales 19-Zustands-Modell und personalisierte Varianten anhand der Quelldateien und Publikationen analysiert; Quellenrevisionen dokumentiert.
+- [x] Eigenständige unskalierte physiologische Forschungsrekonstruktion mit 19 dynamischen Zuständen und 9 Bilanzzählern, systemischer Verteilung, Bindungsfunktionen, Dejodierung, Elimination und TSH-Rückkopplung implementiert.
+- [x] Orale AP-10.5-Struktur innerhalb des Gesamtkörpermodells ohne doppelte Einspeisung berechnet; molare und modellierte aktive Hormonmassenbilanz, exakte künstliche Ereigniszeiten, analytischer Aufnahmevergleich.
+- [x] Unabhängige Nettoableitungen und numerische Vergleichsrechnungen, 14-Tage-Test, API-Schutz und Persistenztests.
+- [x] Forschungs-API und unveränderliche Modellläufe mit Konfiguration, Quellenkennung, Ereignissen und Szenariorevisionskontext; Schema V6 unverändert.
+- [x] Browserimplementierung mit synchronisierten Kurven und abschaltbarem gemeinsamen Präsentationscursor über vier Ansichten (JavaScript-Logik getestet, reale Abnahme offen).
+- [ ] THYROSIM-Softwarelizenz, p-THYROSIM-2022/2026-Port/Originaltrajektorien, anthropometrische Skalierungsbilanz und Originalsoftwarevergleich vollständig klären.
+- [ ] Individuelle physiologische Kalibrierung/Restfunktion, tatsächliche präparatspezifische Einnahmen, Salz-/Base-Umrechnung, Optimierer-Systemkopplung, Unsicherheiten und klinische Validierung.
+- [ ] Browser-/Mobil-/Raspberry-Pi-Abnahme, vollständige Daten-/Szenarien-/Berichtsexporte, Löschbarkeit und Datenschutz. AP-01 bis AP-10.5 offene Anforderungen bleiben erhalten.

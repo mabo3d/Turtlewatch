@@ -1,0 +1,117 @@
+AP-10.6 / V0.9.6 – 12.12.2026
+Bereits installierte Umgebung (kein frischer Installations- oder Pi-Test).
+Python 3.13.5
+v22.16.0
+NumPy 2.3.5 SciPy 1.17.0
+Erster Solververgleich (max_step=.5 h): 4 fehlgeschlagene neue Tests; 139 bestanden. Schrittgrenze .05 h gesetzt, Vergleichsanforderung nicht abgeschwächt.
+
+Finaler Python-Lauf:
+........................................................................ [ 50%]
+........................................................................ [100%]
+144 passed in 12.53s
+
+Projektstruktur:
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+
+JavaScript:
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: step and bounds
+ok 1 - step and bounds
+  ---
+  duration_ms: 0.881726
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 2 - decimal step
+  ---
+  duration_ms: 0.166586
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 3 - invalid inputs
+  ---
+  duration_ms: 0.301928
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 4 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 1.908756
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 5 - independent mode preserves old separate controls
+  ---
+  duration_ms: 0.373173
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 6 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 0.93196
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 7 - reject invalid target
+  ---
+  duration_ms: 0.426602
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 8 - initial state and notifications
+  ---
+  duration_ms: 0.72276
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 9 - independent stores and retained keys
+  ---
+  duration_ms: 0.129352
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 10 - speed affects cursor only
+  ---
+  duration_ms: 0.584105
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 11 - reverse selects existing samples
+  ---
+  duration_ms: 0.138034
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 124.282515
+
+node --check: alle statischen JS-Module bestanden.
+
+Browserversuch (kein erfolgreiches UI-Testing):
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:18764/
+Call log:
+  - navigating to "http://127.0.0.1:18764/", waiting until "load"
+
+
+DOP853-Diagnostik, 14 Tage, beide Testimpulse: 1.345 Punkte; max molare Bilanzabweichung 1.2981694712255187e-14 µmol; max aktive Hormonmassenabweichung 1.1937117960769683e-11 µg; max Differenz zur analytischen Aufnahme 2.886579864025407e-15 µg.
+24-h-Sequenz: 99 Punkte, max molare Bilanzabweichung 1.0512966365505694e-15 µmol. Keine Originalsoftware-/klinische Validierung.
+Gesamt: 144 pytest + 4 unittest + 11 Node = 159 bestandene Einzeltests. Browser nicht bestanden/technisch blockiert.

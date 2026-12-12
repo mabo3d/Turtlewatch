@@ -72,3 +72,9 @@ Originalquelltext über GitHub eingesehen; deterministische PT1/PT0-Regelkreis-T
 
 ## V0.9.5 – AP-10.5
 Isolierte analytische orale LT4/LT3-Aufnahmebilanz, lesender Szenarioplanadapter, Simulatorbereich mit separatem Zeitplayer. Keine systemische oder klinische Kopplung. Schema V6 unverändert.
+
+## V0.9.6 – AP-10.6 (12.12.2026)
+- Eigenständige unskalierte THYROSIM-Forschungsrekonstruktion: 19 Zustände, neun Bilanzintegratoren, verteilungs- und bindungsabhängige T4/T3-Kinetik, Dejodierung, Elimination und TSH-Regelung. Kein p-THYROSIM-2026-Port und kein SimThyr-Hybrid.
+- Gekoppelte orale künstliche Einheitsimpulse mit exakten Ereignisgrenzen, molare/aktive Hormonmassenbilanz und unabhängiger analytischer AP-10.5-Vergleich. Keine nominale Optimierer-Systemkopplung oder klinische Dosisempfehlung.
+- Persistente, revisionsbezogene Forschungszeitreihen einschließlich Modellkonfiguration und Quellen; Schema V6 unverändert.
+- Neue Browseransicht, synchrone Kurven und abschaltbarer gemeinsamer Präsentationscursor für vier Modellansichten. Numerische und JS-Tests bestanden, Browserabnahme blockiert. Fremde Softwarelizenz und klinische Validierung weiterhin offen.

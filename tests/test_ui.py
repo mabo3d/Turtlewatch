@@ -9,4 +9,4 @@ def test_ui_assets(tmp_path):
         assert 'Nur künstliche Testdaten' in html
         for name in ['app.js','controls.js','state.js','style.css']:
             assert c.get('/static/'+name).status_code==200
-        assert c.get('/api/v1/status').json()['version']=='0.9.5'
+        assert c.get('/api/v1/status').json()['version']=='0.9.6'
