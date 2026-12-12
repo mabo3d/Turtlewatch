@@ -144,3 +144,6 @@ Chromium: ERR_BLOCKED_BY_ADMINISTRATOR beim lokalen Testserver; Browser-/Mobilab
 
 ### AP-11 dev.6
 Reihenfolgeabhängigkeit der begrenzten Suche und veraltete aktuelle Planung nach Änderung des bisherigen Mengenentwurfs behoben und gezielt getestet. Vollständiger pytest-Lauf durch Werkzeug-Zeitlimit abgebrochen; kein Gesamtergebnis. Browserprüfung in dev.6 nicht ausgeführt; früherer Administratorblocker bleibt offen. Keine medizinische Validierung.
+
+### V0.10.0-dev.7 – AP-11 Zwischenstand
+Grafische Auswahl explizit vorgegebener hypothetischer Stunden (maximal acht), exklusiv zu ISO-Zeitmustern; Wiederherstellung aus gespeicherter Suche; Variantenübersicht mit Ereigniszahl, Zeitpunkten, Konflikten und Verbrauch. Keine neuen medizinischen Regeln oder Parameter. 186 Python-, 18 JS- und 4 Strukturprüfungen bestanden (siehe Testprotokoll_AP11_dev7.txt). Browserzugriff administrativ blockiert; Abnahme offen. Gemeinsamer Simulatorzustand, vollständiger Solver, absolute Synchronisierung, vollständige Sprachstufen und präparatspezifische Regeln weiterhin offen. Medizinische Freigabesperre und wissenschaftliche Altaufgaben unverändert.

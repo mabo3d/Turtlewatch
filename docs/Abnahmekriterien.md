@@ -38,3 +38,6 @@ Automatisierte Nachweise: zwei unterschiedliche Wirkstoffe, getrennte Wochensumm
 
 ### AP-11 dev.6 – Teilabnahme
 Gezielt bestanden: Reihenfolgeunabhängigkeit, DST-Validierung automatischer Zeitmuster, Invalidierung und Historienerhalt. Gesamtregression, vollständige Simulatorintegration, Browser/Mobil/ARM, medizinische Regeln und Validierung weiterhin offen.
+
+### V0.10.0-dev.7 – AP-11 Zwischenstand
+Grafische Auswahl explizit vorgegebener hypothetischer Stunden (maximal acht), exklusiv zu ISO-Zeitmustern; Wiederherstellung aus gespeicherter Suche; Variantenübersicht mit Ereigniszahl, Zeitpunkten, Konflikten und Verbrauch. Keine neuen medizinischen Regeln oder Parameter. 186 Python-, 18 JS- und 4 Strukturprüfungen bestanden (siehe Testprotokoll_AP11_dev7.txt). Browserzugriff administrativ blockiert; Abnahme offen. Gemeinsamer Simulatorzustand, vollständiger Solver, absolute Synchronisierung, vollständige Sprachstufen und präparatspezifische Regeln weiterhin offen. Medizinische Freigabesperre und wissenschaftliche Altaufgaben unverändert.

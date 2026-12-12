@@ -56,3 +56,6 @@ Vier neue Einträge (siehe `Quellen_AP11_dev5.md`) sind unveränderlich versioni
 
 ### dev.6 API
 `multi-variants` und `save-search` akzeptieren alternativ zu `schedules` ein Feld `automatic_hours` (1–8 ganzzahlige Stunden 0–23). Keine Kombination beider Felder. Mehrdeutige oder fehlende lokale Zeiten verwerfen das entsprechende Wochenmuster; kein gültiges Muster ergibt HTTP 422. Ergebnis `combined_candidates` zählt kombinierte Kandidaten. `searched` zählt Einzel- und Kombinationsprüfungen. Kein globales Optimum. Browserbedienung automatischer Stunden noch offen. Bei geändertem alten Mengenentwurf enthält die neue Revision `planning_invalidated` statt einer gültigen Planung.
+
+### V0.10.0-dev.7 – AP-11 Zwischenstand
+Grafische Auswahl explizit vorgegebener hypothetischer Stunden (maximal acht), exklusiv zu ISO-Zeitmustern; Wiederherstellung aus gespeicherter Suche; Variantenübersicht mit Ereigniszahl, Zeitpunkten, Konflikten und Verbrauch. Keine neuen medizinischen Regeln oder Parameter. 186 Python-, 18 JS- und 4 Strukturprüfungen bestanden (siehe Testprotokoll_AP11_dev7.txt). Browserzugriff administrativ blockiert; Abnahme offen. Gemeinsamer Simulatorzustand, vollständiger Solver, absolute Synchronisierung, vollständige Sprachstufen und präparatspezifische Regeln weiterhin offen. Medizinische Freigabesperre und wissenschaftliche Altaufgaben unverändert.

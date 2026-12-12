@@ -17,3 +17,6 @@ test('planning calendar time follows elapsed UTC through DST',()=>{
  assert.match(modelCalendarTime('2026-03-29T00:30:00+00:00',1,'Europe/Berlin'),/03:30/);
  assert.match(modelCalendarTime('2026-10-25T00:30:00+00:00',1,'Europe/Berlin'),/02:30/);
 });
+import {scheduleInput,variantSummary} from '../turtlewatch/static/planning_calendar.js';
+test('automatic and explicit patterns remain mutually exclusive',()=>{assert.deepEqual(scheduleInput('automatic',[8,6,8],'ignored'),{schedules:[],automatic_hours:[6,8]});assert.deepEqual(scheduleInput('explicit',[8],'a b\nc d'),{schedules:[['a','b'],['c','d']],automatic_hours:[]});assert.throws(()=>scheduleInput('automatic',[24],''));assert.throws(()=>scheduleInput('automatic',[0,1,2,3,4,5,6,7,8],''));});
+test('variant summary counts shared times only once',()=>{assert.deepEqual(variantSummary({events:[{kind:'medication',utc:'a'},{kind:'medication',utc:'a'},{kind:'meal',utc:'b'}],conflicts:[{}]}),{amounts:{},events:2,times:1,conflicts:1,consumption:{}});});

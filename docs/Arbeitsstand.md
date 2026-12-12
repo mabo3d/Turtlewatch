@@ -243,3 +243,6 @@ Finaler dev.5-Prüfstand: 183 Python-, 16 JavaScript- und 4 Projektstrukturprüf
 
 ## AP-11 Zwischenstand V0.10.0-dev.6
 Reihenfolgeunabhängiges Kreuzprodukt begrenzter Einzelwirkstoff-Kandidaten, optionale automatische Wochenmuster aus expliziten Stunden (API), Ausschluss mehrdeutiger/nicht existierender lokaler Zeiten und Invalidierung aktueller Planung bei Änderung des alten Mengenentwurfs. Historie bleibt erhalten. Keine vollständige gemeinsame Zustandsverwaltung, kein globaler Solver, keine neue medizinische Regel oder Freigabe. Vollregression durch Werkzeug-Zeitlimit abgebrochen; gezielte Prüfungen siehe Testprotokoll. Browserabnahme nicht erneut ausgeführt.
+
+### V0.10.0-dev.7 – AP-11 Zwischenstand
+Grafische Auswahl explizit vorgegebener hypothetischer Stunden (maximal acht), exklusiv zu ISO-Zeitmustern; Wiederherstellung aus gespeicherter Suche; Variantenübersicht mit Ereigniszahl, Zeitpunkten, Konflikten und Verbrauch. Keine neuen medizinischen Regeln oder Parameter. 186 Python-, 18 JS- und 4 Strukturprüfungen bestanden (siehe Testprotokoll_AP11_dev7.txt). Browserzugriff administrativ blockiert; Abnahme offen. Gemeinsamer Simulatorzustand, vollständiger Solver, absolute Synchronisierung, vollständige Sprachstufen und präparatspezifische Regeln weiterhin offen. Medizinische Freigabesperre und wissenschaftliche Altaufgaben unverändert.

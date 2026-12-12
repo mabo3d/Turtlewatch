@@ -35,3 +35,10 @@ export function modelCalendarTime(startUtc,hour,zone){
  const ms=Date.parse(startUtc)+hour*3600000;if(!Number.isFinite(ms))return 'Kalenderzeit unbekannt';
  return new Intl.DateTimeFormat('de-DE',{timeZone:zone,dateStyle:'short',timeStyle:'short'}).format(new Date(ms));
 }
+
+// Do not infer clinical schedules; the user explicitly selects candidate hours.
+export function scheduleInput(mode, hours, text){
+ if(mode==='automatic'){const values=[...new Set(hours)].sort((a,b)=>a-b);if(values.length>8||values.some(h=>!Number.isInteger(h)||h<0||h>23))throw Error('Maximal acht gültige Stunden');return {schedules:[],automatic_hours:values};}
+ return {schedules:text.trim().split(/\n/).filter(Boolean).map(s=>s.trim().split(/\s+/)),automatic_hours:[]};
+}
+export function variantSummary(v){return {amounts:v.nominal_totals_ug||{},events:(v.events||[]).filter(e=>e.kind==='medication').length,times:new Set((v.events||[]).filter(e=>e.kind==='medication').map(e=>e.utc)).size,conflicts:(v.conflicts||[]).length,consumption:v.consumption_half_units||{}};}

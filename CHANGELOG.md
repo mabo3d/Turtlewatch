@@ -122,3 +122,6 @@ Periodische Initialisierung und synthetische physiologische Kalibrierung mit SVD
 - Optionale automatische Zeitmuster mit DST-Sicherheitsprüfung.
 - Invalidierung veralteter Planung bei geändertem Mengenentwurf; Historie erhalten.
 - Gezielte Tests bestanden; Gesamtregression abgebrochen, keine finale Abnahme.
+
+### V0.10.0-dev.7 – AP-11 Zwischenstand
+Grafische Auswahl explizit vorgegebener hypothetischer Stunden (maximal acht), exklusiv zu ISO-Zeitmustern; Wiederherstellung aus gespeicherter Suche; Variantenübersicht mit Ereigniszahl, Zeitpunkten, Konflikten und Verbrauch. Keine neuen medizinischen Regeln oder Parameter. 186 Python-, 18 JS- und 4 Strukturprüfungen bestanden (siehe Testprotokoll_AP11_dev7.txt). Browserzugriff administrativ blockiert; Abnahme offen. Gemeinsamer Simulatorzustand, vollständiger Solver, absolute Synchronisierung, vollständige Sprachstufen und präparatspezifische Regeln weiterhin offen. Medizinische Freigabesperre und wissenschaftliche Altaufgaben unverändert.

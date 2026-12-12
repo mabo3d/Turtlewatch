@@ -1,0 +1,4 @@
+AP11 dev.7 – tatsächliche Prüfungen
+Python (disjunkte Gruppen, 186 gesammelt): Planung 27 (7.41s); Absorption 4 (2.04s); Core/Health/Knowledge/Medication/UI 63 (8.65s); Simulator/Timeline/Optimizer 41 (6.32s); Calibration/Nonlinear/Physiology/Research/Simthyr equilibrium/port/Systemic 41 (25.98s); AP109 3 (6.93s); AP108 ohne noisy 6 (23.43s); AP108 noisy 1 (31.99s). Gesamt 186 bestanden, 0 fehlgeschlagen. Frühere Gruppenläufe durch Zeitlimit abgebrochen, nicht zusätzlich gezählt.
+JavaScript npm test: 18 bestanden, 0 fehlgeschlagen; node --check planning.js erfolgreich. Projektstruktur 4 bestanden. Gesamt 208 Einzelprüfungen.
+Chromium: ERR_BLOCKED_BY_ADMINISTRATOR beim lokalen Seitenaufruf. Kein bestandener Browser-, Mobil- oder ARM-Test. Keine Umgehung administrativer Sperren. Keine medizinische Validierung.
