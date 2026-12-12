@@ -87,3 +87,6 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R042 (offen): SimThyr-Originalarchive lokalisiert, DNS verhindert Download; konkrete BSD-Lizenzdatei und MD5 ungeprüft. p-THYROSIM-Link weiter nicht zugänglich.
 - R043 (offen): SPINA-Teilstruktur ohne geschlossene TSH-Regelung, exogene Medikation oder publizierte Zeittrajektorien; keine klinische Freigabe.
 - R044 (behoben im Test): erste ODE-Integration überschritt Gleichgewichtstoleranz; Solver-Toleranz verschärft, unabhängiger Test unverändert.
+
+## AP-10.3
+R045: vollständiger Originaldownload/Compiler fehlen; kein Pascal-Referenzlauf. R046: abweichende Versionsangaben im Original; Blob-ID dokumentiert. R047: Gleichgewichtsvorschau, Medikamentenkopplung, GUI und klinische Validierung offen.

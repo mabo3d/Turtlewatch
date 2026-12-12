@@ -164,3 +164,6 @@ AP-06.16 Solver-Anbindung teilweise umgesetzt; zeitlich datierte Ereignisse offe
 - Originalarchive lokalisiert, Download und konkrete Lizenzprüfung offen.
 - SPINA-GT/GD-Bilanzen als eigenständige physiologische Teilstruktur mit ODE-Solver umgesetzt, künstliche feste Gleichgewichts- und Kapazitätsfixtures, unabhängige numerische Prüfung.
 - Vollständiger Regelkreis, LT4/LT3, publizierte Trajektorien, Originalinitialisierung, klinische Validierung und GUI bleiben offen. Alle bisherigen offenen Aufgaben bleiben bestehen.
+
+## AP-10.3
+Teilweise: Quelltexte und Lizenz eingesehen, deterministischer Regelkreis portiert, zwei synthetische Szenarien und unabhängige Rekurrenztests. Offen: vollständiges Originalarchiv, Pascal-Referenzlauf, Gleichgewichtsprädiktor, Medikationskopplung, Kalibrierung, GUI/Zeitraffer, klinische Validierung.

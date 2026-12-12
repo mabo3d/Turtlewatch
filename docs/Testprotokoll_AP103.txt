@@ -1,0 +1,4 @@
+........................................................................ [ 57%]
+......................................................                   [100%]
+126 passed in 9.86s
+Projektstruktur: 4 bestanden; JavaScript: 9 bestanden. Gesamt: 139. Keine Browserprüfung; kein Pascal-Referenzlauf.

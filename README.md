@@ -50,3 +50,6 @@ POST `/api/v1/research/nonlinear-benchmark` akzeptiert ausschließlich synthetis
 
 ### AP-10.2 (V0.9.2)
 POST `/api/v1/research/physiology-fixture` mit `{"synthetic":true,"scenario":"equilibrium"}` oder `half_capacity`. Ausschließlich fest definierte künstliche Forschungsfixtures; kein vollständiges SimThyr-Modell, keine Therapieentscheidung. Siehe `docs/Physiologie_AP102.md`.
+
+## AP-10.3 (V0.9.3)
+Deterministischer SimThyr-Teilport mit BSD-Hinweisen und Original-Standardparametern; siehe docs/SimThyr_AP103.md. Keine klinische Freigabe.

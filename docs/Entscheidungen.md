@@ -65,3 +65,6 @@ Evidenzkatalog als append-only Tabellen mit zusammengesetzten Versionsschlüssel
 
 ## AP-10.2
 Eigenständige Rekonstruktion der publizierten SPINA-Gleichgewichtsbilanzen bei festem TSH; kein weiterer abstrakter Benchmark, kein Original-SimThyr-Port. Keine freien medizinischen Eingaben. DOP853 mit verschärfter numerischer Toleranz nach Gleichgewichtstest; Datenbankschema V6 unverändert.
+
+## AP-10.3
+Originales diskretes 100-s-Verfahren statt neuer ODE-Näherung; feste Szenarien ohne Rauschen, Tagesrhythmus und Gleichgewichtsvorschau. Lizenzhinweise erhalten. Keine ungeprüfte Arzneimittelkoppelung.

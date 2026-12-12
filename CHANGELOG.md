@@ -61,3 +61,6 @@ Forschungsbenchmark, Prognosesperre, Kontext-API und Migration V6 für Lernlaufp
 ## 0.9.2 – AP-10.2
 - Physiologische SPINA-Teilstruktur aus publizierten Gleichgewichtsbilanzen, ODE-Solver und feste synthetische Szenarien; keine klinische Prognose.
 - Quellen- und Lizenzrecherche, unabhängige analytische und Quadraturtests. Originalmodellintegration offen.
+
+## V0.9.3 – AP-10.3
+Originalquelltext über GitHub eingesehen; deterministische PT1/PT0-Regelkreis-Teilportierung, zwei feste Forschungsszenarien, vier neue Tests. Schema V6 unverändert.
