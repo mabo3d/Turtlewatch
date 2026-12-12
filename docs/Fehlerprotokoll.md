@@ -24,3 +24,8 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R011 (offen): Prüfstatus ist eine synthetische Benutzereingabe, keine ärztliche Freigabe. Kein Benutzer-/Rollenmodell, keine manipulationssichere Auditierung.
 - R012 (offen): GUI für Gesundheitsakte, Dublettenerkennung, Dokumentenarchiv, vollständige Löschung und Export fehlen. Append-only Historie braucht einen expliziten Löschprozess vor Realbetrieb.
 - R013 (offen): Isolation ist logische Trennung innerhalb derselben SQLite-Datei; kein Schutz gegen direkten privilegierten Datenbankzugriff. Keine Übernahme von Simulationen in Akte.
+
+## V0.4.0
+- R007 weiterhin offen: Chromium startet, Navigation zu lokalem Testserver scheitert mit ERR_BLOCKED_BY_ADMINISTRATOR. Keine Umgehung; Browserabnahme auf Zielgerät erforderlich.
+- R014 offen: Offset-Paginierung kann bei parallelen Änderungen Einträge verschieben; Aktualisieren lädt neu. Kein konsistenter paginierter Snapshot garantiert.
+- R015 offen: GUI bietet ausschließlich feste künstliche Laborbeispiele; freie Erfassung und Korrekturmasken fehlen. API unverändert.

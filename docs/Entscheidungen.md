@@ -23,3 +23,6 @@
 - Typisierte Ereignisse in SQLite mit JSON-Nutzdaten statt einer Tabelle je medizinischem Typ. Beziehungen für Bereich und Korrektur sind relational abgesichert. Erweiterung des Typs erfordert versionierte Schema-/API-Änderung.
 - Korrekturen erzeugen Nachfolger, keine Änderung bestehender Ereignisse. Standardansicht zeigt die jüngste Revision jedes Ereignisses (auch abgelehnte; Prüfstatus ist auszuwerten). Keine klinische Nutzung.
 - Originalwerte als Dezimalzeichenfolgen; Umrechnung explizit und ohne Überschreibung. UTC für chronologische Zeit, weitere Zeitpunkte mit Originaloffset im JSON.
+
+## V0.4.0
+Native HTML-Elemente und ES-Module ohne zusätzliche Laufzeitbibliothek. Getrennte Navigationsansichten für Akte und Simulation, getrennte Auswahlzustände und Generationstoken gegen verspätete Antworten. Keine neue Migration erforderlich (Schema V2 unverändert). Keine freie medizinische Eingabe in dieser Version; nur feste synthetische Beispiele. Drei Sprachstufen gelten zunächst für vorhandene Erläuterungen, nicht für noch fehlende medizinische Inhalte. Reglerdemo ist dimensionslos, keine Dosissteuerung.

@@ -1,0 +1,56 @@
+...................................                                      [100%]
+35 passed in 2.35s
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: step and bounds
+ok 1 - step and bounds
+  ---
+  duration_ms: 1.758766
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 2 - decimal step
+  ---
+  duration_ms: 0.214923
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 3 - invalid inputs
+  ---
+  duration_ms: 1.646913
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 4 - initial state and notifications
+  ---
+  duration_ms: 1.132087
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 5 - independent stores and retained keys
+  ---
+  duration_ms: 0.302814
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.509009
+Browser: Chromium/Playwright gestartet, page.goto(http://127.0.0.1:18764/) fehlgeschlagen: net::ERR_BLOCKED_BY_ADMINISTRATOR. Keine E2E-Prüfgruppe ausgeführt. Lokaler Uvicorn-Server per urllib erreichbar. Keine mobile/visuelle Abnahme. Keine medizinischen Tests. Testdaten temporär.

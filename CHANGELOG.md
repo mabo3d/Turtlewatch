@@ -15,3 +15,9 @@
 - Transaktionale SQLite-Migration V1 → V2, typisierte synthetische Gesundheitsakte, getrennte Szenarien und unveränderliche Ereignishistorie.
 - Herkunft/Fundstelle, Prüfstatus, Originaleinheiten, getrennte Zeitpunkte, begrenzte exakte Einheitenumrechnung.
 - Neue API-Tests und Regressionstests; keine medizinische oder produktive Datenschutzfreigabe.
+
+## 0.4.0 – AP-04
+- Responsive modulare Oberfläche, Navigation, gespeicherte Sprachstufen, wiederverwendbare Eingaben.
+- Synthetische Akte und Szenarien über bestehende API, Chronologie, Referenzen, Herkunft, Prüfstatus und Historienansicht.
+- Keine neue Datenbankmigration; bisherige API und Git-Historie erhalten.
+- Browserabnahme blockiert, freie Eingabe-/Korrekturmasken offen.

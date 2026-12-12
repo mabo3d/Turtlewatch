@@ -22,3 +22,7 @@ Node.js nur für JS-Tests nötig; kein npm install nötig. Getestet mit Python 3
 
 ## V0.3.1 – synthetische Gesundheitsakte
 Schema V2 wird beim Start automatisch aus V1 migriert; Einstellungen bleiben erhalten. Vor Migration eine lokale Sicherung der geschlossenen Datenbank anfertigen. Die Gesundheitsakte ist als Test-API implementiert, noch nicht als Eingabemaske. Details: [docs/Gesundheitsakte.md](docs/Gesundheitsakte.md). Ausschließlich künstliche Testdaten verwenden; keine echten Gesundheitsdaten. Tests: `python -m pytest -q tests/test_core.py tests/test_health.py`, `python tests/check_project.py`, `npm test`.
+
+## V0.4.0 – Benutzeroberfläche
+Navigation zu Test-Gesundheitsakte, Test-Simulation, Einstellungen und technischer Reglerdemo. Zunächst Testakte erstellen, künstlichen Laborwert hinzufügen, dann optional getrennte Simulation aus einer Ausgangsakte erstellen. Keine echten Daten eingeben. Die API unterstützt weitere Ereignistypen, für die noch keine Eingabemasken existieren.
+Tests: `python -m pytest -q`, `python tests/check_project.py`, `npm test`. Optionaler realer Browsertest: `python -m pip install playwright` und `python tests/browser_ap04.py` (Chromium installiert; lokaler Port 18764 frei). Browserprüfung in Entwicklungsumgebung durch Richtlinie blockiert. Schema V2 unverändert.

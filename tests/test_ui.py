@@ -1,0 +1,12 @@
+from fastapi.testclient import TestClient
+from turtlewatch.main import create_app
+
+def test_ui_assets(tmp_path):
+    with TestClient(create_app(tmp_path/'synthetic.sqlite3')) as c:
+        html=c.get('/').text
+        for name in ['overview','records','simulations','settings','controls']:
+            assert f'data-page="{name}"' in html
+        assert 'Nur künstliche Testdaten' in html
+        for name in ['app.js','controls.js','state.js','style.css']:
+            assert c.get('/static/'+name).status_code==200
+        assert c.get('/api/v1/status').json()['version']=='0.4.0'

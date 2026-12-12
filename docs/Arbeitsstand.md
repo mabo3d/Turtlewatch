@@ -61,3 +61,20 @@ AP-01 unverändert abgeschlossen auf Organisationsebene. AP-03–17 nicht abgesc
 - [x] 03.11 Getrennte API-Namensräume und Szenario-Snapshots, keine Rückschreibung.
 - [x] 03.12 Begrenzte dimensionsgleiche Umrechnung und getrennte Zeitpunkte.
 Alle Haken beziehen sich auf die synthetische API-Grundimplementierung. Keine produktive Gesundheitsakte, keine klinische Validierung. GUI der Gesundheitsakte folgt AP-04; Dokumentenprüfung AP-12; Löschung/Verschlüsselung AP-16; ARM-Test AP-02.09 bleibt offen. AP-05–17 nicht abgeschlossen. 01.09 fortlaufend.
+
+## Fortschreibung V0.4.0 – AP-04
+- [x] 04.01 Responsives Grundlayout implementiert; visuelle Abnahme offen.
+- [x] 04.02 Navigation und Modulübersicht.
+- [x] 04.03 Drei Sprachstufen für vorhandene Erläuterungen; fachliche Inhalte später.
+- [x] 04.04 Persistente Einstellungen (bestehende API).
+- [x] 04.05 Wiederverwendbare Dropdown-Funktion.
+- [x] 04.06 Regler und numerische Eingabe als technische Demo.
+- [x] 04.07 Grenzen und Schrittweiten; reine JS-Tests bestanden.
+- [x] 04.08 Sperre und Rücksetzen implementiert; Browserprüfung offen.
+- [x] 04.09 Native einklappbare Details.
+- [x] 04.10 Synchronisierung der Demo-Anzeigen implementiert.
+- [ ] 04.11 Mobile Browserabnahme: Chromium durch Umgebungsrichtlinie blockiert.
+- [x] 04.12 Originalwert und textbasierte Statusanzeigen implementiert; Barrierefreiheitsprüfung offen.
+- [x] 04.13 Synthetische Gesundheitsakte: Auswahl, Erstellung, Beispiel-Laborwert, Chronologie, Herkunft, Prüfstatus, getrennte Szenarioansicht implementiert; End-to-End-Abnahme offen.
+- [ ] 04.14 Vollständige freie Eingabe/Korrekturmasken aller Ereignistypen und Browserabnahme; bislang nur feste künstliche Beispieldaten per GUI, bestehende API bleibt verfügbar.
+AP-04: 12 von 14 Punkten auf Implementierungsebene; keine vollständige Browserabnahme. AP-02.09, Datenschutz, medizinische Validierung und alle nachfolgenden AP bleiben offen. Keine echten Gesundheitsdaten.
