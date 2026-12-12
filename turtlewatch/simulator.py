@@ -104,6 +104,7 @@ def router(path):
                 try: result=solve(body.optimizer,catalog)
                 except ValueError as e: fail(422,str(e))
             payload={'labs':[x.model_dump(mode='json') for x in body.labs],'optimizer':opt,'medication_locked':body.medication_locked,'result':result}
+            if 'planning' in old['payload']: payload['planning']=old['payload']['planning']
             return insert(db,sid,old['revision']+1,payload)
     @r.post('/workspaces/{sid}/restore')
     def restore(sid:str,body:Restore):

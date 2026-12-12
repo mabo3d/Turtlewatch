@@ -1,5 +1,6 @@
 """Dimensionless educational dynamics. No physiological parameter mapping."""
 import math
+from datetime import datetime
 from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from fastapi import APIRouter, HTTPException
@@ -54,5 +55,10 @@ def router(path):
             workspace(db,sid); p=revision(db,sid,rev)['payload']
             facts=[dict(x) for x in db.execute('SELECT id,revision,source_id,source_revision FROM knowledge_fact ORDER BY id,revision')]
         result=p.get('result') or {}; variants=result.get('variants',[])
-        return {'workspace_id':sid,'revision':rev,'model':None,'clinical_ready':False,'forecast':None,'evidence_revisions':facts,'variants':[{'index':i,'events':[{'hour':24*j,'nominal':d['nominal'],'unit':'µg','parts':d['parts'],'products':result['products']} for j,d in enumerate(v['days'])]} for i,v in enumerate(variants)],'label':'Nominale mathematische Ereignisse; Stunde 0 des jeweiligen Tages als technische Konvention, keine Einnahmezeitempfehlung. Keine Kopplung an Lernmodell.'}
+        planning=p.get('planning'); selected=None
+        if planning and planning['selected'] is not None:
+            rows=planning['result']['variants'][planning['selected']]['events']
+            start=datetime.fromisoformat(next(e['utc'] for e in rows if e['kind']=='medication'))
+            selected={'variant':planning['selected'],'timezone':planning['search']['timezone'],'start_utc':start.isoformat(),'events':[dict(e,hour=(datetime.fromisoformat(e['utc'])-start).total_seconds()/3600) for e in rows], 'clinical_ready':False}
+        return {'planning_selection':selected,'workspace_id':sid,'revision':rev,'model':None,'clinical_ready':False,'forecast':None,'evidence_revisions':facts,'variants':[{'index':i,'events':[{'hour':24*j,'nominal':d['nominal'],'unit':'µg','parts':d['parts'],'products':result['products']} for j,d in enumerate(v['days'])]} for i,v in enumerate(variants)],'label':'Nominale mathematische Ereignisse; Stunde 0 des jeweiligen Tages als technische Konvention, keine Einnahmezeitempfehlung. Keine Kopplung an Lernmodell.'}
     return r

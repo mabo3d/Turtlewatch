@@ -8,7 +8,7 @@ from typing import Literal
 from uuid import uuid4
 import json
 from fastapi import APIRouter, HTTPException
-from pydantic import Field, StrictInt, model_validator
+from pydantic import Field, StrictInt, StrictBool, model_validator
 from turtlewatch.medication import Synthetic, scope, product, balances
 from turtlewatch.health import Strict, now
 from turtlewatch.db import connection
@@ -106,8 +106,12 @@ class TimeChoice(Strict):
 class TimeSearch(Plan):
     choices: list[TimeChoice] = Field(min_length=1,max_length=6)
 class ModelRun(Plan):
-    confirm_chemical_assumptions: Literal[True]
+    confirm_chemical_assumptions: StrictBool
     duration: Literal[24,72,168,336] = 168
+    @model_validator(mode='after')
+    def confirmed(self):
+        if not self.confirm_chemical_assumptions: raise ValueError('Chemische Annahmen ausdrücklich bestätigen')
+        return self
 
 def time_variants(db,sid,body):
     if len({c.index for c in body.choices})!=len(body.choices) or prod(len(c.times) for c in body.choices)>256:
@@ -185,7 +189,60 @@ def joint_variants(db,sid,body):
     return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':len(ranked)+rejected,'rejected':rejected,'variants':[r for _,r in ranked[:3]],'coverage':'Begrenzte Kombination der drei besten Mengenpläne mit expliziten Wochenzeitmustern; kein globales Optimum, keine medizinische Freigabe.'}
 
 
-def model_run(db,sid,body):
+class MultiSearch(Plan):
+    events: list[Event] = Field(max_length=200)
+    optimizers: list[OptimizeRequest] = Field(min_length=1,max_length=2)
+    monday: date
+    schedules: list[list[str]] = Field(min_length=1,max_length=8)
+
+
+def multi_variants(db,sid,body):
+    """Bounded beam search; preserve all context and never claim global optimality."""
+    if len({r.ingredient_id for r in body.optimizers})!=len(body.optimizers):
+        raise HTTPException(422,'Wirkstoff doppelt ausgewählt')
+    beam=[(body.events,[])]; searched=rejected=0
+    for req in body.optimizers:
+        expanded=[]
+        for events,amounts in beam:
+            trial=JointSearch(synthetic=True,timezone=body.timezone,events=events,optimizer=req,monday=body.monday,schedules=body.schedules)
+            result=joint_variants(db,sid,trial)
+            searched+=result['searched']; rejected+=result['rejected']
+            for v in result['variants']:
+                es=[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in v['events']]
+                expanded.append((es,amounts+[{'ingredient':req.ingredient_id,'variant':v['amount_variant']}],v))
+        # Never compare raw microgram deviations across different hormones.
+        expanded.sort(key=lambda x:(sum(c['severity']=='unknown' for c in x[2]['conflicts']),sum(abs(a['variant']['relative_percent']) for a in x[1]),len({r['utc'] for r in x[2]['events'] if r['kind']=='medication'})))
+        beam=[(es,a) for es,a,_ in expanded[:3]]
+        if not beam: break
+    return {'clinical_ready':False,'status':'research_only' if beam else 'no_candidate','searched':searched,'rejected':rejected,'variants':[dict(evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=es)),amount_variants=a) for es,a in beam],'coverage':'Begrenzte sequenzielle Suche mit drei Zwischenvarianten; Reihenfolge beeinflusst Ergebnis; keine medizinische Freigabe.'}
+
+class WorkspacePlan(Synthetic):
+    expected_revision: StrictInt = Field(ge=0)
+    scope_id: str
+    search: MultiSearch
+
+
+class WorkspaceSelection(Synthetic):
+    expected_revision: StrictInt = Field(ge=0)
+    variant: StrictInt = Field(ge=0,le=2)
+
+class SavedModelRun(Synthetic):
+    confirm_chemical_assumptions: StrictBool
+    duration: Literal[24,72,168,336] = 168
+
+
+def selected_plan(db,wid,rev):
+    from turtlewatch.simulator import workspace, revision
+    w=workspace(db,wid); p=revision(db,wid,rev)['payload'].get('planning')
+    if not p or p['selected'] is None: raise HTTPException(422,'Keine gespeicherte Planungsvariante ausgewählt')
+    scope(db,'simulations',p['scope_id'])
+    if db.execute('SELECT baseline_id FROM health_scope WHERE id=?',(p['scope_id'],)).fetchone()[0]!=w['baseline_id']:
+        raise HTTPException(422,'Ausgangsakte stimmt nicht überein')
+    v=p['result']['variants'][p['selected']]
+    return p, v
+
+
+def model_run(db,sid,body,workspace_id=None,revision=None):
     checked=evaluate(db,sid,body)
     if any(c['severity'] in ('hard','evidence','unknown') for c in checked['conflicts']): raise HTTPException(422,'Konflikte oder ungeklärte Einflüsse; keine Modellkopplung')
     rows=[r for r in checked['events'] if r['kind']=='medication']
@@ -198,7 +255,7 @@ def model_run(db,sid,body):
         hour=(datetime.fromisoformat(r['utc'])-start).total_seconds()/3600
         if hour>=body.duration: raise HTTPException(422,'Ereignis außerhalb des Modellzeitraums')
         events.append(OralEvent(hour=hour,amount=float(mol)*MOLAR_MASS[drug],ingredient=drug))
-    try: result=run_events(SystemicRequest(synthetic=True,duration=body.duration),events)
+    try: result=run_events(SystemicRequest(synthetic=True,duration=body.duration,workspace_id=workspace_id,revision=revision),events)
     except (ValueError,OverflowError) as e: raise HTTPException(422,str(e)) from e
     if any(abs(result['inputs_free_hormone_umol'][k]-v)>1e-10 for k,v in expected.items()): raise HTTPException(422,'Stoffmengenbilanz fehlgeschlagen')
     result['planning_context']={'scope_id':sid,'start_utc':start.isoformat(),'plan':body.model_dump(),'expected_umol':expected,'rule_version':RULE_VERSION}
@@ -241,6 +298,43 @@ def router(path):
     def joint(sid:str,body:JointSearch):
         with connection(path) as db:
             scope(db,'simulations',sid); return joint_variants(db,sid,body)
+    @r.post('/simulations/{sid}/multi-variants')
+    def multi(sid:str,body:MultiSearch):
+        with connection(path) as db:
+            scope(db,'simulations',sid); return multi_variants(db,sid,body)
+    @r.post('/workspaces/{wid}/save-search')
+    def save_search(wid:str,body:WorkspacePlan):
+        from turtlewatch.simulator import check as check_workspace, insert
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE'); w,old=check_workspace(db,wid,body)
+            if old['payload']['medication_locked']: raise HTTPException(409,'Medikation gesperrt')
+            scope(db,'simulations',body.scope_id)
+            baseline=db.execute('SELECT baseline_id FROM health_scope WHERE id=?',(body.scope_id,)).fetchone()[0]
+            if baseline!=w['baseline_id']: raise HTTPException(422,'Ausgangsakte stimmt nicht überein')
+            result=multi_variants(db,body.scope_id,body.search)
+            payload=old['payload']|{'planning':{'scope_id':body.scope_id,'search':body.search.model_dump(mode='json'),'result':result,'selected':None}}
+            return insert(db,wid,old['revision']+1,payload)
+    @r.post('/workspaces/{wid}/select-variant')
+    def select_variant(wid:str,body:WorkspaceSelection):
+        from turtlewatch.simulator import check as check_workspace, insert
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE'); w,old=check_workspace(db,wid,body)
+            if old['payload']['medication_locked']: raise HTTPException(409,'Medikation gesperrt')
+            p=old['payload'].get('planning')
+            if not p or body.variant>=len(p['result']['variants']): raise HTTPException(422,'Variante nicht verfügbar')
+            # Preserve the original search result; selection is a separate revision, not a prescription.
+            payload=old['payload']|{'planning':p|{'selected':body.variant}}
+            return insert(db,wid,old['revision']+1,payload)
+    @r.post('/workspaces/{wid}/{rev}/model-run',status_code=201)
+    def saved_model(wid:str,rev:int,body:SavedModelRun):
+        if not body.confirm_chemical_assumptions: raise HTTPException(422,'Chemische Annahmen ausdrücklich bestätigen')
+        with connection(path) as db:
+            p,v=selected_plan(db,wid,rev)
+            plan=ModelRun(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in v['events']],confirm_chemical_assumptions=True,duration=body.duration)
+            result=model_run(db,p['scope_id'],plan,workspace_id=wid,revision=rev)
+            result['planning_context'].update(workspace_id=wid,revision=rev,variant=p['selected'])
+            rid=str(uuid4());db.execute('INSERT INTO research_run VALUES (?,?,?,?)',(rid,'AP11-plan-research/1',json.dumps({'result':result},allow_nan=False),now()))
+            return {'id':rid,'result':result}
     @r.post('/simulations/{sid}/model-run',status_code=201)
     def model(sid:str,body:ModelRun):
         with connection(path) as db:

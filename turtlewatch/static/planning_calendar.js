@@ -29,3 +29,9 @@ export function weekRows(events,monday){
  const days=new Map(calendarRows(events).map(r=>[r.day,r.items]));
  return Array.from({length:7},(_,i)=>{const d=new Date(+start+i*86400000).toISOString().slice(0,10);return {day:d,items:days.get(d)||[]};});
 }
+
+// Relative model hours are elapsed UTC time, even across a daylight-saving transition.
+export function modelCalendarTime(startUtc,hour,zone){
+ const ms=Date.parse(startUtc)+hour*3600000;if(!Number.isFinite(ms))return 'Kalenderzeit unbekannt';
+ return new Intl.DateTimeFormat('de-DE',{timeZone:zone,dateStyle:'short',timeStyle:'short'}).format(new Date(ms));
+}

@@ -216,3 +216,27 @@ AP-11.01 geprüft; .03, .04, .05, .06, .07, .09 und .13 um Teilfunktionen/Sicher
 
 ## AP-11 Zwischenstand V0.10.0-dev.4
 AP-11.05–07: gemeinsame Kandidatensuche umgesetzt; AP-11.09: Wochenraster und Zeitbearbeitung ergänzt; AP-11.10: Modellwiedergabe mit relativem gemeinsamem Cursor teilintegriert. AP-11 bleibt unvollständig; insbesondere vollständige Wissensdatenbank, globale Mehrzieloptimierung, vollständiger gemeinsamer Szenariozustand, drei Sprachstufen, persistente Optimierungsparameter/Varianten, weitere Sicherheitsprüfungen und Browser-/ARM-Abnahme offen. Keine neuen medizinischen Parameter. AP-10.1–10.9 unverändert offen.
+
+## AP-11 Zwischenstand V0.10.0-dev.5
+| Teilpaket | Tatsächlicher Teilstand | Weiter offen |
+|---|---|---|
+| AP-11.01 | Ausgang dev.4, Git-Historie geprüft | laufende Konsolidierung |
+| AP-11.02 | vier ETA-2025-Fakten, Katalog 2 | vollständige präparatspezifische Quellen- und Regelnachweise |
+| AP-11.03 | gemeinsame künstliche LT4-/LT3-Planung | sämtliche Einnahmezustände, Wiederholungs- und Tagesablaufmuster |
+| AP-11.04 | bestehende Konfliktregeln in Mehrwirkstoffsuche genutzt | vollständige Interaktionsregeln, Unsicherheiten und Warntexte |
+| AP-11.05 | vorhandener Optimierer, separate Wirkstoff-/Stärken-/Teilbarkeitswahl | vollständige UI-Integration und Teilstück-/Vorratsvalidierung |
+| AP-11.06 | begrenzte Mehrwirkstoff-Kandidatensuche, automatische Neuberechnung | vollständiger globaler Mehrzielsolver, freie Zeitmuster |
+| AP-11.07 | mehrere Varianten, gespeicherte Auswahl | medizinische Bewertung und vollständiger Variantenvergleich |
+| AP-11.08 | revisionsbezogener kombinierter Forschungsmodelllauf | wissenschaftliche Individualisierung und Interaktionsmodelle |
+| AP-11.09 | zweite Wirkstoffauswahl, Wochenansicht | Browser-/Mobilabnahme, vollständige Grafiken und Bedienung |
+| AP-11.10 | globales Planungsfeld, relative Cursor-/lokale Kalenderdarstellung | einheitlicher Entwurf aller Simulatoren, absolute Synchronisation |
+| AP-11.11 | Freigabesperre, explizite Bestätigung und Medikationssperre | vollständiger ärztlicher Freigabeworkflow |
+| AP-11.12 | Suchparameter, Resultat, Auswahl und Wiederherstellung in sim_revision | vollständige persistente Zustandsintegration und Export |
+| AP-11.13 | zusätzliche API-, Revisions-, Bereichs- und Bilanzprüfungen | vollständige Sicherheitsprüfung |
+| AP-11.14 | tatsächliche automatisierte Tests, siehe Testprotokoll_AP11_dev5.txt | Browser/Mobil/ARM und wissenschaftliche Abnahme |
+| AP-11.15 | Änderungs-, API-, Quellen- und Testdokumentation | finale Konsolidierung |
+| AP-11.16 | Zwischenversion dev.5 vorgesehen, keine finale V0.10.0 | vollständige technische Abnahme |
+
+AP-10.1 bis AP-10.9: sämtliche offenen wissenschaftlichen Validierungsaufgaben bleiben erhalten. Kein Start AP-12. Nur künstliche Testdaten, klinische und individuelle Prognosefreigabe gesperrt.
+
+Finaler dev.5-Prüfstand: 183 Python-, 16 JavaScript- und 4 Projektstrukturprüfungen bestanden (203 automatische Prüfungen, keine Doppelzählung der gezielten Teilprüfungen). Browser weiterhin durch Administrator blockiert; keine finale AP-11-Abnahme. Vollständiges Zwischenarchiv und Git-Tag v0.10.0-dev.5 werden mit diesem Stand erzeugt.

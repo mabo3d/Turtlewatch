@@ -12,3 +12,8 @@ test('seven days include empty days and year transition',()=>{
  assert.equal(r.length,7);assert.equal(r[3].items.length,1);assert.equal(r[6].day,'2027-01-03');assert.equal(r[0].items.length,0);
  assert.deepEqual(weekRows([],'2026-12-29'),[]);
 });
+import {modelCalendarTime} from '../turtlewatch/static/planning_calendar.js';
+test('planning calendar time follows elapsed UTC through DST',()=>{
+ assert.match(modelCalendarTime('2026-03-29T00:30:00+00:00',1,'Europe/Berlin'),/03:30/);
+ assert.match(modelCalendarTime('2026-10-25T00:30:00+00:00',1,'Europe/Berlin'),/02:30/);
+});

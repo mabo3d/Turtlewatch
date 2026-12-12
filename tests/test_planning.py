@@ -105,3 +105,56 @@ def test_joint_rejects_pauses(setup):
     for update in [{'target':'0'},{'allow_zero_days':True},{'hypothetical':True}]:
         b=joint_body();b['optimizer'].update(update)
         assert c.post(url(s,'joint-variants'),json=b).status_code==422
+
+def multi_body():
+    b=joint_body(); a=b.pop('optimizer'); b['optimizers']=[a,{**a,'ingredient_id':'t3','choices':[{'product_id':'thybon20','denominator':2}],'target':'70'}];return b
+
+def test_multi_and_workspace(setup):
+    c,p,r,s=setup; b=multi_body()
+    a=c.post(url(s,'multi-variants'),json=b); assert a.status_code==200,a.text
+    v=a.json()['variants'][0]; assert v['weekly_nominal_ug']['2026-12-14']=={'t4':'175.0','t3':'70.0'}
+    assert len(v['amount_variants'])==2 and not v['clinical_ready']
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-work','baseline_id':r}).json(); wid=w['id']; u=f'/api/v1/planning/workspaces/{wid}/save-search'
+    payload={'synthetic':True,'expected_revision':0,'scope_id':s,'search':b}
+    a=c.post(u,json=payload); assert a.status_code==200,a.text
+    assert [x['target'] for x in a.json()['payload']['planning']['search']['optimizers']]==['175','70']
+    assert c.post(u,json=payload).status_code==409
+    a=c.post(f'/api/v1/simulator/workspaces/{wid}/save',json={'synthetic':True,'expected_revision':1});assert a.status_code==200,a.text
+    assert a.json()['payload']['planning']['result']['variants']
+    a=c.post(f'/api/v1/planning/workspaces/{wid}/select-variant',json={'synthetic':True,'expected_revision':2,'variant':0});assert a.status_code==200 and a.json()['payload']['planning']['selected']==0
+    a=c.post(f'/api/v1/simulator/workspaces/{wid}/restore',json={'synthetic':True,'expected_revision':3,'revision':0});assert a.status_code==200 and 'planning' not in a.json()['payload']
+
+def test_multi_duplicate(setup):
+    c,p,r,s=setup;b=multi_body();b['optimizers'][1]=b['optimizers'][0];assert c.post(url(s,'multi-variants'),json=b).status_code==422
+
+def test_workspace_planning_security(setup):
+    c,p,r,s=setup; w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-secure','baseline_id':r}).json()['id']
+    u=f'/api/v1/planning/workspaces/{w}'; b={'synthetic':True,'expected_revision':0,'scope_id':s,'search':multi_body()}
+    other=c.post('/api/v1/health/records',json={'synthetic':True,'label':'TEST-other'}).json()['id']
+    other_s=c.post('/api/v1/health/simulations',json={'synthetic':True,'label':'TEST-other-sim','baseline_id':other}).json()['id']
+    assert c.post(u+'/save-search',json=b|{'scope_id':other_s}).status_code==422
+    assert c.post(u+'/save-search',json=b|{'synthetic':1}).status_code==422
+    assert c.post(u+'/save-search',json=b|{'scope_id':r}).status_code==404
+    assert c.post(u+'/save-search',json=b).status_code==200
+    assert c.post(u+'/select-variant',json={'synthetic':True,'expected_revision':0,'variant':0}).status_code==409
+    assert c.post(u+'/select-variant',json={'synthetic':True,'expected_revision':1,'variant':0}).status_code==200
+    events=c.get(f'/api/v1/timeline/workspaces/{w}/2/events').json()['planning_selection']
+    assert len(events['events'])==14 and events['events'][0]['hour']==0
+    assert events['events'][-1]['hour']==144
+    assert events['clinical_ready'] is False
+    assert c.get(f'/api/v1/timeline/workspaces/{w}/1/events').json()['planning_selection'] is None
+    assert c.post(u+'/1/model-run',json={'synthetic':True,'confirm_chemical_assumptions':True}).status_code==422
+    assert c.post(u+'/2/model-run',json={'synthetic':True,'confirm_chemical_assumptions':1}).status_code==422
+    assert c.post(u+'/2/model-run',json={'synthetic':True,'confirm_chemical_assumptions':False}).status_code==422
+    a=c.post(u+'/2/model-run',json={'synthetic':True,'confirm_chemical_assumptions':True,'duration':168}); assert a.status_code==201,a.text
+    result=a.json()['result'];assert result['planning_context']['revision']==2 and result['planning_context']['workspace_id']==w
+    assert result['inputs_free_hormone_umol']['t4']==pytest.approx(175/798.85)
+    assert result['inputs_free_hormone_umol']['t3']==pytest.approx(70/687.43)
+    assert result['diagnostics']['max_balance_error_umol']<1e-8
+    assert result['forecast'] is None and not result['clinical_ready']
+    assert c.post(f'/api/v1/simulator/workspaces/{w}/save',json={'synthetic':True,'expected_revision':2,'medication_locked':True}).status_code==200
+    assert c.post(u+'/save-search',json=b|{'expected_revision':3}).status_code==409
+    assert c.post(u+'/select-variant',json={'synthetic':True,'expected_revision':3,'variant':0}).status_code==409
+    with connection(p) as db:
+        assert db.execute('SELECT count(*) FROM med_entry').fetchone()[0]==0
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==1

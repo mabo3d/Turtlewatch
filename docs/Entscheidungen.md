@@ -96,3 +96,10 @@ Reine Zeitoptimierung darf den lokalen Einnahmetag nicht verändern. Wochen werd
 - Kombiniere nur die drei Solver-Ergebnisse mit höchstens acht expliziten Zeitmustern; kein globales Optimum. Je Tag gemeinsamer Einnahmezeitpunkt für die gewählten Stärken eines Wirkstoffs. Ranking: unbekannte Konflikte, absolute nominale Sollabweichung, vorhandene sekundäre Solverbewertung, Anzahl Einnahmezeitpunkte. Keine medizinische Freigabe.
 - Keine vorhandenen Ereignisse überschreiben; bei vorhandenem Wirkstoff in der Zielwoche wird abgelehnt. Keine Viertel oder Pausen im kombinierten Planer. Bestandsangaben werden aus dem Testbereich abgeleitet (konservativer Abzug vorhandener Ereignisse); keine physische Bestandsumbuchung.
 - Explizite Offset-Zeitpunkte, Montag als Wochenbeginn, keine automatische DST-Auflösung. Zeitcursor ist relativ zum Start des jeweiligen Forschungslaufs; keine absolute Zeitgleichheit verschiedener Läufe behauptet.
+
+## AP-11 dev.5
+- Wiederverwendung des vorhandenen ganzzahligen Mengenoptimierers; begrenzte stufenweise Suche für höchstens zwei Wirkstoffe mit drei Zwischenvarianten. Keine globale Optimalitätsbehauptung.
+- Globales Szenario speichert Planung als zusätzliches Feld in unveränderlichen `sim_revision`-Datensätzen; keine parallele neue Datenbank oder Schemaänderung. Bisheriger Optimiererzustand bleibt separat. Gemeinsame Ausgangsakte, strikt künstliche Bereiche, erwartete Revision und Medikationssperre sind Voraussetzungen für Speicherung/Auswahl.
+- Forschungsläufe können direkt aus gespeicherter ausgewählter Revision erzeugt werden. Modellzeit bleibt elapsed UTC; Kalenderanzeige lokal. Andere Modellursprünge bleiben relativ. Kein Rückwirkungsmodell für Wiedergabe.
+- Neue Leitlinieninformationen versioniert als vier Fakten (Katalog 2), keine klinische oder quantitative Modellfreigabe. Bestehende V7-Datenbanken werden idempotent erweitert.
+- Automatische Suche verzögert Eingabeereignisse, verwirft veraltete Antworten. Sprachstufe zunächst nur Einführungstext. Browser-/Mobil-/ARM-Abnahme bleibt offen. Kein finales v0.10.0.

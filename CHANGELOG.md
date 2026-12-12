@@ -108,3 +108,11 @@ Periodische Initialisierung und synthetische physiologische Kalibrierung mit SVD
 - Sieben-Tage-Ansicht mit tastaturbedienbarer Zeitänderung, Teilstücksymbolen, automatischer Konfliktprüfung und Erhalt des Entwurfs beim Seitenwechsel.
 - Forschungsmodell-Wiedergabe mit gemeinsamem relativem Cursor, Kurven und globalem Simulator-Schalter. Keine klinische Prognose.
 - 179 Python-, 15 JavaScript- und 4 Projektstrukturprüfungen bestanden; Chromium durch Umgebung blockiert. Schema V7 unverändert. AP-11 offen.
+
+## V0.10.0-dev.5 (AP-11 Zwischenstand)
+- Begrenzte Mehrwirkstoffsuche mit bestehendem Mengenoptimierer, separaten Wirkstoff- und Präparatwahlen sowie automatischer Neuberechnung.
+- Suchkonfiguration und Ergebnisse in vorhandenen globalen Szenariorevisionen, Auswahl als separate Revision, Schutz vor konkurrierenden Änderungen und unpassender Ausgangsakte.
+- Revisionsbezogener Forschungsmodelllauf, Ereignisse mit UTC-Zeit und relative Modellstunden, Kalenderzeitdarstellung in der Planungswiedergabe.
+- Strikte explizite chemische Bestätigung, API-Sicherheits- und Stoffmengenprüfungen, Zeitzonentest.
+- Vier neue unveränderliche Evidenzeinträge aus ETA 2025, Katalogversion 2; keine neuen freigegebenen Modellparameter; Schema V7 unverändert.
+- Alle bisherigen Endpunkte und historischen Modellvalidierungsaufgaben bleiben erhalten. Keine finale AP-11-Abnahme.

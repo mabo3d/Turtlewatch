@@ -20,6 +20,15 @@ def seed(db):
     for f in data['facts']:
         db.execute('INSERT INTO knowledge_fact VALUES (?,?,?,?,?)',(f['id'],f['revision'],f['source_id'],f['source_revision'],json.dumps(f,ensure_ascii=False)))
 
+def seed_ap11(db):
+    rows=json.loads((Path(__file__).parent/'knowledge_seed_ap11.json').read_text(encoding='utf-8'))
+    for f in rows:
+        old=db.execute('SELECT payload FROM knowledge_fact WHERE id=? AND revision=?',(f['id'],f['revision'])).fetchone()
+        if old is not None:
+            if json.loads(old[0])!=f: raise RuntimeError('Unveränderliche Evidenzrevision weicht ab')
+            continue
+        db.execute('INSERT INTO knowledge_fact VALUES (?,?,?,?,?)',(f['id'],f['revision'],f['source_id'],f['source_revision'],json.dumps(f,ensure_ascii=False)))
+
 def router(path):
     r=APIRouter(prefix='/api/v1/knowledge')
     @r.get('/sources')
@@ -40,5 +49,5 @@ def router(path):
         return json.loads(row[0])
     @r.get('/release')
     def release():
-        return {'catalog_version':1,'model_ready':False,'clinical_ready':False,'approved_pause_rules':[], 'model_parameters':[], 'reason':'Unabhängige fachliche Prüfung und Modellvalidierung fehlen.'}
+        return {'catalog_version':2,'model_ready':False,'clinical_ready':False,'approved_pause_rules':[], 'model_parameters':[], 'reason':'Unabhängige fachliche Prüfung und Modellvalidierung fehlen.'}
     return r

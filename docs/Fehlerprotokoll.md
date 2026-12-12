@@ -134,3 +134,10 @@ Behoben: unbeabsichtigter lokaler Tageswechsel bei Zeitkandidaten, Umgehung der 
 
 ## AP-11 dev.4
 Chromium: ERR_BLOCKED_BY_ADMINISTRATOR beim lokalen Testserver; Browser-/Mobilabnahme nicht bestanden bzw. nicht ausführbar. Keine ARM-Prüfung. Begrenzte Kandidatensuche kann zulässige globale Lösungen verfehlen. Künstliche Planungsrevision speichert Ereignisse und Prüfergebnis, noch nicht alle Suchparameter und Varianten. Globale Simulator-Arbeitsbereiche und Planungsbereiche bleiben getrennt; Wiedergabekopplung ist nur relativ. Medizinische Regelabdeckung unvollständig, Freigabesperre unverändert.
+
+## AP-11 dev.5
+- Erste Gesamtregression: 180 bestanden, 1 fehlgeschlagen (Test `test_timeline.py::test_api` erwartete 22 statt 26 Wissenseinträge). Erwartung auf tatsächliche Katalogerweiterung angepasst; ursprüngliche API-/Ereignis-/Unveränderlichkeitsprüfungen erhalten. Erste Ausgabe im Testprotokoll erhalten.
+- Neuer globaler Planungsspeicher muss Revision, Ausgangsakte und Medikationssperre prüfen; Tests decken Fremdakte, numerischen statt booleschen Testdatenmarker, veraltete Revision und Sperre ab.
+- Explizite chemische Bestätigung jetzt strikt boolesch und wahr; keine numerische 1 als Bestätigung. Neue Modelllaufprüfung mit unabhängig berechneter LT4/LT3-Stoffmenge.
+- Browser: `ERR_BLOCKED_BY_ADMINISTRATOR` bei Navigation zum lokalen Testserver; keine erfolgreiche Browser-/Mobilabnahme. Kein ARM-/Pi-Leistungstest. Die neuen UI-Verknüpfungen sind implementiert, aber nicht mit erfolgreich ausgeführtem End-to-End-Browsertest nachgewiesen.
+- Verbleibend: stufenweise Suche abhängig von Reihenfolge, nur explizite Wochenmuster, mögliche übersehene Lösungen, alte globale Mengenoptimierung separat, keine absolute Synchronisation aller Modellursprünge, keine vollständigen Sprachstufen oder medizinischen Konfliktregeln, historische Varianten-Snapshots müssen nach Kontextänderung neu geprüft werden. Keine klinische Freigabe.

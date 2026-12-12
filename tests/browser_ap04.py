@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
             page=browser.new_page(viewport={'width':390,'height':844}); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-            page.goto(url);expect(page.locator('#version')).to_have_text('Version 0.10.0-dev.4')
+            page.goto(url);expect(page.locator('#version')).to_have_text('Version 0.10.0-dev.5')
             page.locator('[data-page=settings]').click();page.locator('#level').select_option('3');page.locator('#save').click();expect(page.locator('#message')).to_have_text('Einstellungen gespeichert.');page.reload();page.locator('[data-page=settings]').click();expect(page.locator('#level')).to_have_value('3');print('PASS settings persistence')
             page.locator('[data-page=records]').click();page.locator('#create').click();expect(page.locator('#scope-info')).to_contain_text('Bereich:');page.locator('#sample').click();expect(page.locator('#events')).to_contain_text('2.50 TEST-U');page.locator('summary').first.click();expect(page.locator('#events')).to_contain_text('TEST-UI');print('PASS record, lab, reference, provenance')
             page.locator('[data-page=simulations]').click();page.locator('#create').click();expect(page.locator('#events article')).to_have_count(1);page.locator('#sample').click();expect(page.locator('#events article')).to_have_count(2);page.locator('[data-page=records]').click();expect(page.locator('#events article')).to_have_count(1);print('PASS scenario isolation')

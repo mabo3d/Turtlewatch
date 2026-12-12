@@ -28,7 +28,7 @@ def test_persist(tmp_path):
  with TestClient(create_app(p)) as c:
   assert c.get('/api/v1/research/status').json()['forecast'] is None
   body={'synthetic':True,'duration':24,'step':1,'half_life':12,'effect_tau':6,'delay':0,'pulses':[{'hour':0,'amount':1}]}
-  rid=c.post('/api/v1/research/learning-runs',json=body).json()['id'];r=c.get('/api/v1/research/learning-runs/'+rid).json();assert r['payload']['result']['forecast'] is None;assert len(r['payload']['evidence_context_not_parameters'])==22
+  rid=c.post('/api/v1/research/learning-runs',json=body).json()['id'];r=c.get('/api/v1/research/learning-runs/'+rid).json();assert r['payload']['result']['forecast'] is None;assert len(r['payload']['evidence_context_not_parameters'])==26
  with connection(p) as db:
   with pytest.raises(Exception):db.execute('DELETE FROM research_run')
  with TestClient(create_app(p)) as c:assert c.get('/api/v1/research/learning-runs/'+rid).status_code==200
