@@ -135,6 +135,8 @@ def router(path):
             # Snapshot current entries only; new IDs, no cross-scope references.
             for row in db.execute('SELECT * FROM health_event e WHERE scope_id=? AND NOT EXISTS(SELECT 1 FROM health_event n WHERE n.supersedes=e.id)',(body.baseline_id,)).fetchall():
                 db.execute('INSERT INTO health_event VALUES (?,?,?,?,?,?,?,?,?)',(str(uuid4()),sid,row['kind'],row['effective_at'],row['recorded_at'],row['payload'],json.dumps({**json.loads(row['source']), 'snapshot_event_id':row['id'], 'snapshot_scope_id':body.baseline_id}),row['review'],None))
+            from turtlewatch.medication import snapshot
+            snapshot(db,body.baseline_id,sid)
             return scope(db,sid,'simulation')
     @r.get('/simulations')
     def simulations():

@@ -29,3 +29,14 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 - R007 weiterhin offen: Chromium startet, Navigation zu lokalem Testserver scheitert mit ERR_BLOCKED_BY_ADMINISTRATOR. Keine Umgehung; Browserabnahme auf Zielgerät erforderlich.
 - R014 offen: Offset-Paginierung kann bei parallelen Änderungen Einträge verschieben; Aktualisieren lädt neu. Kein konsistenter paginierter Snapshot garantiert.
 - R015 offen: GUI bietet ausschließlich feste künstliche Laborbeispiele; freie Erfassung und Korrekturmasken fehlen. API unverändert.
+
+## V0.4.1
+- F001: neue Wirkstoff-/Stärken-Dropdowns implementiert; API/Katalog geprüft, historischer Fehler nicht reproduziert, End-to-End-Abnahme offen. F002 bleibt AP-06.
+- R007: erneuter Chromium-Versuch am lokalen Server, ERR_BLOCKED_BY_ADMINISTRATOR; keine Umgehung, keine Browserfreigabe.
+- R015: freie synthetische Laborerfassung und Korrektur ergänzt, sonstige Ereignismasken noch offen.
+- R016: initialer Katalog nur drei Präparate, Herstellerbelege sind keine individuelle medizinische Freigabe; aktuellste Dokumentrevision nicht unabhängig garantiert. Weitere Stärken erst nach Prüfung.
+- R017: Bestand ist nominale Summe von Halbtabletten-Einheiten, keine physische Lagerfähigkeit, keine Teilstück-/Chargen-/Verfallsverwaltung; negative Bestände möglich bei dokumentierter Einnahme ohne Zugang. Fehlende Anfangsbestände sind unbekannt. Projektion verwendet aktuellen Buchungssaldo, nicht historischen Saldo zum Projektionsbeginn. Keine automatische Vorratskorrektur.
+- R018: additive aktive Pläne können zeitlich überlappen; keine medizinische Wechselwirkungsprüfung, keine automatische Einnahmeausführung; Uhrzeiten lokale Kalenderzeit ohne explizite IANA-Zeitzone/DST-Auflösung. Planrevisionen ersetzen für Projektion den gesamten vorherigen Plan; klinische Dosisphasen noch gesondert prüfen.
+- R019: bisherige generische health_event-Medikation bleibt erhalten und separat lesbar; keine automatische Zuordnung oder Doppelzählung in Bestandsmodell. Einheitliche Migration/Verknüpfung ausstehend.
+- R020: keine Korrektur einzelner Bestands-/Einnahmeereignisse außer kompensierenden Bestandsbuchungen; keine Ereignis-Idempotenz bei Wiederholung eines POST. Kein vollständiger Löschprozess.
+- R021: Szenarien übernehmen aktive geplante Pläne als simuliert und positive Salden als unabhängige Anfangsbuchungen, nicht die gesamte Medikationshistorie; negative Salden werden nicht übernommen. Bestehende Szenarien werden nicht rückwirkend aktualisiert.

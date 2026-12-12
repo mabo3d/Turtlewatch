@@ -78,3 +78,17 @@ Alle Haken beziehen sich auf die synthetische API-Grundimplementierung. Keine pr
 - [x] 04.13 Synthetische Gesundheitsakte: Auswahl, Erstellung, Beispiel-Laborwert, Chronologie, Herkunft, Prüfstatus, getrennte Szenarioansicht implementiert; End-to-End-Abnahme offen.
 - [ ] 04.14 Vollständige freie Eingabe/Korrekturmasken aller Ereignistypen und Browserabnahme; bislang nur feste künstliche Beispieldaten per GUI, bestehende API bleibt verfügbar.
 AP-04: 12 von 14 Punkten auf Implementierungsebene; keine vollständige Browserabnahme. AP-02.09, Datenschutz, medizinische Validierung und alle nachfolgenden AP bleiben offen. Keine echten Gesundheitsdaten.
+
+## Fortschreibung V0.4.1 – AP-05
+- [x] 05.01 Wirkstoffdatenbank (T4/T3, deklarierte chemische Form).
+- [x] 05.02 Präparatedatenbank, initial drei konkrete Produkte, erweiterbar per kontrollierter Migration.
+- [x] 05.03 Geprüfte Startstärken 50/100 µg Levothyroxin-Natrium und 20 µg Liothyroninhydrochlorid; kein Vollkatalog.
+- [x] 05.04 Herstellerbeleg für Halbierung dieser drei Produkte; Viertel nicht bestätigt, keine klinische Freigabe.
+- [x] 05.05–05.07 Wirkstoff/Stärke-Dropdowns, Mehrfachkombination und mehrere Wirkstoffe implementiert; Browserabnahme offen.
+- [x] 05.08–05.09 Wiederkehrende lokale Kalenderpläne mit Uhrzeiten, Tagen, Intervall und Phase; Einzelereignisse separat.
+- [x] 05.10 Verordnet/geplant/tatsächlich/ausgelassen/simuliert getrennt; API-Tests bestanden.
+- [x] 05.11 Nominale Bestandsbuchungen und Reichweitenprojektion, keine physische Reststückverwaltung.
+- [x] 05.12 Herstellerquellen, Versionsstand und Prüfstatus hinterlegt; keine klinische Freigabe.
+- [x] 05.13 Migration V2→V3, Regressionstests; Browserabnahme weiterhin blockiert.
+- [ ] 05.14 End-to-End-Abnahme, vollständiger Produktkatalog, präparatspezifische Regel-/Quellenpflege, genaue Lager-/Reststücklogik und Integration allgemeiner Altmedikationsereignisse; siehe AP-06/07/17.
+AP-04.14 teilweise nachgearbeitet: freie synthetische Laborerfassung und Korrektur implementiert, weitere Ereignistypen und Browserabnahme offen. AP-04.11, AP-02.09, Datenschutz und medizinische Validierung weiterhin offen. AP-06 als nächster fachlicher Entwicklungsblock. Haken bedeuten technische Umsetzung im beschriebenen begrenzten Umfang, nicht klinische Abnahme.

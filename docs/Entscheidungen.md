@@ -26,3 +26,8 @@
 
 ## V0.4.0
 Native HTML-Elemente und ES-Module ohne zusätzliche Laufzeitbibliothek. Getrennte Navigationsansichten für Akte und Simulation, getrennte Auswahlzustände und Generationstoken gegen verspätete Antworten. Keine neue Migration erforderlich (Schema V2 unverändert). Keine freie medizinische Eingabe in dieser Version; nur feste synthetische Beispiele. Drei Sprachstufen gelten zunächst für vorhandene Erläuterungen, nicht für noch fehlende medizinische Inhalte. Reglerdemo ist dimensionslos, keine Dosissteuerung.
+
+## AP-05 / V0.4.1
+- Schema V3 additiv: ingredient, product, med_plan, med_entry; Schema V1/V2 erhalten. Nominale Mengen in ganzzahligen Halbtabletten-Einheiten; keine Viertelung, keine Umrechnung von Salzformen. Herstellerbeleg getrennt von klinischer Freigabe. Katalog initial read-only, Erweiterung durch geprüfte Migration.
+- Pläne dokumentieren synthetische Vorgaben und sind kein Optimierer. Zustände verordnet/geplant/simuliert, einzelne Einnahmen separat. Intervalle und Wochentage werden als Schnittmenge gerechnet. Pläne additiv; Revision ersetzt aktiven Vorgänger, Historie bleibt. Projektion nutzt nur aktive geplante oder simulierte Pläne und den aktuellen nominalen Saldo.
+- Keine echte Gesundheitsdatennutzung. Nur loopback, keine Authentifizierung/Verschlüsselung; Browserabnahme blockiert. AP-06 muss geprüfte Teilbarkeitsregeln übernehmen und medizinische Eignung von mathematischer Berechnung trennen.

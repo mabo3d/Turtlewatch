@@ -21,3 +21,9 @@
 - Synthetische Akte und Szenarien über bestehende API, Chronologie, Referenzen, Herkunft, Prüfstatus und Historienansicht.
 - Keine neue Datenbankmigration; bisherige API und Git-Historie erhalten.
 - Browserabnahme blockiert, freie Eingabe-/Korrekturmasken offen.
+
+## V0.4.1 – 12.12.2026 – AP-05
+- Additive Migration V3, zentraler Wirkstoff-/Produktkatalog mit drei quellenbelegten Präparaten, Halbierung und getrenntem klinischem Prüfstatus.
+- Synthetische Pläne, Revisionen, Einzelereignisse, Bestandsbuchungen, nominale Reichweitenprojektion, unabhängige Szenario-Snapshots.
+- Medikamente-Ansicht mit Wirkstoff-/Stärken-Dropdowns und Mehrfachkombination; freie Laborerfassung/Korrektur als AP-04-Nacharbeit.
+- 20 zusätzliche Python-Tests; bisherige Tests auf neue Versions-/Schemaerwartungen angepasst, keine funktionalen Tests entfernt. Echte Browserabnahme blockiert. Grenzen siehe docs/Medikamentenverwaltung.md und Fehlerprotokoll.

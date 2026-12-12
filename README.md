@@ -26,3 +26,6 @@ Schema V2 wird beim Start automatisch aus V1 migriert; Einstellungen bleiben erh
 ## V0.4.0 – Benutzeroberfläche
 Navigation zu Test-Gesundheitsakte, Test-Simulation, Einstellungen und technischer Reglerdemo. Zunächst Testakte erstellen, künstlichen Laborwert hinzufügen, dann optional getrennte Simulation aus einer Ausgangsakte erstellen. Keine echten Daten eingeben. Die API unterstützt weitere Ereignistypen, für die noch keine Eingabemasken existieren.
 Tests: `python -m pytest -q`, `python tests/check_project.py`, `npm test`. Optionaler realer Browsertest: `python -m pip install playwright` und `python tests/browser_ap04.py` (Chromium installiert; lokaler Port 18764 frei). Browserprüfung in Entwicklungsumgebung durch Richtlinie blockiert. Schema V2 unverändert.
+
+## V0.4.1 – AP-05
+Schema V3 migriert V1/V2 automatisch. Vor Aktualisierung geschlossene Datenbank sichern. Medikamente: synthetische Akte/Szenario zuerst anlegen, dann Wirkstoff, Präparat, Mengen, Pläne, Ereignisse und Bestände erfassen. Initialer Katalog drei quellenbelegte Präparate, keine medizinische Freigabe. Dokumentation: docs/Medikamentenverwaltung.md. Freie künstliche Laborerfassung und Korrektur ergänzt. Tests wie V0.4.0; zusätzlich tests/test_medication.py. Browserprüfung weiterhin durch Umgebungsrichtlinie blockiert. Keine echten Gesundheitsdaten, kein LAN-/Internetbetrieb.
