@@ -10,7 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from turtlewatch.db import migrate, SCHEMA_VERSION
 from turtlewatch.services.state import settings, update_settings, Conflict
 
-VERSION = '0.9.3'
+VERSION = '0.9.4'
 STATIC = Path(__file__).parent / 'static'
 MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
 
@@ -84,6 +84,8 @@ def create_app(db_path=None):
     app.include_router(physiology_router())
     from turtlewatch.simthyr_port import router as simthyr_router
     app.include_router(simthyr_router())
+    from turtlewatch.simthyr_equilibrium import router as equilibrium_router
+    app.include_router(equilibrium_router(path))
     app.mount('/static',StaticFiles(directory=STATIC),name='static')
     return app
 

@@ -167,3 +167,11 @@ AP-06.16 Solver-Anbindung teilweise umgesetzt; zeitlich datierte Ereignisse offe
 
 ## AP-10.3
 Teilweise: Quelltexte und Lizenz eingesehen, deterministischer Regelkreis portiert, zwei synthetische Szenarien und unabhängige Rekurrenztests. Offen: vollständiges Originalarchiv, Pascal-Referenzlauf, Gleichgewichtsprädiktor, Medikationskopplung, Kalibrierung, GUI/Zeitraffer, klinische Validierung.
+
+## AP-10.4 – V0.9.4 (teilweise)
+- [x] Originalkubik übertragen und unabhängige stationäre Bilanz geprüft.
+- [x] Konsistente Initialisierung, optionales zirkadianes TRH, zwei feste GT-Kapazitäten, 90-Tage-Test.
+- [x] Forschungs-API, revisionsbezogene persistente Läufe und Quellenkontext.
+- [x] Browserdialog, Kurven, textuelles Wirkungsnetz, Zeitraffer (Implementierung; Browserabnahme offen).
+- [x] LT4/LT3-Literatur nachrecherchiert; keine nicht belegte Kopplung.
+- [ ] Pascal-Originalvergleich, Original-Preview-Äquivalenz, individuelle Kalibrierung, klinische Validierung, Medikamentenkopplung, global synchroner Player, Browserabnahme, Export.

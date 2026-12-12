@@ -90,3 +90,6 @@ F001/F002 und R002–R004 bleiben unverändert offen bzw. präventiv erfasst.
 
 ## AP-10.3
 R045: vollständiger Originaldownload/Compiler fehlen; kein Pascal-Referenzlauf. R046: abweichende Versionsangaben im Original; Blob-ID dokumentiert. R047: Gleichgewichtsvorschau, Medikamentenkopplung, GUI und klinische Validierung offen.
+
+## AP-10.4
+R047 teilweise: Originalkubik und Forschungsoberfläche implementiert; Original-Preview nicht exakt übernommen, Arzneimittelkoppelung und klinische Validierung offen. R048: stationäre Initialisierung und TRH-Startphase sind dokumentierte Abweichungen vom Original; keine Originalbinärvergleichsdaten. R049: getrennte Player, stündliche Abtastung, textuelles statt grafisch interaktives Wirkungsnetz; keine individuelle Kalibrierung. R050: Forschungsläufe kontextgebunden, keine Datenübernahme aus Szenario und kein Export/Löschung/Quoten. R007 weiterhin: Chromium Page.goto ERR_BLOCKED_BY_ADMINISTRATOR; keine UI-Abnahme. R045 und R037 bleiben offen.

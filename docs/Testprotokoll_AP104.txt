@@ -1,0 +1,10 @@
+........................................................................ [ 54%]
+............................................................             [100%]
+132 passed in 7.18s
+Projektstruktur: 4 bestanden; Node: 9 bestanden; node --check simthyr.js: bestanden.
+Browser: gestartet, Navigation durch Richtlinie blockiert:
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:18764/
+Call log:
+  - navigating to "http://127.0.0.1:18764/", waiting until "load"
+
+Kein Pascal-Originalvergleich, keine klinische Validierung.

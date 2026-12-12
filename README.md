@@ -53,3 +53,6 @@ POST `/api/v1/research/physiology-fixture` mit `{"synthetic":true,"scenario":"eq
 
 ## AP-10.3 (V0.9.3)
 Deterministischer SimThyr-Teilport mit BSD-Hinweisen und Original-Standardparametern; siehe docs/SimThyr_AP103.md. Keine klinische Freigabe.
+
+### V0.9.4 – SimThyr-Forschung
+Simulator einschalten, gespeichertes Test-Szenario auswählen und „SimThyr – physiologisches Forschungsmodell“ öffnen. Modellparameter, Kurven, Zeitraffer und persistente Läufe sind getrennt von tatsächlichen Labor- und Medikamentendaten. Keine klinische Prognose. Details: docs/SimThyr_AP104.md. Browserabnahme offen.

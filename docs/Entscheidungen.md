@@ -68,3 +68,6 @@ Eigenständige Rekonstruktion der publizierten SPINA-Gleichgewichtsbilanzen bei 
 
 ## AP-10.3
 Originales diskretes 100-s-Verfahren statt neuer ODE-Näherung; feste Szenarien ohne Rauschen, Tagesrhythmus und Gleichgewichtsvorschau. Lizenzhinweise erhalten. Keine ungeprüfte Arzneimittelkoppelung.
+
+## AP-10.4
+Originalkubik mit numpy.roots, unabhängige Bilanz mit brentq; vollständig stationäre Initialisierung statt partieller Originalvorschau. 100-s-Originalraster, stündliche Ausgabe, feste Kapazitäten, maximal 90 Tage. Tagesrhythmus ohne Rauschen; keine individuelle Restfunktionsschätzung. Neue API nutzt vorhandene research_run-Tabelle; Szenario- und Quellenrevisionen als Kontext, nicht als numerische Eingaben. Eigener Player nutzt bestehende Cursorfunktionen. Keine Medikamentenkopplung ohne verifiziertes Gesamtkörpermodell.

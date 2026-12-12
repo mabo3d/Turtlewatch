@@ -64,3 +64,8 @@ Forschungsbenchmark, Prognosesperre, Kontext-API und Migration V6 für Lernlaufp
 
 ## V0.9.3 – AP-10.3
 Originalquelltext über GitHub eingesehen; deterministische PT1/PT0-Regelkreis-Teilportierung, zwei feste Forschungsszenarien, vier neue Tests. Schema V6 unverändert.
+
+## V0.9.4 – AP-10.4 (12.12.2026)
+- SimThyr-Gleichgewichtskubik und unabhängige Bilanz, stationäre Initialisierung, zirkadianes TRH, 90-Tage-Test.
+- Forschungsdialog mit Zeitraffer, drei Kurven und textuellem Wirkungsnetz, persistente revisionsbezogene Läufe; Schema V6 bleibt erhalten.
+- LT4/LT3-Recherche ohne ungeprüfte Kopplung. Medizinische Prognose gesperrt. Browserabnahme blockiert, Pascal-Originalvergleich offen.
