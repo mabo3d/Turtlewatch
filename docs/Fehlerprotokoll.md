@@ -128,3 +128,6 @@ AP109: R056: neun TSH-Abweichungen bleiben offen; Toleranzvariation max. 2.0651e
 
 ## AP-11 Zwischenstand V0.10.0-dev.2
 Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](Einnahmeplanung_AP11.md) und Testprotokoll_AP11.txt. Alle bisherigen offenen Validierungsaufgaben bleiben erhalten.
+
+## AP-11 Zwischenstand V0.10.0-dev.3
+Behoben: unbeabsichtigter lokaler Tageswechsel bei Zeitkandidaten, Umgehung der Pausensperre über Nullziel, fehlende zusätzliche Quellenstatusprüfung bei Halbierung, veraltete Varianten nach Entwurfsänderung. Browsernavigation weiterhin durch ERR_BLOCKED_BY_ADMINISTRATOR blockiert; keine Browser-/Mobilabnahme. Vollständige medizinische Konfliktprüfung und globaler Zeitcursor offen.

@@ -82,3 +82,6 @@ AP109-Forschungsdiagnostik: siehe docs/Validierung_AP109.md und JSON-Prüfergebn
 
 ### V0.10.0-dev.2 – AP-11 Forschungszwischenstand
 Nur künstliche Testdaten. Einnahmeereignisse, Konfliktprüfung, Revisionen, begrenzte Zeitvarianten und ein separat bestätigter systemischer Forschungsmodelllauf sind verfügbar. Keine klinische Freigabe. Vollständige AP-11-Abnahme steht aus; siehe docs/Einnahmeplanung_AP11.md.
+
+### V0.10.0-dev.3 – AP-11 Forschungszwischenstand
+Lokale Tages- und Wochensummen sowie grafische Tageszeitachsen. Die Planung verhindert Datumswechsel durch reine Zeitoptimierung und prüft Teilungsquellen. Keine medizinische Freigabe; ausschließlich künstliche Daten. Details und verbleibende Aufgaben siehe `docs/Einnahmeplanung_AP11.md`, Testprotokoll `docs/Testprotokoll_AP11_dev3.txt`.

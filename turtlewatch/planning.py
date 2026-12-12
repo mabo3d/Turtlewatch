@@ -1,5 +1,5 @@
 """AP11 synthetic-only scheduling foundation; no clinical clearance."""
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from itertools import product as combinations
 from math import prod
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -63,6 +63,7 @@ def evaluate(db,sid,body):
         row=dict(index=i,**e.model_dump(),utc=t.isoformat())
         if e.kind=='medication':
             p=product(db,e.product_id,e.half_units)
+            if e.half_units % 2 and json.loads(p['source']).get('status') != 'manufacturer_supported': raise HTTPException(422,'Teilbarkeit nicht quellenbestätigt')
             if p['unit']!='µg': raise HTTPException(422,'Einheit nicht unterstützt')
             dose=Fraction(p['strength']*e.half_units,2); ing=p['ingredient_id']
             totals[ing]=totals.get(ing,Fraction(0))+dose; used[e.product_id]=used.get(e.product_id,0)+e.half_units
@@ -83,10 +84,21 @@ def evaluate(db,sid,body):
             if k=='biotin':
                 conflict('biotin',pair,'Messmethodenabhängige Laborinterferenz prüfen; kein physiologischer Faktor',ETA)
             if k=='lab': conflict('lab_context',pair,'Probenzeitpunkt und Messverfahren prüfen')
+    daily={}
+    for t,row in events:
+        if row['kind']!='medication': continue
+        day=t.astimezone(zone).date().isoformat()
+        bucket=daily.setdefault(day,{})
+        drug=row['ingredient']; bucket[drug]=bucket.get(drug,Fraction(0))+Fraction(row['nominal_ug'])
+    weeks={}
+    for day,bucket in sorted(daily.items()):
+        date=datetime.fromisoformat(day).date(); monday=(date-timedelta(days=date.weekday())).isoformat()
+        week=weeks.setdefault(monday,{})
+        for drug,amount in bucket.items(): week[drug]=week.get(drug,Fraction(0))+amount
     stock=balances(db,sid)
     for pid,n in used.items():
         if n>stock.get(pid,0): conflict('stock',[],f'Rechnerische Fehlmenge {pid}: {n-stock.get(pid,0)} Halb-Einheiten',severity='preference')
-    return dict(rule_version=RULE_VERSION,clinical_ready=False,forecast_ready=False,approval='not_evaluable',status='hard_conflict' if any(c['severity']=='hard' for c in conflicts) else 'research_only',events=[r for _,r in sorted(events,key=lambda x:x[0])],nominal_totals_ug={k:str(float(v)) for k,v in totals.items()},stock_half_units=stock,consumption_half_units=used,conflicts=conflicts,coverage='Unvollständig; keine Aussage zur Unbedenklichkeit, keine Therapieänderung, keine Pausenfreigabe.')
+    return dict(rule_version=RULE_VERSION,clinical_ready=False,forecast_ready=False,approval='not_evaluable',status='hard_conflict' if any(c['severity']=='hard' for c in conflicts) else 'research_only',events=[r for _,r in sorted(events,key=lambda x:x[0])],nominal_totals_ug={k:str(float(v)) for k,v in totals.items()},daily_nominal_ug={d:{k:str(float(v)) for k,v in b.items()} for d,b in sorted(daily.items())},weekly_nominal_ug={d:{k:str(float(v)) for k,v in b.items()} for d,b in weeks.items()},stock_half_units=stock,consumption_half_units=used,conflicts=conflicts,coverage='Unvollständig; keine Aussage zur Unbedenklichkeit, keine Therapieänderung, keine Pausenfreigabe.')
 
 class TimeChoice(Strict):
     index: StrictInt = Field(ge=0,le=199)
@@ -103,6 +115,12 @@ def time_variants(db,sid,body):
     for c in body.choices:
         if c.index>=len(body.events) or body.events[c.index].locked or body.events[c.index].kind!='medication':
             raise HTTPException(422,'Nur entsperrte Medikamentenereignisse verschiebbar')
+    try: zone=ZoneInfo(body.timezone)
+    except (ValueError,ZoneInfoNotFoundError): raise HTTPException(422,'Unbekannte Zeitzone')
+    for c in body.choices:
+        original=instant(body.events[c.index].at,zone).astimezone(zone).date()
+        if any(instant(t,zone).astimezone(zone).date()!=original for t in c.times):
+            raise HTTPException(422,'Zeitoptimierung darf den lokalen Einnahmetag nicht verändern')
     candidates=[]; rejected=0
     for times in combinations(*(c.times for c in body.choices)):
         events=list(body.events)
@@ -159,7 +177,7 @@ def router(path):
             return [dict(x)|{'payload':json.loads(x['payload']),'result':json.loads(x['result'])} for x in db.execute('SELECT * FROM planning_revision WHERE scope_id=? ORDER BY created_at,revision',(sid,))]
     @r.post('/simulations/{sid}/amount-variants')
     def variants(sid:str,body:OptimizeRequest):
-        if body.hypothetical or body.allow_zero_days: raise HTTPException(422,'Keine hypothetische Teilung oder Einnahmepausen in dieser Planung')
+        if body.hypothetical or body.allow_zero_days or not Fraction(body.target): raise HTTPException(422,'Keine hypothetische Teilung oder Einnahmepausen in dieser Planung')
         with connection(path) as db:
             scope(db,'simulations',sid)
             catalog={p['id']:dict(p)|{'source':json.loads(p['source'])} for p in db.execute('SELECT * FROM product')}

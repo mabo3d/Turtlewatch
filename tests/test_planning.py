@@ -62,3 +62,19 @@ def test_model_coupling(setup):
     assert result['inputs_free_hormone_umol']['t4']==pytest.approx(25/798.85)
     assert result['inputs_free_hormone_umol']['t3']==pytest.approx(10/687.43)
     assert c.post(url(s,'model-run'),json=body(event(),event('coffee','2026-12-14T08:30:00+01:00'),confirm_chemical_assumptions=True)).status_code==422
+
+def test_local_week_totals(setup):
+    c,p,r,s=setup
+    a=c.post(url(s),json=body(event(at='2026-12-13T23:55:00+01:00'),event(at='2026-12-14T00:05:00+01:00'),event(product_id='thybon20',at='2026-12-14T00:10:00+01:00'))).json()
+    assert a['weekly_nominal_ug']=={'2026-12-07':{'t4':'25.0'},'2026-12-14':{'t4':'25.0','t3':'10.0'}}
+    assert a['daily_nominal_ug']['2026-12-14']=={'t4':'25.0','t3':'10.0'}
+
+def test_search_keeps_local_day(setup):
+    c,p,r,s=setup
+    a=c.post(url(s,'time-variants'),json=body(event(locked=False),choices=[{'index':0,'times':['2026-12-15T07:00:00+01:00']}]))
+    assert a.status_code==422
+
+def test_zero_target_no_pause_bypass(setup):
+    c,p,r,s=setup
+    a=c.post(url(s,'amount-variants'),json={'synthetic':True,'ingredient_id':'t4','choices':[{'product_id':'henning50','denominator':2}],'target':'0'})
+    assert a.status_code==422

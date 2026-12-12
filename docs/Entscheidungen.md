@@ -88,3 +88,6 @@ AP109: Standardwerte der bestehenden API unverändert. Erweiterte Solveroptionen
 
 ## AP-11 Zwischenstand V0.10.0-dev.2
 Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](Einnahmeplanung_AP11.md) und Testprotokoll_AP11.txt. Alle bisherigen offenen Validierungsaufgaben bleiben erhalten.
+
+## AP-11 Zwischenstand V0.10.0-dev.3
+Reine Zeitoptimierung darf den lokalen Einnahmetag nicht verändern. Wochen werden ab Montag gruppiert. Leere Kalendertage gelten nicht als genehmigte Pausen. Quellenstatus des Präparats wird zusätzlich zur Teilbarkeit geprüft; Nullziele werden im Planungsoptimierer abgelehnt. Keine Schemaänderung; keine neuen medizinischen Regeln ohne Evidenzprüfung. Tagesgrafik zeigt lokale Uhrzeit, nicht Modellzeit. Keine finale Freigabe.

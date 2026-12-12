@@ -1,0 +1,23 @@
+// Calendar grouping uses the explicit local date validated by the planning API.
+export function calendarRows(events){
+ const days=new Map();
+ for(const [index,e] of events.entries()){
+  const match=/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(e.at);
+  if(!match)continue;
+  const [,day,h,m]=match;
+  if(!days.has(day))days.set(day,[]);
+  days.get(day).push({...e,index,minute:Number(h)*60+Number(m)});
+ }
+ return [...days].sort(([a],[b])=>a.localeCompare(b)).map(([day,items])=>({day,items:items.sort((a,b)=>a.minute-b.minute||a.index-b.index)}));
+}
+export function renderCalendar(root,events,conflicts=[]){
+ root.replaceChildren();const bad=new Set(conflicts.flatMap(c=>c.events));
+ for(const {day,items} of calendarRows(events)){
+  const section=document.createElement('section'),title=document.createElement('h4');title.textContent=day;section.append(title);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 360 ${32+items.length*22}`);svg.setAttribute('width','100%');svg.setAttribute('aria-label',`Tageszeitachse ${day}`);
+  function add(tag,attrs,label){const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(label)n.textContent=label;svg.append(n);return n;}
+  for(let h=0;h<=24;h+=6){const x=18+324*h/24;add('line',{x1:x,x2:x,y1:16,y2:24+items.length*22,stroke:'currentColor','stroke-opacity':'.25'});add('text',{x,y:12,'text-anchor':'middle',fill:'currentColor','font-size':10},String(h));}
+  items.forEach((e,i)=>{const x=18+324*e.minute/1440,y=28+i*22;const mark=add('circle',{cx:x,cy:y,r:5,fill:bad.has(e.index)?'#c2410c':'#287a68'});const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=`${e.at} ${e.kind} ${e.product_id||''}`;mark.append(tip);add('text',{x:x>180?x-8:x+8,y:y+4,'text-anchor':x>180?'end':'start',fill:'currentColor','font-size':10},`${e.at.slice(11,16)} ${e.kind}${bad.has(e.index)?' !':''}`);});
+  section.append(svg);root.append(section);
+ }
+}

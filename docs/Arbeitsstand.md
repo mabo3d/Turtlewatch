@@ -210,3 +210,6 @@ Interne Solverparameter konfigurierbar; neun TSH-Abweichungen mit strengerer LSO
 
 ## AP-11 Zwischenstand V0.10.0-dev.2
 Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](Einnahmeplanung_AP11.md) und Testprotokoll_AP11.txt. Alle bisherigen offenen Validierungsaufgaben bleiben erhalten.
+
+## AP-11 Zwischenstand V0.10.0-dev.3
+AP-11.01 geprüft; .03, .04, .05, .06, .07, .09 und .13 um Teilfunktionen/Sicherheitskorrekturen ergänzt. .02, .08, .10, .11, .12 weiterhin nicht vollständig; .14 Testnachweise siehe Testprotokoll_AP11_dev3.txt; .15 und .16 Zwischenstand dokumentiert/archiviert, keine finale Abnahme. Schema V7 unverändert; kein AP-12-Start. Alle offenen AP-10-Validierungsaufgaben bleiben bestehen.

@@ -26,3 +26,6 @@ Numerische Prognosetoleranzen, Performancegrenzen und klinische Akzeptanzschwell
 
 ## AP-11 Zwischenstand V0.10.0-dev.2
 Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](Einnahmeplanung_AP11.md) und Testprotokoll_AP11.txt. Alle bisherigen offenen Validierungsaufgaben bleiben erhalten.
+
+## AP-11 Zwischenstand V0.10.0-dev.3
+Teilnachweise: Tages-/Wochensummen über lokalen Mitternachts- und Wochenwechsel; Zeitoptimierung lehnt anderen Tag ab; Nullziel gesperrt. JavaScript-Gruppierung erhält beide Ereignisse einer Sommerzeit-Falte. Grafische Browserdarstellung mangels zugänglicher Navigation nicht abgenommen. Vollständige AP-11-Kriterien und medizinische Validierung offen.

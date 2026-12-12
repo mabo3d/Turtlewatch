@@ -96,3 +96,9 @@ Periodische Initialisierung und synthetische physiologische Kalibrierung mit SVD
 - Additive Migration V6 → V7; synthetische Planrevisionen.
 - Begrenzte Zeitkandidatensuche und kombinierte LT4/LT3-Forschungsmodellkopplung.
 - Browser-Grundansicht; keine klinische Empfehlung oder automatische Übernahme.
+
+## V0.10.0-dev.3 (AP-11 Zwischenstand)
+- Lokale Tages-/Wochensummen pro Wirkstoff, grafische Tagesachsen mit Konfliktmarkierungen.
+- Zeitkandidaten auf ursprünglichen lokalen Tag beschränkt; Nullziel im Planungsoptimierer gesperrt; Quellenstatus bei Halbierung geprüft.
+- Alte Varianten nach Entwurfsänderungen entfernt, zusätzliche API- und JS-Tests.
+- Schema V7 und medizinische Freigabesperre unverändert. Keine vollständige AP-11-Abnahme.
