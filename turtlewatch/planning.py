@@ -252,7 +252,7 @@ def multi_variants(db,sid,body):
         result=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=events))
         if any(c['severity'] in ('hard','evidence') for c in result['conflicts']): rejected+=1; continue
         key=(sum(c['severity']=='unknown' for c in result['conflicts']),sum(abs(a['variant']['relative_percent']) for a in amounts),sum(a['variant']['secondary_score'] for a in amounts),len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
-        ranked.append((key,dict(result,amount_variants=amounts)))
+        ranked.append((key,dict(result,amount_variants=amounts, objectives={'unresolved_count':key[0],'sum_absolute_relative_percent':key[1],'secondary_score':key[2],'distinct_medication_times':key[3]})))
     ranked.sort(key=lambda x:x[0])
     return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':searched+combined,'rejected':rejected,'combined_candidates':combined,'variants':[r for _,r in ranked[:3]],'coverage':'Vollständiges Kreuzprodukt der begrenzten Einzelwirkstoff-Kandidaten; kein globales Mengenoptimum, keine medizinische Freigabe.'}
 

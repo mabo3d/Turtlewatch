@@ -16,3 +16,11 @@ test('independent mode preserves old separate controls',()=>{
  c.claim('a');c.seek('a',42);assert.deepEqual([a,b],[1,1]);c.pause('a');assert.deepEqual([a,b],[2,1]);
  c.setEnabled(true);assert.deepEqual([a,b],[4,3]);assert.equal(c.position(),0);
 });
+test('absolute synchronization respects different UTC origins and excludes undated models',()=>{
+ const c=createCursor(),seen={a:0,b:0,u:0};for(const id of Object.keys(seen))c.register(id,{pause(){},seek:h=>seen[id]=h});
+ c.setAnchor('a','2026-03-29T01:00:00+01:00');c.setAnchor('b','2026-03-29T03:00:00+02:00');
+ c.seek('a',2);assert.equal(c.absolute(),'2026-03-29T02:00:00.000Z');assert.equal(seen.b,1);assert.equal(seen.u,0);assert.equal(c.position('b'),1);
+ c.seek('u',5);assert.equal(c.absolute(),null);assert.equal(seen.b,1);assert.equal(c.position('a'),0);
+ assert.throws(()=>c.setAnchor('a','2026-03-29T02:00:00'));
+ c.setAnchor('a',null);c.seek('u',7);assert.equal(seen.a,7);
+});

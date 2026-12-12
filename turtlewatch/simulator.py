@@ -45,7 +45,16 @@ def workspace(db,sid):
 def revision(db,sid,n=None):
     r=db.execute('SELECT * FROM sim_revision WHERE workspace_id=? '+('ORDER BY revision DESC LIMIT 1' if n is None else 'AND revision=?'),(sid,) if n is None else (sid,n)).fetchone()
     if not r: fail(404,'Revision nicht gefunden')
-    return dict(r)|{'payload':json.loads(r['payload'])}
+    return dict(r)|{'payload':canonical_payload(json.loads(r['payload']))}
+def canonical_payload(payload):
+    """One active medication representation; historical bytes remain immutable."""
+    p=dict(payload)
+    if p.get('planning') is not None:
+        p.update(medication_mode='planning', optimizer=None, result=None)
+    else:
+        p['medication_mode']='optimizer' if p.get('optimizer') is not None else 'baseline'
+    return p
+
 def check(db,sid,body):
     if not body.synthetic: fail(422,'Nur Testdaten')
     w=workspace(db,sid); old=revision(db,sid)
@@ -53,7 +62,7 @@ def check(db,sid,body):
     return w,old
 
 def insert(db,sid,n,payload):
-    db.execute('INSERT INTO sim_revision VALUES (?,?,?,?)',(sid,n,dump(payload),now()))
+    db.execute('INSERT INTO sim_revision VALUES (?,?,?,?)',(sid,n,dump(canonical_payload(payload)),now()))
     return revision(db,sid,n)
 
 def weekly(req):

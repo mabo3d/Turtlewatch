@@ -199,3 +199,19 @@ def test_product_spacing_boundary(setup,pid,code):
         assert any(x['code']==code for x in a['conflicts'])==expected
         assert any(x['code']=='unresolved_context' for x in a['conflicts'])
         assert not a['clinical_ready']
+
+def test_active_medication_representation(setup):
+    c,p,r,s=setup;b=multi_body()
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-authority','baseline_id':r}).json()['id']
+    u=f'/api/v1/planning/workspaces/{w}'; v=f'/api/v1/simulator/workspaces/{w}'
+    a=c.post(v+'/save',json={'synthetic':True,'expected_revision':0,'optimizer':b['optimizers'][0]}).json()
+    assert a['payload']['medication_mode']=='optimizer'
+    a=c.post(u+'/save-search',json={'synthetic':True,'expected_revision':1,'scope_id':s,'search':b}).json()
+    assert a['payload']['medication_mode']=='planning' and a['payload']['optimizer'] is None and a['payload']['result'] is None
+    assert c.get(v+'/revisions').json()[1]['payload']['optimizer'] is not None
+    assert c.get(f'/api/v1/timeline/workspaces/{w}/2/events').json()['variants']==[]
+    a=c.post(v+'/save',json={'synthetic':True,'expected_revision':2}).json()
+    assert a['payload']['medication_mode']=='planning'
+    assert c.post(v+'/save',json={'synthetic':True,'expected_revision':2}).status_code==409
+    a=c.post(v+'/restore',json={'synthetic':True,'expected_revision':3,'revision':1}).json()
+    assert a['payload']['medication_mode']=='optimizer' and a['payload']['optimizer'] is not None
