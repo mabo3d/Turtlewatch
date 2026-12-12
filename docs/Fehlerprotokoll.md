@@ -131,3 +131,6 @@ Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](E
 
 ## AP-11 Zwischenstand V0.10.0-dev.3
 Behoben: unbeabsichtigter lokaler Tageswechsel bei Zeitkandidaten, Umgehung der Pausensperre über Nullziel, fehlende zusätzliche Quellenstatusprüfung bei Halbierung, veraltete Varianten nach Entwurfsänderung. Browsernavigation weiterhin durch ERR_BLOCKED_BY_ADMINISTRATOR blockiert; keine Browser-/Mobilabnahme. Vollständige medizinische Konfliktprüfung und globaler Zeitcursor offen.
+
+## AP-11 dev.4
+Chromium: ERR_BLOCKED_BY_ADMINISTRATOR beim lokalen Testserver; Browser-/Mobilabnahme nicht bestanden bzw. nicht ausführbar. Keine ARM-Prüfung. Begrenzte Kandidatensuche kann zulässige globale Lösungen verfehlen. Künstliche Planungsrevision speichert Ereignisse und Prüfergebnis, noch nicht alle Suchparameter und Varianten. Globale Simulator-Arbeitsbereiche und Planungsbereiche bleiben getrennt; Wiedergabekopplung ist nur relativ. Medizinische Regelabdeckung unvollständig, Freigabesperre unverändert.

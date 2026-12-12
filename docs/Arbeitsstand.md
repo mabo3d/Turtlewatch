@@ -213,3 +213,6 @@ Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](E
 
 ## AP-11 Zwischenstand V0.10.0-dev.3
 AP-11.01 geprüft; .03, .04, .05, .06, .07, .09 und .13 um Teilfunktionen/Sicherheitskorrekturen ergänzt. .02, .08, .10, .11, .12 weiterhin nicht vollständig; .14 Testnachweise siehe Testprotokoll_AP11_dev3.txt; .15 und .16 Zwischenstand dokumentiert/archiviert, keine finale Abnahme. Schema V7 unverändert; kein AP-12-Start. Alle offenen AP-10-Validierungsaufgaben bleiben bestehen.
+
+## AP-11 Zwischenstand V0.10.0-dev.4
+AP-11.05–07: gemeinsame Kandidatensuche umgesetzt; AP-11.09: Wochenraster und Zeitbearbeitung ergänzt; AP-11.10: Modellwiedergabe mit relativem gemeinsamem Cursor teilintegriert. AP-11 bleibt unvollständig; insbesondere vollständige Wissensdatenbank, globale Mehrzieloptimierung, vollständiger gemeinsamer Szenariozustand, drei Sprachstufen, persistente Optimierungsparameter/Varianten, weitere Sicherheitsprüfungen und Browser-/ARM-Abnahme offen. Keine neuen medizinischen Parameter. AP-10.1–10.9 unverändert offen.

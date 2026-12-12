@@ -21,3 +21,11 @@ export function renderCalendar(root,events,conflicts=[]){
   section.append(svg);root.append(section);
  }
 }
+
+// ISO calendar dates, not the browser's local timezone.
+export function weekRows(events,monday){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(monday))return [];
+ const start=new Date(monday+'T00:00:00Z');if(!Number.isFinite(+start)||start.getUTCDay()!==1)return [];
+ const days=new Map(calendarRows(events).map(r=>[r.day,r.items]));
+ return Array.from({length:7},(_,i)=>{const d=new Date(+start+i*86400000).toISOString().slice(0,10);return {day:d,items:days.get(d)||[]};});
+}

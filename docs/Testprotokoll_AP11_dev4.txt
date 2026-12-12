@@ -1,0 +1,164 @@
+AP-11 dev.4: tatsächliche Testausgaben
+Python vollständige Regression:
+........................................................................ [ 40%]
+........................................................................ [ 80%]
+...................................                                      [100%]
+179 passed in 61.48s (0:01:01)
+Python Exit:
+0
+JavaScript:
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: calibration cursor picks the last available sample
+ok 1 - calibration cursor picks the last available sample
+  ---
+  duration_ms: 0.609598
+  type: 'test'
+  ...
+# Subtest: step and bounds
+ok 2 - step and bounds
+  ---
+  duration_ms: 0.622738
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 3 - decimal step
+  ---
+  duration_ms: 0.330298
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 4 - invalid inputs
+  ---
+  duration_ms: 0.253552
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 5 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 1.742214
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 6 - independent mode preserves old separate controls
+  ---
+  duration_ms: 0.363297
+  type: 'test'
+  ...
+# Subtest: local calendar groups and sorts without converting to browser timezone
+ok 7 - local calendar groups and sorts without converting to browser timezone
+  ---
+  duration_ms: 10.881399
+  type: 'test'
+  ...
+# Subtest: DST fold retains both entries
+ok 8 - DST fold retains both entries
+  ---
+  duration_ms: 0.182945
+  type: 'test'
+  ...
+# Subtest: seven days include empty days and year transition
+ok 9 - seven days include empty days and year transition
+  ---
+  duration_ms: 1.849966
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 10 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 0.654045
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 11 - reject invalid target
+  ---
+  duration_ms: 0.293913
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 12 - initial state and notifications
+  ---
+  duration_ms: 0.846475
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 13 - independent stores and retained keys
+  ---
+  duration_ms: 0.217878
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 14 - speed affects cursor only
+  ---
+  duration_ms: 0.556648
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 15 - reverse selects existing samples
+  ---
+  duration_ms: 0.13306
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147.868192
+Projektstruktur:
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK
+Chromium (nicht erfolgreich):
+Traceback (most recent call last):
+  File "/mnt/data/ap11dev4/Turtlewatch/tests/browser_ap11.py", line 17, in <module>
+    page.goto(url);expect(page.locator('#version')).to_have_text('Version 0.10.0-dev.4')
+    ~~~~~~~~~^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 9050, in goto
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.goto(
+        ^^^^^^^^^^^^^^^^^^^^
+            url=url, timeout=timeout, waitUntil=wait_until, referer=referer
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_page.py", line 552, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 153, in goto
+    await self._channel.send(
+        "goto", self._navigation_timeout, locals_to_params(locals())
+    )
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:18765/
+Call log:
+  - navigating to "http://127.0.0.1:18765/", waiting until "load"
+
+Chromium Exit:
+1
+Nicht ausgeführt: ARM/Raspberry Pi, klinische Validierung, vollständige mobile Abnahme.

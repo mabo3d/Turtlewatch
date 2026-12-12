@@ -1,5 +1,5 @@
 """AP11 synthetic-only scheduling foundation; no clinical clearance."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, date
 from itertools import product as combinations
 from math import prod
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -135,6 +135,56 @@ def time_variants(db,sid,body):
     candidates.sort(key=lambda x:x[:3])
     return {'clinical_ready':False,'status':'research_only' if candidates else 'no_candidate','searched':len(candidates)+rejected,'rejected':rejected,'variants':[x[3] for x in candidates[:3]],'coverage':'Nur explizite Zeitkandidaten; keine vollständige medizinische Prüfung.'}
 
+class JointSearch(Plan):
+    events: list[Event] = Field(max_length=200)
+    optimizer: OptimizeRequest
+    monday: date
+    schedules: list[list[str]] = Field(min_length=1,max_length=8)
+
+
+def joint_variants(db,sid,body):
+    """Combine existing solver's three best amount plans with explicit seven-day schedules."""
+    req=body.optimizer
+    if req.hypothetical or req.allow_zero_days or not Fraction(req.target) or any(c.denominator not in (1,2) for c in req.choices):
+        raise HTTPException(422,'Nur positive Sollmenge, bestätigte ganze/halbe Tabletten und keine Pausen')
+    if body.monday.weekday()!=0: raise HTTPException(422,'Wochenbeginn muss Montag sein')
+    try: zone=ZoneInfo(body.timezone)
+    except (ValueError,ZoneInfoNotFoundError): raise HTTPException(422,'Unbekannte Zeitzone')
+    catalog={p['id']:dict(p)|{'source':json.loads(p['source'])} for p in db.execute('SELECT * FROM product')}
+    # Never replace existing events, or silently double the chosen ingredient in this week.
+    checked=evaluate(db,sid,body)
+    if any(r.get('ingredient')==req.ingredient_id and body.monday<=instant(r['at'],zone).astimezone(zone).date()<body.monday+timedelta(days=7) for r in checked['events']):
+        raise HTTPException(422,'Wirkstoff in Zielwoche bereits vorhanden; Entwurf bewusst bereinigen')
+    for schedule in body.schedules:
+        if len(schedule)!=7 or any(instant(t,zone).astimezone(zone).date()!=body.monday+timedelta(days=i) for i,t in enumerate(schedule)):
+            raise HTTPException(422,'Jede Zeitvariante benötigt sieben gültige lokale Tage ab Montag')
+    # Inventory comes from the same synthetic scope, not user-supplied stock estimates.
+    stock=balances(db,sid)
+    remaining={p:max(0,n-checked['consumption_half_units'].get(p,0)) for p,n in stock.items()}
+    choices=[]
+    for c in req.choices:
+        n=max(0,remaining.get(c.product_id,0)); choices.append(c.model_copy(update={'whole_stock':n//2,'loose_stock':n%2 if c.denominator==2 else 0}))
+    req=req.model_copy(update={'choices':choices})
+    try: amounts=solve(req,catalog)
+    except ValueError as e: raise HTTPException(422,str(e)) from e
+    ranked=[]; rejected=0
+    for v in amounts['variants']:
+        for schedule in body.schedules:
+            events=list(body.events)
+            for day,t in zip(v['days'],schedule):
+                for n,c in zip(day['parts'],req.choices):
+                    if n: events.append(Event(kind='medication',at=t,product_id=c.product_id,half_units=n*(2//c.denominator),locked=False))
+            if len(events)>200: raise HTTPException(422,'Zu viele Ereignisse')
+            trial=Plan(synthetic=True,timezone=body.timezone,events=events)
+            result=evaluate(db,sid,trial)
+            if any(c['severity'] in ('hard','evidence') or (req.enforce_stock and c['code']=='stock') for c in result['conflicts']):
+                rejected+=1; continue
+            key=(sum(c['severity']=='unknown' for c in result['conflicts']),abs(Fraction(v['deviation'])),v['secondary_score'],len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
+            ranked.append((key,dict(result,amount_variant=v)))
+    ranked.sort(key=lambda x:x[0])
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':len(ranked)+rejected,'rejected':rejected,'variants':[r for _,r in ranked[:3]],'coverage':'Begrenzte Kombination der drei besten Mengenpläne mit expliziten Wochenzeitmustern; kein globales Optimum, keine medizinische Freigabe.'}
+
+
 def model_run(db,sid,body):
     checked=evaluate(db,sid,body)
     if any(c['severity'] in ('hard','evidence','unknown') for c in checked['conflicts']): raise HTTPException(422,'Konflikte oder ungeklärte Einflüsse; keine Modellkopplung')
@@ -187,6 +237,10 @@ def router(path):
     def times(sid:str,body:TimeSearch):
         with connection(path) as db:
             scope(db,'simulations',sid); return time_variants(db,sid,body)
+    @r.post('/simulations/{sid}/joint-variants')
+    def joint(sid:str,body:JointSearch):
+        with connection(path) as db:
+            scope(db,'simulations',sid); return joint_variants(db,sid,body)
     @r.post('/simulations/{sid}/model-run',status_code=201)
     def model(sid:str,body:ModelRun):
         with connection(path) as db:

@@ -78,3 +78,30 @@ def test_zero_target_no_pause_bypass(setup):
     c,p,r,s=setup
     a=c.post(url(s,'amount-variants'),json={'synthetic':True,'ingredient_id':'t4','choices':[{'product_id':'henning50','denominator':2}],'target':'0'})
     assert a.status_code==422
+
+def joint_body(*events):
+    return body(*events, monday='2026-12-14', schedules=[[f'2026-12-{14+i}T{h}:00:00+01:00' for i in range(7)] for h in ('07','08')],optimizer={'synthetic':True,'ingredient_id':'t4','choices':[{'product_id':'henning50','denominator':2}],'target':'175','max_parts_per_day':2})
+
+def test_joint_amount_time(setup):
+    c,p,r,s=setup
+    a=c.post(url(s,'joint-variants'),json=joint_body(event('coffee','2026-12-14T08:30:00+01:00')))
+    assert a.status_code==200,a.text
+    result=a.json(); assert result['rejected']>0 and result['variants']
+    v=result['variants'][0]; assert v['weekly_nominal_ug']['2026-12-14']['t4']=='175.0'
+    assert len(v['daily_nominal_ug'])==7 and not v['clinical_ready']
+    assert any(e['kind']=='coffee' and e['locked'] for e in v['events'])
+    assert all(not e['locked'] for e in v['events'] if e['kind']=='medication')
+    assert not any(x['severity'] in ('hard','evidence') for x in v['conflicts'])
+
+def test_joint_no_overwrite_and_empty(setup):
+    c,p,r,s=setup
+    assert c.post(url(s,'joint-variants'),json=joint_body(event())).status_code==422
+    a=c.post(url(s,'joint-variants'),json=joint_body()); assert a.status_code==200,a.text
+    b=joint_body(); b['schedules'][0][0]='2026-12-15T07:00:00+01:00'
+    assert c.post(url(s,'joint-variants'),json=b).status_code==422
+
+def test_joint_rejects_pauses(setup):
+    c,p,r,s=setup
+    for update in [{'target':'0'},{'allow_zero_days':True},{'hypothetical':True}]:
+        b=joint_body();b['optimizer'].update(update)
+        assert c.post(url(s,'joint-variants'),json=b).status_code==422

@@ -29,3 +29,6 @@ Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](E
 
 ## AP-11 Zwischenstand V0.10.0-dev.3
 Teilnachweise: Tages-/Wochensummen über lokalen Mitternachts- und Wochenwechsel; Zeitoptimierung lehnt anderen Tag ab; Nullziel gesperrt. JavaScript-Gruppierung erhält beide Ereignisse einer Sommerzeit-Falte. Grafische Browserdarstellung mangels zugänglicher Navigation nicht abgenommen. Vollständige AP-11-Kriterien und medizinische Validierung offen.
+
+## AP-11 dev.4 Teilabnahme
+Automatisiert geprüft: gemeinsame Mengen-/Zeitvarianten, Sollwochensumme 175 Test-µg, Erhalt Kontext/gesperrter Ereignisse, Konfliktausschluss, kein Überschreiben, leere Ausgangsplanung, lokaler Wochenbezug, keine Pausen und hypothetischen Teilungen, Wochenraster über Jahreswechsel. Browserinteraktion, vollständige Szenariokopplung, automatische Mengen-Neuberechnung bei jeder Regleränderung, medizinische Vollständigkeit und ARM-Leistung nicht abgenommen. Kein finales v0.10.0.

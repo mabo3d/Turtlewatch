@@ -102,3 +102,9 @@ Periodische Initialisierung und synthetische physiologische Kalibrierung mit SVD
 - Zeitkandidaten auf ursprünglichen lokalen Tag beschränkt; Nullziel im Planungsoptimierer gesperrt; Quellenstatus bei Halbierung geprüft.
 - Alte Varianten nach Entwurfsänderungen entfernt, zusätzliche API- und JS-Tests.
 - Schema V7 und medizinische Freigabesperre unverändert. Keine vollständige AP-11-Abnahme.
+
+## V0.10.0-dev.4 (AP-11 Zwischenstand)
+- Mengen-/Zeitkandidatensuche auf dem vorhandenen Solver, ohne Überschreiben bestehender Ereignisse; Bestände aus künstlichem Planungsbereich.
+- Sieben-Tage-Ansicht mit tastaturbedienbarer Zeitänderung, Teilstücksymbolen, automatischer Konfliktprüfung und Erhalt des Entwurfs beim Seitenwechsel.
+- Forschungsmodell-Wiedergabe mit gemeinsamem relativem Cursor, Kurven und globalem Simulator-Schalter. Keine klinische Prognose.
+- 179 Python-, 15 JavaScript- und 4 Projektstrukturprüfungen bestanden; Chromium durch Umgebung blockiert. Schema V7 unverändert. AP-11 offen.

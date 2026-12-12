@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
             browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
             page=browser.new_page(viewport={'width':390,'height':844}); errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
-            page.goto(url);expect(page.locator('#version')).to_have_text('Version 0.10.0-dev.3')
+            page.goto(url);expect(page.locator('#version')).to_have_text('Version 0.10.0-dev.4')
             r=page.request.post(url+'/api/v1/health/records',data={'synthetic':True,'label':'TEST-BROWSER'}).json()
             s=page.request.post(url+'/api/v1/health/simulations',data={'synthetic':True,'label':'TEST-BROWSER-SIM','baseline_id':r['id']}).json()
             page.locator('[data-page=planning]').click();expect(page.locator('#pl-scope')).to_have_value(s['id'])
@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator('#pl-check').click();expect(page.locator('#pl-result')).to_contain_text('Leitlinienabstand')
             page.locator('#pl-times').fill('2026-12-14T07:00:00+01:00\n2026-12-14T08:00:00+01:00');page.locator('#pl-search').click();expect(page.locator('#pl-alternatives button')).to_have_count(1);page.locator('#pl-alternatives button').click();expect(page.locator('#pl-events')).to_contain_text('07:00:00')
             page.locator('#pl-save').click();expect(page.locator('#pl-result')).to_contain_text('"revision": 1');page.locator('#pl-history').click();expect(page.locator('#pl-versions button')).to_have_count(1)
-            page.locator('#pl-new').click();page.locator('#pl-kind').select_option('medication');page.locator('#pl-at').fill('2026-12-14T08:00:00+01:00');page.locator('#pl-add').click();page.locator('#pl-confirm').check();page.locator('#pl-model').click();expect(page.locator('#pl-result')).to_contain_text('max_balance_error_umol',timeout=20000)
+            page.locator('#pl-new').click();page.locator('#pl-kind').select_option('medication');page.locator('#pl-at').fill('2026-12-14T08:00:00+01:00');page.locator('#pl-add').click();page.locator('#sim-toggle').check();page.locator('[data-page=planning]').click();page.locator('#pl-confirm').check();page.locator('#pl-model').click();expect(page.locator('#pl-result')).to_contain_text('max_balance_error_umol',timeout=20000)
             for width in [320,390,1280]:
                 page.set_viewport_size({'width':width,'height':800});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
             assert not errors,errors

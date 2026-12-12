@@ -91,3 +91,8 @@ Teilimplementierung; keine vollständige Abnahme. Siehe [Einnahmeplanung_AP11](E
 
 ## AP-11 Zwischenstand V0.10.0-dev.3
 Reine Zeitoptimierung darf den lokalen Einnahmetag nicht verändern. Wochen werden ab Montag gruppiert. Leere Kalendertage gelten nicht als genehmigte Pausen. Quellenstatus des Präparats wird zusätzlich zur Teilbarkeit geprüft; Nullziele werden im Planungsoptimierer abgelehnt. Keine Schemaänderung; keine neuen medizinischen Regeln ohne Evidenzprüfung. Tagesgrafik zeigt lokale Uhrzeit, nicht Modellzeit. Keine finale Freigabe.
+
+## AP-11 dev.4
+- Kombiniere nur die drei Solver-Ergebnisse mit höchstens acht expliziten Zeitmustern; kein globales Optimum. Je Tag gemeinsamer Einnahmezeitpunkt für die gewählten Stärken eines Wirkstoffs. Ranking: unbekannte Konflikte, absolute nominale Sollabweichung, vorhandene sekundäre Solverbewertung, Anzahl Einnahmezeitpunkte. Keine medizinische Freigabe.
+- Keine vorhandenen Ereignisse überschreiben; bei vorhandenem Wirkstoff in der Zielwoche wird abgelehnt. Keine Viertel oder Pausen im kombinierten Planer. Bestandsangaben werden aus dem Testbereich abgeleitet (konservativer Abzug vorhandener Ereignisse); keine physische Bestandsumbuchung.
+- Explizite Offset-Zeitpunkte, Montag als Wochenbeginn, keine automatische DST-Auflösung. Zeitcursor ist relativ zum Start des jeweiligen Forschungslaufs; keine absolute Zeitgleichheit verschiedener Läufe behauptet.

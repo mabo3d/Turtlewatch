@@ -85,3 +85,6 @@ Nur künstliche Testdaten. Einnahmeereignisse, Konfliktprüfung, Revisionen, beg
 
 ### V0.10.0-dev.3 – AP-11 Forschungszwischenstand
 Lokale Tages- und Wochensummen sowie grafische Tageszeitachsen. Die Planung verhindert Datumswechsel durch reine Zeitoptimierung und prüft Teilungsquellen. Keine medizinische Freigabe; ausschließlich künstliche Daten. Details und verbleibende Aufgaben siehe `docs/Einnahmeplanung_AP11.md`, Testprotokoll `docs/Testprotokoll_AP11_dev3.txt`.
+
+### V0.10.0-dev.4 – AP-11 Forschungszwischenstand
+Gemeinsame Mengen-/Zeitkandidatensuche, siebentägige Wochenansicht, automatische Konfliktprüfung und Forschungswiedergabe mit gemeinsamem relativem Zeitcursor. Keine medizinische Freigabe. Details: docs/Einnahmeplanung_AP11.md und docs/Testprotokoll_AP11_dev4.txt.
