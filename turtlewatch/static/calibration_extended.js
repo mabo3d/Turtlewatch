@@ -62,7 +62,7 @@ export function calibrationUI(api){
   const id=spec.id;let data=null,view=null,seek=null,generation=0,busy=false;
   function clear(controls=true){generation++;data=null;view=null;seek=null;$(`${id}-chart`).replaceChildren();$(`${id}-info`).textContent='';$(`${id}-detail`).textContent='';if(controls){$(`${id}-runs`).replaceChildren();spec.clear?.();}}
   function update(h){if(!data)return;const hour=Math.max(0,Math.min(view.times.at(-1),h)),i=seek(hour);$(`${id}-time`).value=hour;$(`${id}-info`).textContent=`Modellzeit ${number(hour)} h · Ausgabepunkt ${number(view.times[i])} h · ${view.labels.map((n,k)=>`${n}: ${number(view.values[i][k])}`).join(' · ')} · keine persönliche Prognose` ;}
-  function adopt(d){data=d;view=spec.view(d);seek=chart($(`${id}-chart`),view);$(`${id}-time`).max=view.times.at(-1);$(`${id}-detail`).textContent=spec.summary(d);update(sharedCursor.position());}
+  function adopt(d){data=d;view=spec.view(d);seek=chart($(`${id}-chart`),view);$(`${id}-time`).max=view.times.at(-1);$(`${id}-detail`).textContent=spec.summary(d);update(sharedCursor.position(id));}
   sharedCursor.register(id,{pause:()=>{},seek:update});
   function setBusy(v){busy=v;for(const suffix of ['run','list','load'])$(`${id}-${suffix}`).disabled=v;}
   async function list(c,g,selected){const rows=await api(`research/${spec.route}/${c.workspace_id}/${c.revision}`);if(g!==generation)return;$(`${id}-runs`).replaceChildren(...rows.map(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.created_at+' · '+r.id.slice(0,8);return o;}));if(selected)$(`${id}-runs`).value=selected;}
@@ -73,10 +73,12 @@ export function calibrationUI(api){
   for(const control of spec.controls||[])$(control).addEventListener('change',()=>clear(false));
   for(const control of ['sim-workspace','sim-toggle'])$(control).addEventListener('change',()=>clear());
   for(const control of ['sim-save','sim-restore','sim-create'])$(control).addEventListener('click',()=>clear());
+  for(const evt of ['tw-planning-revision','tw-simulator-revision'])document.addEventListener(evt,e=>{if(e.detail.wid===$('sim-workspace').value)clear();});
  }
  let auditGeneration=0;
  function invalidateAudit(){auditGeneration++;$('chem-audit-info').textContent='';$('chem-confirm').checked=false;}
  for(const id of ['chem-variant','sim-workspace','sim-toggle'])$(id).addEventListener('change',invalidateAudit);
  for(const id of ['sim-save','sim-restore','sim-create'])$(id).addEventListener('click',invalidateAudit);
+ for(const evt of ['tw-planning-revision','tw-simulator-revision'])document.addEventListener(evt,e=>{if(e.detail.wid===$('sim-workspace').value)invalidateAudit();});
  $('chem-audit').onclick=async()=>{const g=++auditGeneration;try{const c=await context(),a=await api(`research/equivalence-audit/${c.workspace_id}/${c.revision}`,{synthetic:true,variant:Number($('chem-variant').value)});if(g===auditGeneration)$('chem-audit-info').textContent=describeAudit(a);}catch(e){if(g===auditGeneration)$('chem-audit-info').textContent=e.message;}};
 }

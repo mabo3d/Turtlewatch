@@ -1,5 +1,6 @@
 """AP11 synthetic-only scheduling foundation; no clinical clearance."""
 from datetime import datetime, timezone, timedelta, date
+from collections import Counter
 from itertools import product as combinations
 from math import prod
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -28,7 +29,7 @@ class Event(Strict):
     at: str = Field(max_length=40)
     product_id: str | None = None
     half_units: StrictInt | None = Field(default=None,ge=1,le=200)
-    locked: bool = True
+    locked: StrictBool = True
     @model_validator(mode='after')
     def check(self):
         if self.kind=='medication' and (not self.product_id or self.half_units is None): raise ValueError('Präparat und Halb-Einheiten erforderlich')
@@ -49,6 +50,27 @@ def instant(s,zone):
         if local.replace(tzinfo=None)!=d.replace(tzinfo=None) or local.utcoffset()!=d.utcoffset(): raise ValueError()
         return d.astimezone(timezone.utc)
     except (ValueError, OverflowError): raise HTTPException(422,'Zeitpunkt benötigt gültigen lokalen UTC-Offset; Sommerzeit prüfen')
+
+def protect_locked_events(previous, incoming):
+    """Preserve locked explicit events across revisions, including multiplicity.
+
+    Unlocking the identical event is permitted; moving, changing or removing it
+    requires a subsequent revision. Reordering and equivalent ISO formatting
+    do not change identity. No clinical approval follows from unlocking.
+    """
+    locked = [Event.model_validate(e) for e in previous['events'] if e.get('locked', True)]
+    if not locked:
+        return
+    if previous['timezone'] != incoming.timezone:
+        raise HTTPException(409, 'Zeitzone gesperrter Ereignisse nicht ändern')
+    zone = ZoneInfo(incoming.timezone)
+    def key(e):
+        return (e.kind, instant(e.at, zone), e.product_id, e.half_units)
+    required = Counter(key(e) for e in locked)
+    available = Counter(key(e) for e in incoming.events)
+    if required - available:
+        raise HTTPException(409, 'Gesperrtes Ereignis zuerst unverändert entsperren und speichern')
+
 
 def evaluate(db,sid,body):
     try: zone=ZoneInfo(body.timezone)
@@ -340,6 +362,9 @@ def router(path):
             db.execute('BEGIN IMMEDIATE'); scope(db,'simulations',sid)
             pid=body.plan_id or str(uuid4()); rev=db.execute('SELECT max(revision) FROM planning_revision WHERE scope_id=? AND plan_id=?',(sid,pid)).fetchone()[0] or 0
             if rev!=body.revision or (body.plan_id and rev==0): raise HTTPException(409,'Revision stimmt nicht')
+            if rev:
+                previous=db.execute('SELECT payload FROM planning_revision WHERE scope_id=? AND plan_id=? AND revision=?',(sid,pid,rev)).fetchone()
+                protect_locked_events(json.loads(previous['payload']),body)
             result=evaluate(db,sid,body); eid=str(uuid4())
             db.execute('INSERT INTO planning_revision VALUES (?,?,?,?,?,?,?)',(eid,sid,pid,rev+1,body.model_dump_json(),json.dumps(result,ensure_ascii=False),now()))
             return dict(id=eid,plan_id=pid,revision=rev+1,result=result)
@@ -377,6 +402,11 @@ def router(path):
             scope(db,'simulations',body.scope_id)
             baseline=db.execute('SELECT baseline_id FROM health_scope WHERE id=?',(body.scope_id,)).fetchone()[0]
             if baseline!=w['baseline_id']: raise HTTPException(422,'Ausgangsakte stimmt nicht überein')
+            previous=old['payload'].get('planning')
+            if previous:
+                if previous['scope_id']!=body.scope_id and any(e.get('locked',True) for e in previous['search']['events']):
+                    raise HTTPException(409,'Testbereich gesperrter Ereignisse nicht ändern')
+                protect_locked_events(previous['search'],body.search)
             result=multi_variants(db,body.scope_id,body.search)
             payload=old['payload']|{'planning':{'scope_id':body.scope_id,'search':body.search.model_dump(mode='json'),'result':result,'selected':None}}
             payload.pop('planning_invalidated',None)

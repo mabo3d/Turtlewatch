@@ -33,8 +33,8 @@ def test_scope_and_synthetic(setup):
 def test_invalid_amount(setup,extra):
     c,p,r,s=setup; assert c.post(url(s),json=body(event(**extra))).status_code==422
 def test_revisions(setup):
-    c,p,r,s=setup; a=c.post(url(s,'save'),json=body(event())).json(); assert a['revision']==1
-    b=body(event(half_units=2),plan_id=a['plan_id'],revision=1); assert c.post(url(s,'save'),json=b).json()['revision']==2; assert c.post(url(s,'save'),json=b).status_code==409
+    c,p,r,s=setup; a=c.post(url(s,'save'),json=body(event(locked=False))).json(); assert a['revision']==1
+    b=body(event(half_units=2,locked=False),plan_id=a['plan_id'],revision=1); assert c.post(url(s,'save'),json=b).json()['revision']==2; assert c.post(url(s,'save'),json=b).status_code==409
     h=c.get(url(s,'history')).json(); assert len(h)==2 and h[0]['payload']['events'][0]['half_units']==1
     with connection(p) as db: assert db.execute('select count(*) from med_entry').fetchone()[0]==0
 
@@ -265,3 +265,36 @@ def test_conditioned_joint_solver_counts_unknown_and_keeps_context(setup):
     assert result['variants'][0]['weekly_nominal_ug']['2026-12-14']['t4']=='350.0'
     assert any(e['kind']=='calcium_citrate' for e in result['variants'][0]['events'])
     assert not any(x['severity'] in ('hard','evidence') for x in result['variants'][0]['conflicts'])
+
+
+def test_persisted_event_lock_requires_separate_unlock_revision(setup):
+    c,p,r,s=setup; u=url(s,'save')
+    first=c.post(u,json=body(event(),event('meal','2026-12-14T12:00:00+01:00',locked=False))).json()
+    def save(events,rev=1,**kw):
+        return c.post(u,json=body(*events,plan_id=first['plan_id'],revision=rev,**kw))
+    for replacement in [event(half_units=2,locked=False),event(at='2026-12-14T09:00:00+01:00',locked=False)]:
+        assert save([replacement]).status_code==409
+    assert save([event('meal','2026-12-14T12:00:00+01:00')]).status_code==409
+    assert save([event(at='2026-12-14T07:00:00+00:00',locked=False)],timezone='UTC').status_code==409
+    assert save([event(at='2026-12-14T08:00:00+01:00',locked=False)]).status_code==201
+    assert save([event(half_units=2,locked=False)],rev=2).status_code==201
+    history=c.get(url(s,'history')).json();assert len(history)==3 and history[0]['payload']['events'][0]['locked'] is True
+    assert history[0]['payload']['events'][0]['half_units']==1
+
+
+def test_workspace_search_preserves_locked_explicit_events(setup):
+    c,p,r,s=setup; w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-event-lock','baseline_id':r}).json()['id']
+    u=f'/api/v1/planning/workspaces/{w}/save-search'; b=multi_body(); b['events']=[event('sleep','2026-12-14T23:00:00+01:00')]
+    def save(rev,events):
+        return c.post(u,json={'synthetic':True,'expected_revision':rev,'scope_id':s,'search':b|{'events':events}})
+    assert save(0,b['events']).status_code==200
+    assert save(1,[]).status_code==409
+    assert save(1,[event('sleep','2026-12-14T22:00:00+01:00',locked=False)]).status_code==409
+    assert save(1,[b['events'][0]|{'locked':False}]).status_code==200
+    assert save(2,[]).status_code==200
+    assert c.get(f'/api/v1/simulator/workspaces/{w}/revisions').json()[-2]['payload']['planning']['search']['events'][0]['locked'] is True
+
+
+def test_lock_field_rejects_non_boolean(setup):
+    c,p,r,s=setup
+    assert c.post(url(s),json=body(event(locked='false'))).status_code==422

@@ -41,3 +41,17 @@ test('manual editing promotes only the affected generated row and preserves loca
  const r=editDraftEvent(events,generated,0,'move','2026-12-14T07:00:00+01:00');assert.equal(r.generated.has(r.events[0]),false);assert.equal(r.generated.has(b),true);assert.equal(generated.size,2);
  const t=timeVariantProjection({events:[{...b,index:1},{...r.events[0],index:0}]},r.events,r.generated);assert.equal(t.generated.has(t.events[0]),true);assert.equal(t.generated.has(t.events[1]),false);
 });
+
+
+test('revision fence rejects delayed reads even after local context reset',async()=>{
+ const {createRevisionFence,revisionDecision}=await import('../turtlewatch/static/scenario_sync.js');
+ const fence=createRevisionFence(),w=(id,revision)=>({id,current:{revision}});
+ assert.equal(fence.accept('a',4),true);assert.equal(fence.accept('a',7),true);
+ assert.equal(fence.accept('a',6),false);assert.equal(fence.revision('a'),7);
+ assert.equal(fence.accept('b',1),true);assert.equal(fence.accept('a',7),true);
+ assert.equal(fence.accept('a',NaN),false);assert.equal(fence.accept('',1),false);
+ assert.equal(revisionDecision({id:'a',revision:7},false,w('a',7),'a'),'keep');
+ assert.equal(revisionDecision(null,true,w('a',7),'a'),'conflict');
+ assert.equal(revisionDecision(null,false,w('a',7),'a'),'restore');
+ assert.equal(revisionDecision(null,false,{id:'a',current:{revision:7,workspace_id:'b'}},'a'),'ignore');
+});

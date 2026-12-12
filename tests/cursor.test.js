@@ -24,3 +24,10 @@ test('absolute synchronization respects different UTC origins and excludes undat
  assert.throws(()=>c.setAnchor('a','2026-03-29T02:00:00'));
  c.setAnchor('a',null);c.seek('u',7);assert.equal(seen.a,7);
 });
+test('new undated views must use their participant position, not dated source hours',()=>{
+ const c=createCursor();for(const id of ['planning','sys','st','tl','cal','ref','chem'])c.register(id,{seek(){},pause(){}});
+ c.setAnchor('planning','2026-03-29T00:00:00Z');c.seek('planning',24);
+ assert.equal(c.position(),24);
+ for(const id of ['sys','st','tl','cal','ref','chem'])assert.equal(c.position(id),0);
+ c.seek('tl',7);for(const id of ['sys','st','tl','cal','ref','chem'])assert.equal(c.position(id),7);
+});

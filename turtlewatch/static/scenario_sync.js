@@ -1,12 +1,27 @@
 // UI projection of the single persisted medication state. No inferred dose/times.
 export function revisionDecision(token, dirty, incoming, wid){
- if(incoming?.id!==wid)return 'ignore';
+ if(incoming?.id!==wid||(incoming.current?.workspace_id!==undefined&&incoming.current.workspace_id!==wid))return 'ignore';
  const rev=incoming.current?.revision;
  if(!Number.isInteger(rev)||rev<0)return 'ignore';
  if(token?.id===wid&&rev<token.revision)return 'ignore';
- if(dirty)return token?.id===wid&&rev===token.revision?'keep':'conflict';
+ if(token?.id===wid&&rev===token.revision)return 'keep';
+ if(dirty)return 'conflict';
  return 'restore';
 }
+// A response from a slow request must never roll back an already observed
+// revision, even when an editor has cleared its local context token.
+export function createRevisionFence(){
+ const newest=new Map();
+ return {
+  accept(id,revision){
+   if(typeof id!=='string'||!id||!Number.isInteger(revision)||revision<0)return false;
+   if(newest.has(id)&&revision<newest.get(id))return false;
+   newest.set(id,revision);return true;
+  },
+  revision:id=>newest.get(id)??null
+ };
+}
+export const scenarioRevisions=createRevisionFence();
 export function medicationProjection(payload){
  const p=payload.planning;
  if(p){return {mode:'planning',requests:structuredClone(p.search.optimizers),selected:p.selected,scope_id:p.scope_id};}

@@ -7,6 +7,7 @@ def test_ui_assets(tmp_path):
         for name in ['overview','records','simulations','settings','controls']:
             assert f'data-page="{name}"' in html
         assert 'Nur künstliche Testdaten' in html
+        assert 'id="sim-reload"' in html
         for name in ['app.js','controls.js','state.js','style.css']:
             assert c.get('/static/'+name).status_code==200
-        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.11'
+        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.12'
