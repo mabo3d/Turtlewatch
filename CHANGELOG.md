@@ -330,3 +330,7 @@ Erweiterte nichtpersistente Testsuche für bis zu acht Wirkstoffgruppen; bestehe
 ## V0.10.0-dev.39 – Versionsregression
 - UI-Test und drei Browserprüfungen von veralteten Versionsliteralen befreit; API, OpenAPI und Browseranzeige werden konsistent geprüft.
 - 2 UI-Tests und 4 Strukturprüfungen bestanden; drei Browserskripte syntaktisch geprüft, nicht im Browser ausgeführt. Keine medizinischen Änderungen.
+
+## 0.10.0-dev.40
+- Editor prüft gespeicherte Wirkstoffgruppen vor dem Laden; nicht darstellbare Gruppen, Präparate und Teilungen werden ausdrücklich abgewiesen. Keine Erweiterung des medizinischen Katalogs.
+- JavaScript: 112/112 bestanden, einschließlich zwei neuer Grenztests. Acht Gruppen im Editor weiterhin offen.
