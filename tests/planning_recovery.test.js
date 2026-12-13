@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createDraftBackup} from '../turtlewatch/static/draft_backup.js';
+import {createDraftBackup,withDraftWriteLock} from '../turtlewatch/static/draft_backup.js';
 import {planningUI} from '../turtlewatch/static/planning.js';
 import {scenarioContextGuard,scenarioDrafts} from '../turtlewatch/static/scenario_sync.js';
 
@@ -38,16 +38,17 @@ test('planning restores both targets, time pattern and explicit event from a loc
  $('sim-toggle').checked=true;$('sim-workspace').value='plan-restart-a';$('pl-zone').value='Europe/Berlin';$('pl-period').value='day';$('pl-second-period').value='week';$('pl-pattern-mode').value='explicit';$('pl-search-mode').value='standard';$('level').value='2';
  const w={...makeWorkspace(4,'125.125'),id:'plan-restart-a'};w.current.workspace_id=w.id;
  const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
- const old=createDraftBackup(storage),ctx={id:w.id,revision:4};
+ let tail=Promise.resolve();const locks={request(_name,_opts,fn){const run=tail.then(fn);tail=run.catch(()=>{});return run;}};const client=()=>withDraftWriteLock(createDraftBackup(storage),()=>locks);
+ const old=client(),ctx={id:w.id,revision:4};
  const fields=Object.fromEntries(['pl-zone','pl-monday','pl-schedules','pl-search-mode','pl-pattern-mode','pl-times','pl-at','pl-kind','pl-product','pl-parts'].map(k=>[k,'']));
  Object.assign(fields,{'pl-zone':'Europe/Berlin','pl-monday':'2026-12-14','pl-search-mode':'extended','pl-pattern-mode':'daily','pl-kind':'coffee','pl-parts':'2'});
  const second={...request('7.125'),ingredient_id:'t3',period:'week',choices:[{product_id:'p3',denominator:2}]};
- old.save('planning',ctx,{scope:'scope-a',requests:[request('130.125'),second],events:[{kind:'coffee',at:'2026-12-14T08:00:00+01:00',locked:true}],generated:[],fields,checks:{'pl-auto-opt':false,'pl-unlock':false},hours:[],daily:[[8],[8],[8],[8],[8],[8],[8]],plan_id:null,revision:0});
+ await old.save('planning',ctx,{scope:'scope-a',requests:[request('130.125'),second],events:[{kind:'coffee',at:'2026-12-14T08:00:00+01:00',locked:true}],generated:[],fields,checks:{'pl-auto-opt':false,'pl-unlock':false},hours:[],daily:[[8],[8],[8],[8],[8],[8],[8]],plan_id:null,revision:0});
  let writes=0,pauseRead=false,finishRead;const api=async(url,body)=>{if(body!==undefined){if(url.endsWith('/evaluate'))return {conflicts:[]};writes++;throw Error('Unexpected mutation');}if(url==='health/simulations')return [{id:'scope-a',label:'A',baseline_id:'base-a'}];if(url==='medications/catalog')return [product('p4','t4'),product('p3','t3')];if(url.endsWith('/plan-restart-a')){if(pauseRead)await new Promise(resolve=>{finishRead=resolve;});return structuredClone(w);}throw Error(url);};
  try{
-  const load=planningUI(api,createDraftBackup(storage));await load();assert.equal($('pl-target').value,'125.125');assert.match($('pl-backup-status').textContent,/Basisrevision 4/);assert.equal(old.read('planning',ctx.id).data.requests[0].target,'130.125');
+  const load=planningUI(api,client());await load();assert.equal($('pl-target').value,'125.125');assert.match($('pl-backup-status').textContent,/Basisrevision 4/);assert.equal(old.read('planning',ctx.id).data.requests[0].target,'130.125');
   await $('pl-backup-load').onclick();assert.equal($('pl-target').value,'130.125');assert.equal($('pl-second-target').value,'7.125');assert.equal($('pl-pattern-mode').value,'daily');assert.equal($('pl-monday').value,'2026-12-14');assert.equal($('pl-events').children.length,1);assert.match($('pl-events').children[0].textContent,/coffee/);assert.match($('pl-backup-status').textContent,/wiederhergestellt/);assert.equal(old.read('planning',ctx.id).data.daily[0][0],8);assert.equal(writes,0);
-  $('pl-new').onclick();assert.equal(old.read('planning',ctx.id),null);assert.equal(writes,0);
-  pauseRead=true;const pending=$('pl-work-load').onclick();old.save('planning',ctx,{newer:true});finishRead();await pending;assert.deepEqual(old.read('planning',ctx.id).data,{newer:true});assert.match($('pl-backup-status').textContent,/zwischenzeitlich geändert/);assert.equal(writes,0);
+  await $('pl-new').onclick();assert.equal(old.read('planning',ctx.id),null);assert.equal(writes,0);
+  pauseRead=true;const pending=$('pl-work-load').onclick();await old.save('planning',ctx,{newer:true});finishRead();await pending;assert.deepEqual(old.read('planning',ctx.id).data,{newer:true});assert.match($('pl-backup-status').textContent,/zwischenzeitlich geändert/);assert.equal(writes,0);
  }finally{scenarioDrafts.clear('planning');globalThis.document=oldDoc;}
 });

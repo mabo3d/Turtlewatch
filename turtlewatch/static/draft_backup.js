@@ -58,13 +58,43 @@ export function createDraftBackup(storage,events=null,matchesArea=()=>true){
    if(!old||JSON.stringify(old)!==JSON.stringify(record))throw Error('Lokale Sicherung wurde zwischenzeitlich geändert.');
    const next=encode(editor,context,data);storage.setItem(k,next);owned.set(k,next);observed.set(k,next);
   },
-  discard(editor,id){const k=key(editor,id),raw=storage.getItem(k);if(raw!==null&&raw!==observed.get(k)&&raw!==owned.get(k))throw Error('Lokale Sicherung wurde zwischenzeitlich geändert – zuerst prüfen.');if(raw!==null)storage.removeItem(k);owned.delete(k);observed.set(k,null);},
+  prepareExplicitDiscard(editor,id){
+   const k=key(editor,id),raw=storage.getItem(k);
+   if(raw!==null&&raw!==observed.get(k)&&raw!==owned.get(k))throw Error('Lokale Sicherung wurde zwischenzeitlich geändert – zuerst prüfen.');
+   return ()=>{if(storage.getItem(k)!==raw)throw Error('Lokale Sicherung wurde zwischenzeitlich geändert – zuerst prüfen.');if(raw!==null)storage.removeItem(k);owned.delete(k);observed.set(k,null);};
+  },
+  discard(editor,id){this.prepareExplicitDiscard(editor,id)();},
   // A successful explicit server save may remove only the backup last written
   // or recovered by this editor, never another tab's newer backup.
   discardOwned(editor,id){const k=key(editor,id),raw=storage.getItem(k);if(raw!==null&&owned.get(k)===raw){storage.removeItem(k);observed.set(k,null);}owned.delete(k);}
  };
 }
+// All mutating browser operations use the same origin-wide exclusive Web Lock.
+// A synchronous storage read/check/write runs entirely inside the lock callback.
+// Older clients which do not use this protocol must not run concurrently.
+export function withDraftWriteLock(backup,getLocks=()=>globalThis.navigator?.locks){
+ function write(fn){
+  const locks=getLocks();
+  if(!locks?.request)throw Error('Sichere lokale Speicherung nicht verfügbar (Web Locks erforderlich). Entwurf im Editor erhalten; ausdrücklich als Serverrevision speichern.');
+  return locks.request('turtlewatch:test-draft:v1:write',{mode:'exclusive'},fn);
+ }
+ return {read:backup.read,watch:backup.watch,restore:backup.restore,canWrite:()=>!!getLocks()?.request,
+  save(editor,context,data){const c=structuredClone(context),d=structuredClone(data);return write(()=>backup.save(editor,c,d));},
+  rebase(editor,record,context,data){const r=structuredClone(record),c=structuredClone(context),d=structuredClone(data);return write(()=>backup.rebase(editor,r,c,d));},
+  prepareDiscard(editor,id){const discard=backup.prepareDiscard(editor,id);return ()=>write(discard);},
+  discard(editor,id){const discard=backup.prepareExplicitDiscard(editor,id);return write(discard);},
+  discardOwned(editor,id){return write(()=>backup.discardOwned(editor,id));}
+ };
+}
 const browserStorage={getItem:k=>globalThis.localStorage.getItem(k),setItem:(k,v)=>globalThis.localStorage.setItem(k,v),removeItem:k=>globalThis.localStorage.removeItem(k)};
-export const draftBackup=createDraftBackup(browserStorage,globalThis,e=>{try{return e.storageArea===globalThis.localStorage;}catch{return false;}});
+export const draftBackup=withDraftWriteLock(createDraftBackup(browserStorage,globalThis,e=>{try{return e.storageArea===globalThis.localStorage;}catch{return false;}}));
 // Keep recovery status separate from calculation status and server persistence.
-export function backupStatus(out,fn){try{const message=fn();out.textContent=message||'';return true;}catch(e){out.textContent='Lokale Zwischensicherung: '+e.message;return false;}}
+// A newer status supersedes an older asynchronous completion.
+const statusSequence=new WeakMap();
+export function afterMutation(result,next){return result?.then?result.then(next):next();}
+export function backupStatus(out,fn){
+ const seq=(statusSequence.get(out)||0)+1;statusSequence.set(out,seq);
+ const show=message=>{if(statusSequence.get(out)===seq)out.textContent=message||'';return true;};
+ const fail=e=>{if(statusSequence.get(out)===seq)out.textContent='Lokale Zwischensicherung: '+e.message;return false;};
+ try{const message=fn();if(message?.then){out.textContent='Lokale Zwischensicherung: Schreibvorgang ausstehend …';return message.then(show,fail);}return show(message);}catch(e){return fail(e);}
+}

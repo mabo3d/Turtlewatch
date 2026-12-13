@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.31 – AP-11 (Entwicklungsstand)
+# Turtlewatch V0.10.0-dev.32 – AP-11 (Entwicklungsstand)
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 ## Start (Linux / Raspberry Pi OS als noch ungetestetes Ziel)
@@ -249,3 +249,10 @@ Lokale Testsicherungen erhalten pro Schreibvorgang eine eindeutige Schreib-ID. I
 
 ## V0.10.0-dev.31 – Wiederherstellungsvalidierung
 Lokale Sicherungen werden vor Erwerb der Schreib-/Löschberechtigung auf Kompatibilität geprüft. Eine zwischenzeitlich geänderte Sicherung wird nicht übernommen. Keine atomare tabübergreifende Transaktion; nur künstliche Testdaten. AP-11 bleibt offen.
+
+## V0.10.0-dev.32 – Tabübergreifend serialisierte Entwurfsspeicherung
+Alle lokalen Schreib-, Abgleich- und Löschvorgänge von Simulator und Einnahmeplanung werden über dieselbe exklusive Web-Lock-Sperre koordiniert. Vergleich und Mutation des einzelnen localStorage-Datensatzes finden in einem synchronen Sperrabschnitt statt. Änderungen werden vor dem Einreihen kopiert; verzögerte Schreib- und Löschvorgänge prüfen erneut die konkrete Sicherung. Bestehende Sicherungen bleiben im bisherigen Format lesbar. Keine zusätzliche Datenbank oder Migration. Die Oberfläche zeigt wartende, erfolgreiche und abgelehnte Schreibvorgänge getrennt an; eine Wiederherstellung erzeugt keinen unnötigen erneuten Schreibvorgang.
+
+Voraussetzung für die automatische lokale Sicherung: ein Browser mit Web Locks in einem sicheren Kontext (z. B. lokal über `http://127.0.0.1` oder HTTPS). Ohne diese Möglichkeit werden lokale Mutationen ausdrücklich verweigert; vorhandene Sicherungen bleiben lesbar und die explizite Serverrevision bleibt verfügbar. Vor einem Versionswechsel sämtliche älteren Tabs schließen/neu laden, da alte Versionen die Sperre nicht verwenden. Die Sperre gilt zwischen kooperierenden Tabs desselben Ursprungs und derselben Speicherpartition, nicht über Browserprofile, Geräte, manuelle Speicheränderungen oder ältere Clients hinweg. Keine atomare gemeinsame Transaktion zwischen Browser und SQLite, kein Schutz vor Löschen des Browserprofils. Unverschlüsselte lokale Sicherung weiterhin ausschließlich für künstliche Testdaten.
+
+Automatisiert geprüft: 107 JavaScript-, 107 ausgewählte Python- und 4 Strukturprüfungen. Echter Zwei-Tab-Test `PYTHONPATH=. python tests/browser_draft_lock.py` bei Navigation administrativ blockiert. Vollständige Python-Gesamtregression, praktische Browser-/Mobil-/ARM-Abnahme sowie weitere verbindliche AP-11-Funktionskriterien offen. Medizinische Freigabesperren unverändert; AP-11 nicht abgeschlossen. Siehe `docs/Testprotokoll_AP11_dev32.txt`.

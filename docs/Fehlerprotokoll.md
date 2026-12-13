@@ -287,3 +287,8 @@ Identischer Inhalt einer Neusicherung konnte mit altem Besitz verwechselt werden
 
 ### dev.31 – Berechtigung bei fehlgeschlagener Wiederherstellung
 Vorher konnte restore() bereits vor der fachlichen Entwurfsvalidierung Schreib-/Löschberechtigung erwerben. Behoben durch Validierungs-Callback vor Erwerb und erneuten Rohwertvergleich. Zwei gezielte Regressionstests bestanden. Kein Ersatz für atomare Speichertransaktionen.
+
+## dev.32 – Race zwischen Vergleich und Mutation
+- Konkurrenzlücke in lokaler Sicherung durch gemeinsame exklusive Web-Lock-Koordination geschlossen (für kooperierende Clients). Fehlende oder verweigerte Sperre blockiert lokale Mutation sichtbar. Explizite Löschung prüft den bei der Anforderung erfassten Datensatz auch nach Lock-Wartezeit erneut.
+- Erste Integration: 98/101 JS bestanden, drei Controllerprüfungen fehlgeschlagen (Status durch verschachtelte Neusicherung überschrieben, Darstellung nach asynchroner Löschung zu früh geprüft). Wiederherstellung ohne unnötige Neusicherung und Aktualisierung erst nach Abschluss korrigiert; anschließend gesamte JS-Suite mit neuen Tests 107/107 bestanden.
+- Streaming-Ausführung der Python-Suite durch `StreamingExecNotEnabledContainerError` verweigert; nicht als Testlauf gewertet. Drei getrennte Gruppen vollständig bestanden (66 + 30 + 11 Python). Vollständige Python-Regression offen. Realer Zwei-Tab-Chromium-Test bei Seitenaufruf `net::ERR_BLOCKED_BY_ADMINISTRATOR`; keine Umgehung, keine praktische Abnahme.

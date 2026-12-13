@@ -287,3 +287,8 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 ## V0.10.0-dev.31
 - Wiederherstellungsvalidierung vor Erwerb lokaler Sicherungsberechtigung in beiden Editoren; erneuter Vergleich des gespeicherten Rohwerts.
 - Zwei zusätzliche JavaScript-Regressionstests. 101 JavaScript-, 66 Python- und 4 Strukturprüfungen bestanden; keine vollständige Python- oder Geräteabnahme.
+
+## V0.10.0-dev.32 – AP-11 (Abschlussblock Datensicherheit)
+- Exklusive originweite Web-Lock-Koordination aller lokalen Entwurfsmutationen; Snapshot vor Wartezeit, exakte Prüfung vor Mutation, explizite Fehleranzeige ohne ungeschützten Fallback.
+- Simulator und Einnahmeplanung warten bei Abgleich, explizitem Verwerfen und Server-Save-Bereinigung auf die Sperroperation; Status unterscheidet wartende und abgeschlossene Schreibvorgänge. Keine Neusicherung bloß durch Wiederherstellung. Unverändertes Sicherungsformat und Schema V7.
+- Sechs neue JS-Tests, zwei bestehende Controller-Tests auf asynchronen Adapter umgestellt; 107 JS, 107 gezielte Python, 4 Struktur bestanden. Realer Zwei-Tab-Browsertest neu, Navigation administrativ gesperrt. Keine vollständige Python-/Geräteabnahme. Ausschließlich künstliche Daten, unveränderte medizinische Regeln und Freigabesperren.

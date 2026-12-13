@@ -237,3 +237,6 @@ Schreibidentität pro Sicherung statt Vergleich ausschließlich nach Nutzdaten. 
 
 ### dev.31 – Validierung vor Sicherungsübernahme
 Bestehende synchrone Sicherungs-API bleibt erhalten; Kompatibilitätsprüfung wird vor Besitzübernahme ausgeführt. Keine neue Datenbank oder medizinische Regel. Atomare tabübergreifende Speicherung bleibt separat offen.
+
+## dev.32 – Exklusive Web-Lock-Koordination
+Statt paralleler Speicherdatenbank oder Formatmigration wird der vorhandene lokale Datensatz durch einen gemeinsamen exklusiven Browser-Lock geschützt. Der bisherige Vergleich der exakten Sicherung bleibt Bestandteil des Sperrabschnitts, nicht Ersatz dafür. Read-only-Prüfung und Übernahme von Besitzinformationen mutieren keine Daten; jede folgende Mutation prüft erneut innerhalb der Sperre. Expliziter Abgleich und Löschung werden asynchron abgeschlossen; Eingaben vor Warteschlange kopieren. Browser ohne Web Locks dürfen nicht ungeschützt schreiben. Bisherige Daten und Server-Save bleiben verfügbar. Geltungsbereich: kooperierende Tabs desselben Origins/Storage-Partitionskontexts; keine Behauptung einer gemeinsamen Browser-/SQLite-Transaktion oder einer praktischen Browserabnahme.
