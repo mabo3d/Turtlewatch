@@ -8,6 +8,9 @@ def test_ui_assets(tmp_path):
             assert f'data-page="{name}"' in html
         assert 'Nur künstliche Testdaten' in html
         assert 'id="sim-reload"' in html
+        for control in ('pl-review-panel','pl-review-decision','pl-review-source','pl-review-date','pl-review-reason','pl-review-save','pl-review-history'):
+            assert f'id="{control}"' in html
+        assert 'keine tatsächliche ärztliche bestätigung' in html.lower()
         for name in ['app.js','controls.js','state.js','style.css']:
             assert c.get('/static/'+name).status_code==200
-        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.12'
+        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.13'

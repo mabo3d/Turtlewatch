@@ -100,3 +100,14 @@ export function renderVariantComparison(root,variants,level=2){
   root.append(detail);
  }
 }
+
+// Separate factual assessment dimensions from a synthetic recorded decision.
+export function reviewExplanation(review,level=2){
+ const l=[1,2,3].includes(level)?level-1:1;
+ const warning='Nur künstliche Dokumentation · keine medizinische Freigabe · keine verifizierte ärztliche Bestätigung';
+ if(!review)return `${['Noch keine Test-Bewertung','Keine aktuelle Bewertungsrevision','Keine revisionsgebundene Test-Bewertung'][l]} · ${warning}`;
+ const decisions={medical_unreviewed:'Medizinisch ungeprüft',not_evaluable:'Nicht ausreichend bewertbar',rejected:'Abgelehnt (Test)',simulated_physician_confirmation:'Fiktive ärztliche Bestätigung (Test)'};
+ const math=review.mathematical_status==='candidate_in_limited_search'?['Rechnerischer Kandidat im geprüften Suchraum','Mathematischer Kandidat im begrenzten Suchraum','Kandidat im begrenzten diskreten Suchraum'][l]:review.mathematical_status==='screened_only'?['Rechnerisch geprüft, nicht optimiert','Ereignisprüfung ohne Optimierungsnachweis','Regelprüfung ohne Optimierungsnachweis'][l]:'Rechnerischer Konflikt oder ungeklärter Rechenstatus';
+ const science=['Nur teilweise geprüft','Wissenschaftliche Konfliktprüfung unvollständig','Partielle evidenzbasierte Regelprüfung'][l];
+ return `${decisions[review.decision]||'Nicht ausreichend bewertbar'} · ${math} · ${science} · Revision ${review.subject_revision}${review.variant==null?' · Einzelplan':' · Variante '+(Number(review.variant)+1)} · ${review.source_ref} · ${review.documented_on} · ${review.reason} · ${warning}`;
+}

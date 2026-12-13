@@ -33,3 +33,14 @@ test('variant comparison preserves numeric values and distinguishes unknown from
  assert.deepEqual(sets[1].find(r=>r.label==='p – Verbrauch (Halb-Einheiten)').values,[7,null]);
  assert.equal(sets[1].length,15);
 });
+import {reviewExplanation} from '../turtlewatch/static/planning_calendar.js';
+test('synthetic review always preserves provenance and safety statement across language levels',()=>{
+ const record={decision:'simulated_physician_confirmation',mathematical_status:'candidate_in_limited_search',subject_revision:4,variant:0,source_ref:'TEST-document',documented_on:'2026-12-14',reason:'Testbeleg'};
+ const results=[1,2,3].map(l=>reviewExplanation(record,l));assert.equal(new Set(results).size,3);
+ for(const text of results){assert.match(text,/Fiktive ärztliche Bestätigung \(Test\)/);assert.match(text,/Revision 4 · Variante 1 · TEST-document · 2026-12-14/);assert.match(text,/keine medizinische Freigabe/);assert.match(text,/keine verifizierte ärztliche Bestätigung/);}
+ assert.match(reviewExplanation(null,1),/Noch keine Test-Bewertung/);
+});
+test('standalone review does not invent an optimized variant or claim clearance',()=>{
+ const s=reviewExplanation({decision:'rejected',mathematical_status:'screened_only',subject_revision:1,variant:null,source_ref:'TEST-plan',documented_on:'2026-12-14',reason:'Konflikt'},3);
+ assert.match(s,/Einzelplan/);assert.match(s,/Regelprüfung ohne Optimierungsnachweis/);assert.doesNotMatch(s,/Variante 1/);assert.match(s,/keine medizinische Freigabe/);
+});

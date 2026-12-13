@@ -93,3 +93,26 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Vollständige Regression in neun Python-Gruppen: 198/198 Python, 28/28 JavaScript, 4/4 Projektstruktur, zusammen 230 bestandene Einzelprüfungen. Nach abschließender reiner Frontend-Korrektur wurden die gesamte JS-Suite und der Python-UI-Asset-Test erneut bestanden; Wiederholungen nicht zusätzlich gezählt. Testprotokoll: `docs/Testprotokoll_AP11_dev12.txt`.
 - Keine neue Browserausführung in diesem Schritt: Die zuletzt dokumentierte administrative Navigationssperre ist nicht nachweislich behoben. Kein Umgehen der Sperre. Browser-, Mobil- und ARM-Abnahme weiterhin offen. JS-Unit-Tests und Asset-Tests sind kein Ersatz für End-to-End-Abnahme. Keine neuen medizinischen Quellen oder Wirkungsparameter.
 - Offen: vollständige bidirektionale Live-Synchronisierung, absolute Ankopplung weiterer tatsächlich datierter Forschungsmodelle, gemeinsame Optimierung über die begrenzten Kandidatenräume hinaus, vollständige medizinische Regelbasis und Freigabeworkflow, alle Verständlichkeitsstufen, End-to-End-Abnahme. Wissenschaftliche Aufgaben AP-10.1–10.9 und medizinische Freigabesperren bleiben unverändert. Kein finaler Tag v0.10.0.
+
+## V0.10.0-dev.13: revisionsgebundener Bewertungsworkflow (synthetisch)
+
+### Schnittstellen
+- `POST /api/v1/planning/workspaces/{wid}/review`: aktuelle gespeicherte ausgewählte gemeinsame Variante bewerten. Erwartete Szenariorevision muss aktuell sein. Erzeugt neue Szenariorevision mit `payload.planning_review`.
+- `GET /api/v1/planning/workspaces/{wid}/reviews`: historische Bewertungsrevisionen des Szenarios, neueste zuerst.
+- `POST /api/v1/planning/simulations/{sid}/plans/{pid}/review`: aktuellen gespeicherten Einzelplan bewerten. Erzeugt neue Planrevision mit `result.planning_review`; Ereignisse bleiben identisch.
+- `GET /api/v1/planning/simulations/{sid}/plans/{pid}/reviews`: historische Bewertungen genau dieses Einzelplans innerhalb des synthetischen Testbereichs.
+
+POST-Body (Beispiel ausschließlich für künstliche Testdaten):
+
+```json
+{"synthetic":true,"expected_revision":2,"decision":"rejected","source_ref":"TEST-Beleg-01","documented_on":"2026-12-14","reason":"Künstlicher Prüfbefund"}
+```
+
+Entscheidungen: `medical_unreviewed`, `not_evaluable`, `rejected`, `simulated_physician_confirmation`. `source_ref` muss TEST- Präfix und ausschließlich Buchstaben/Ziffern/Unterstrich/Bindestrich haben; ein gültiges ISO-Kalenderdatum und eine nichtleere Begründung sind Pflicht. Keine personenbezogenen Daten eingeben. Keine tatsächliche Arztidentität, Signatur, fachliche Bestätigung oder medizinische Freigabe. HTTP 404 für unbekannte/fremde Testpläne; 409 für veraltete Revisionen; 422 für ungültige Daten oder nicht zulässige fiktive Bestätigung.
+
+Die Prüfung bewertet den gespeicherten Plan erneut anhand aktueller Prüfregeln und dokumentiert ursprüngliche und aktuelle Regelversion, aktuelle Konflikte einschließlich Quellen, mathematischen Prüfstatus, hypothetischen Status, Entscheidung, Herkunft, Dokument-/Erfassungszeit, Bezugsrevision, gegebenenfalls Variante und Inhalts-Hash. Die vorhandenen gespeicherten Auswertungen bleiben historisch erhalten. Keine Umdeutung fehlender Konflikte in klinische Sicherheit. Eine fiktive Bestätigung ist bei harten, evidenzbasierten oder ungeklärten Konflikten der gespeicherten oder aktuellen Prüfung, fehlenden Medikamentenereignissen oder veränderten nominalen Summen nicht zulässig. Keine Modellparameter, Prognosen oder Therapieänderungen. `clinical_ready=false`, `forecast_ready=false`, `physician_verified=false`, `approval=not_evaluable` bleiben unveränderlich.
+
+### Bedienung
+Einen Einzelplan speichern oder in der Historie seine neueste Revision laden; alternativ eine gemeinsame Variante im globalen Szenario speichern und auswählen. Das aufklappbare Bewertungsformular zeigt den geladenen Bezugsstand. Testentscheidung, künstlicher Beleg, Datum und Begründung eingeben, Bewertung als neue Revision speichern. Die Historie zeigt ältere Bewertungen getrennt. Lokale Entwurfsänderungen invalidieren die aktuelle Bewertungsansicht; veraltete Speicheranforderungen werden serverseitig abgelehnt. Neue Revisionen (inkl. Variantenwechsel und Wiederherstellung) übernehmen keine frühere Bewertung. Die drei Verständlichkeitsstufen ändern nur die Darstellung. Globale Moduswechsel/Restore mit gesperrten expliziten Planungsereignissen bleiben blockiert, bis diese unverändert separat entsperrt wurden.
+
+Technischer Teilworkflow implementiert, API-/Unit-/Asset-Prüfungen bestanden; echter Browsertest administrativ blockiert. Reale ärztliche Bestätigung und medizinische Freigabe sind nicht implementiert/freigegeben. Keine neue medizinische Literatur oder quantitative Wirkungsparameter; AP-11 insgesamt weiterhin offen.

@@ -298,3 +298,99 @@ def test_workspace_search_preserves_locked_explicit_events(setup):
 def test_lock_field_rejects_non_boolean(setup):
     c,p,r,s=setup
     assert c.post(url(s),json=body(event(locked='false'))).status_code==422
+
+
+def test_workspace_locked_events_protect_mode_switch_and_restore(setup):
+    c,p,r,s=setup
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-mode-lock','baseline_id':r}).json()['id']
+    u=f'/api/v1/planning/workspaces/{w}/save-search'; v=f'/api/v1/simulator/workspaces/{w}'
+    b=multi_body(); b['events']=[event('sleep','2026-12-14T23:00:00+01:00')]
+    def save(rev,search):
+        return c.post(u,json={'synthetic':True,'expected_revision':rev,'scope_id':s,'search':search})
+    assert save(0,b).status_code==200
+    draft={'synthetic':True,'expected_revision':1,'optimizer':b['optimizers'][0]}
+    assert c.post(v+'/save',json=draft).status_code==409
+    assert c.post(v+'/restore',json={'synthetic':True,'expected_revision':1,'revision':0}).status_code==409
+    assert c.get(v).json()['current']['revision']==1
+    assert save(1,b|{'events':[b['events'][0]|{'locked':False}]}).status_code==200
+    assert c.post(v+'/save',json=draft|{'expected_revision':2}).status_code==200
+    assert c.get(v).json()['current']['payload']['medication_mode']=='optimizer'
+    assert c.post(v+'/restore',json={'synthetic':True,'expected_revision':3,'revision':1}).status_code==200
+    assert c.get(v).json()['current']['payload']['planning']['search']['events'][0]['locked'] is True
+
+
+def test_workspace_review_is_synthetic_revision_bound(setup):
+    c,p,r,s=setup
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-review','baseline_id':r}).json()['id']
+    u=f'/api/v1/planning/workspaces/{w}'; v=f'/api/v1/simulator/workspaces/{w}'
+    b=multi_body()
+    req={'synthetic':True,'expected_revision':0,'decision':'simulated_physician_confirmation','source_ref':'TEST-document','documented_on':'2026-12-14','reason':'Künstlicher Testbeleg'}
+    assert c.post(u+'/review',json=req).status_code==422
+    assert c.post(u+'/save-search',json={'synthetic':True,'expected_revision':0,'scope_id':s,'search':b}).status_code==200
+    assert c.post(u+'/select-variant',json={'synthetic':True,'expected_revision':1,'variant':0}).status_code==200
+    req['expected_revision']=2
+    for bad in [{'synthetic':False},{'synthetic':1},{'decision':'physician_confirmed'},{'source_ref':' '},{'reason':'  '},{'documented_on':'2026-02-30'},{'clinical_ready':True}]:
+        assert c.post(u+'/review',json=req|bad).status_code==422
+    a=c.post(u+'/review',json=req); assert a.status_code==201,a.text
+    result=a.json()['payload']['planning_review']; assert result['subject_revision']==2 and result['variant']==0
+    assert result['approval']=='not_evaluable' and not result['clinical_ready'] and not result['physician_verified'] and not result['forecast_ready']
+    assert len(result['subject_sha256'])==64
+    assert c.post(u+'/review',json=req).status_code==409
+    assert c.get(u+'/reviews').json()[0]['revision']==3
+    assert c.post(v+'/restore',json={'synthetic':True,'expected_revision':3,'revision':3}).status_code==200
+    assert 'planning_review' not in c.get(v).json()['current']['payload']
+    assert len(c.get(u+'/reviews').json())==1
+    assert c.post(u+'/review',json=req|{'expected_revision':4,'decision':'rejected'}).status_code==201
+    assert c.post(u+'/select-variant',json={'synthetic':True,'expected_revision':5,'variant':0}).status_code==200
+    assert 'planning_review' not in c.get(v).json()['current']['payload']
+    assert [x['decision'] for x in c.get(u+'/reviews').json()]==['rejected','simulated_physician_confirmation']
+    assert not c.get('/api/v1/status').json()['clinical_ready']
+    with connection(p) as db: assert db.execute('select count(*) from med_entry').fetchone()[0]==0
+
+
+def test_standalone_review_with_conflicts_and_history(setup):
+    c,p,r,s=setup
+    original=body(event(locked=True),event('coffee','2026-12-14T08:30:00+01:00'))
+    a=c.post(url(s,'save'),json=original).json(); pid=a['plan_id']; u=url(s,f'plans/{pid}')
+    req={'synthetic':True,'expected_revision':1,'decision':'simulated_physician_confirmation','source_ref':'TEST-document','documented_on':'2026-12-14','reason':'Künstlicher Testbeleg'}
+    assert c.post(u+'/review',json=req).status_code==422
+    assert c.get(u+'/reviews').json()==[]
+    a=c.post(u+'/review',json=req|{'decision':'rejected'}); assert a.status_code==201,a.text
+    result=a.json()['result']['planning_review']; assert result['decision']=='rejected' and result['variant'] is None
+    assert result['subject_revision']==1 and result['mathematical_status']=='screened_only'
+    assert result['conflicts'] and not result['clinical_ready'] and not result['physician_verified']
+    assert c.post(u+'/review',json=req).status_code==409
+    assert c.post(url(s,'save'),json=original|{'plan_id':pid,'revision':2,'events':[]}).status_code==422
+    assert c.post(url(s,'save'),json=original|{'plan_id':pid,'revision':2,'events':[event(at='2026-12-14T07:00:00+01:00')]}).status_code==409
+    saved=c.post(url(s,'save'),json=original|{'plan_id':pid,'revision':2}); assert saved.status_code==201
+    assert 'planning_review' not in saved.json()['result']
+    assert c.get(u+'/reviews').json()[0]['revision']==2
+    other=c.post('/api/v1/health/simulations',json={'synthetic':True,'label':'TEST-other','baseline_id':r}).json()['id']
+    assert c.get(url(other,f'plans/{pid}/reviews')).status_code==404
+    assert c.post(url(other,f'plans/{pid}/review'),json=req).status_code==404
+    with connection(p) as db: assert db.execute('select count(*) from med_entry').fetchone()[0]==0
+
+
+@pytest.mark.parametrize('events',[
+    [event('meal','2026-12-14T08:30:00+01:00')],
+    [event(),event()],
+    [event(),event('magnesium','2026-12-14T08:30:00+01:00')],
+])
+def test_fictitious_confirmation_cannot_override_missing_or_unsafe_screening(setup,events):
+    c,p,r,s=setup
+    result=c.post(url(s,'save'),json=body(*events)); assert result.status_code==201,result.text
+    u=url(s,f"plans/{result.json()['plan_id']}/review")
+    req={'synthetic':True,'expected_revision':1,'decision':'simulated_physician_confirmation','source_ref':'TEST-document','documented_on':'2026-12-14','reason':'Künstlicher Testbeleg'}
+    assert c.post(u,json=req).status_code==422
+    assert c.post(u,json=req|{'decision':'not_evaluable'}).status_code==201
+
+
+def test_review_revision_does_not_change_locked_event_or_medication_status(setup):
+    c,p,r,s=setup
+    a=c.post(url(s,'save'),json=body(event(locked=True))).json(); pid=a['plan_id']; u=url(s,f'plans/{pid}/review')
+    req={'synthetic':True,'expected_revision':1,'decision':'simulated_physician_confirmation','source_ref':'TEST-document','documented_on':'2026-12-14','reason':'Künstlicher Testbeleg'}
+    a=c.post(u,json=req); assert a.status_code==201,a.text
+    rr=a.json()['result']['planning_review']; assert rr['decision']=='simulated_physician_confirmation' and rr['variant'] is None
+    assert rr['approval']=='not_evaluable' and rr['physician_verified'] is False
+    rows=c.get(url(s,'history')).json(); assert rows[0]['payload']['events']==rows[1]['payload']['events']
+    assert rows[0]['result']['nominal_totals_ug']==rows[1]['result']['nominal_totals_ug']

@@ -8,8 +8,9 @@ from fractions import Fraction
 from typing import Literal
 from uuid import uuid4
 import json
+from hashlib import sha256
 from fastapi import APIRouter, HTTPException
-from pydantic import Field, StrictInt, StrictBool, model_validator
+from pydantic import Field, StrictInt, StrictBool, model_validator, field_validator
 from turtlewatch.medication import Synthetic, scope, product, balances
 from turtlewatch.health import Strict, now
 from turtlewatch.db import connection
@@ -314,6 +315,66 @@ class WorkspaceSelection(Synthetic):
     expected_revision: StrictInt = Field(ge=0)
     variant: StrictInt = Field(ge=0,le=2)
 
+class ReviewRequest(Synthetic):
+    expected_revision: StrictInt = Field(ge=0)
+    decision: Literal['medical_unreviewed','not_evaluable','rejected','simulated_physician_confirmation']
+    source_ref: str = Field(pattern=r'^TEST-[A-Za-z0-9_-]{1,80}$')
+    documented_on: date
+    reason: str = Field(min_length=1,max_length=500)
+
+    @field_validator('documented_on',mode='before')
+    @classmethod
+    def iso_date(cls,value):
+        if not isinstance(value,str) or len(value)!=10: raise ValueError('ISO-Datum erforderlich')
+        parsed=date.fromisoformat(value)
+        if parsed.isoformat()!=value: raise ValueError('ISO-Datum erforderlich')
+        return parsed
+
+    @model_validator(mode='after')
+    def nonblank(self):
+        if not self.reason.strip(): raise ValueError('Begründung fehlt')
+        return self
+
+
+def review_snapshot(payload, variant, optimized):
+    """Record evidence status without implying clinical validation."""
+    conflicts=variant['conflicts']
+    return {
+        'mathematical_status':'hard_conflict' if any(c['severity']=='hard' for c in conflicts) else ('candidate_in_limited_search' if optimized else 'screened_only'),
+        'scientific_status':'partial_screening_only',
+        'hypothetical':True,
+        'clinical_ready':False,
+        'forecast_ready':False,
+        'approval':'not_evaluable',
+        'rule_version':variant['rule_version'],
+        'conflicts':conflicts,
+        'subject_sha256':sha256(json.dumps({k:v for k,v in payload.items() if k!='planning_review'},sort_keys=True,ensure_ascii=False,allow_nan=False).encode()).hexdigest(),
+    }
+
+
+def make_review(body, payload, original, current, subject_revision, variant=None):
+    # Separate the user-documented hypothetical decision from all clinical
+    # authority. Both saved and current screening must permit the test case.
+    if body.decision=='simulated_physician_confirmation':
+        if (not any(e['kind']=='medication' for e in current['events'])
+                or any(c['severity'] in ('hard','evidence','unknown') for result in (original,current) for c in result['conflicts'])
+                or original['nominal_totals_ug']!=current['nominal_totals_ug']):
+            raise HTTPException(422,'Konflikte, ungeklärte Einflüsse oder geänderte Wirkstoffdaten; keine fiktive Bestätigung dokumentieren')
+    snapshot=review_snapshot(payload,current,variant is not None)
+    if original['nominal_totals_ug']!=current['nominal_totals_ug']:
+        snapshot['mathematical_status']='not_evaluable'
+    if any(c['severity']=='hard' for c in original['conflicts']):
+        snapshot['mathematical_status']='hard_conflict'
+    return snapshot|{
+        'decision':body.decision,'source_ref':body.source_ref,
+        'documented_on':body.documented_on.isoformat(),'reason':body.reason.strip(),
+        'subject_revision':subject_revision,'variant':variant,
+        'selection_rule_version':original['rule_version'],
+        'recorded_at':now(),'source_kind':'unverified_synthetic_documentation',
+        'physician_verified':False,
+    }
+
+
 class SavedModelRun(Synthetic):
     confirm_chemical_assumptions: StrictBool
     duration: Literal[24,72,168,336] = 168
@@ -373,6 +434,28 @@ def router(path):
         with connection(path) as db:
             scope(db,'simulations',sid)
             return [dict(x)|{'payload':json.loads(x['payload']),'result':json.loads(x['result'])} for x in db.execute('SELECT * FROM planning_revision WHERE scope_id=? ORDER BY created_at,revision',(sid,))]
+    @r.post('/simulations/{sid}/plans/{pid}/review',status_code=201)
+    def review_plan(sid:str,pid:str,body:ReviewRequest):
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE'); scope(db,'simulations',sid)
+            row=db.execute('SELECT * FROM planning_revision WHERE scope_id=? AND plan_id=? ORDER BY revision DESC LIMIT 1',(sid,pid)).fetchone()
+            if not row: raise HTTPException(404,'Testplan nicht gefunden')
+            if row['revision']!=body.expected_revision: raise HTTPException(409,'Planrevision stimmt nicht')
+            payload=json.loads(row['payload']); original=json.loads(row['result'])
+            plan=Plan.model_validate(payload|{'plan_id':pid,'revision':row['revision']})
+            current=evaluate(db,sid,plan)
+            record=make_review(body,payload,original,current,row['revision'])
+            result=current|{'planning_review':record}
+            eid=str(uuid4()); n=row['revision']+1
+            db.execute('INSERT INTO planning_revision VALUES (?,?,?,?,?,?,?)',(eid,sid,pid,n,plan.model_dump_json(),json.dumps(result,ensure_ascii=False),now()))
+            return dict(id=eid,plan_id=pid,revision=n,result=result)
+    @r.get('/simulations/{sid}/plans/{pid}/reviews')
+    def reviews_plan(sid:str,pid:str):
+        with connection(path) as db:
+            scope(db,'simulations',sid)
+            rows=db.execute('SELECT revision,result FROM planning_revision WHERE scope_id=? AND plan_id=? ORDER BY revision DESC',(sid,pid)).fetchall()
+            if not rows: raise HTTPException(404,'Testplan nicht gefunden')
+            return [{'revision':row['revision'],**review} for row in rows if (review:=json.loads(row['result']).get('planning_review')) is not None]
     @r.post('/simulations/{sid}/amount-variants')
     def variants(sid:str,body:OptimizeRequest):
         if body.hypothetical or body.allow_zero_days or not Fraction(body.target): raise HTTPException(422,'Keine hypothetische Teilung oder Einnahmepausen in dieser Planung')
@@ -422,6 +505,24 @@ def router(path):
             # Preserve the original search result; selection is a separate revision, not a prescription.
             payload=old['payload']|{'planning':p|{'selected':body.variant}}
             return insert(db,wid,old['revision']+1,payload)
+    @r.post('/workspaces/{wid}/review',status_code=201)
+    def review(wid:str,body:ReviewRequest):
+        from turtlewatch.simulator import check as check_workspace, insert
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE'); _,old=check_workspace(db,wid,body)
+            p,v=selected_plan(db,wid,old['revision'])
+            # Recheck the selected events using the current rule catalogue.
+            # Keep both the original and the current rule provenance.
+            current=evaluate(db,p['scope_id'],Plan(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:e[k] for k in Event.model_fields}) for e in v['events']]))
+            record=make_review(body,old['payload'],v,current,old['revision'],p['selected'])
+            return insert(db,wid,old['revision']+1,old['payload']|{'planning_review':record},record_review=True)
+    @r.get('/workspaces/{wid}/reviews')
+    def reviews(wid:str):
+        from turtlewatch.simulator import workspace
+        with connection(path) as db:
+            workspace(db,wid)
+            rows=db.execute('SELECT revision,payload FROM sim_revision WHERE workspace_id=? ORDER BY revision DESC',(wid,))
+            return [{'revision':row['revision'],**review} for row in rows if (review:=json.loads(row['payload']).get('planning_review')) is not None]
     @r.post('/workspaces/{wid}/{rev}/model-run',status_code=201)
     def saved_model(wid:str,rev:int,body:SavedModelRun):
         if not body.confirm_chemical_assumptions: raise HTTPException(422,'Chemische Annahmen ausdrücklich bestätigen')

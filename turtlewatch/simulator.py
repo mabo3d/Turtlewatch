@@ -61,9 +61,18 @@ def check(db,sid,body):
     if old['revision']!=body.expected_revision: fail(409,'Szenario wurde geändert; neu laden')
     return w,old
 
-def insert(db,sid,n,payload):
+def insert(db,sid,n,payload, *, record_review=False):
+    # A review belongs to one exact revision. Normal saves, selections and
+    # restores must not reactivate an earlier decision, even if content matches.
+    payload=dict(payload)
+    if not record_review:
+        payload.pop('planning_review',None)
     db.execute('INSERT INTO sim_revision VALUES (?,?,?,?)',(sid,n,dump(canonical_payload(payload)),now()))
     return revision(db,sid,n)
+
+def has_locked_plan_events(payload):
+    planning = payload.get('planning')
+    return bool(planning and any(e.get('locked', True) for e in planning['search']['events']))
 
 def weekly(req):
     return Fraction(req.target)*(7 if req.period=='day' else 1)
@@ -107,6 +116,7 @@ def router(path):
                 if e['locked'] and (e['event_id'] not in edits or edits[e['event_id']].value.model_dump()!=e['value']): fail(409,'Gesperrter Laborwert')
             opt=body.optimizer.model_dump(mode='json') if body.optimizer else None
             if old['payload']['medication_locked'] and opt!=old['payload']['optimizer']: fail(409,'Gesperrte Medikamenteneingabe')
+            if opt is not None and has_locked_plan_events(old['payload']): fail(409,'Gesperrte Planungsereignisse zuerst separat entsperren; Mengenmodus würde sie entfernen')
             result=None
             if body.optimizer:
                 catalog={p['id']:dict(p)|{'source':json.loads(p['source'])} for p in db.execute('SELECT * FROM product')}
@@ -121,7 +131,7 @@ def router(path):
     def restore(sid:str,body:Restore):
         with connection(path) as db:
             db.execute('BEGIN IMMEDIATE'); _,old=check(db,sid,body)
-            if old['payload']['medication_locked'] or any(e['locked'] for e in old['payload']['labs']): fail(409,'Vor Wiederherstellung entsperren')
+            if old['payload']['medication_locked'] or has_locked_plan_events(old['payload']) or any(e['locked'] for e in old['payload']['labs']): fail(409,'Vor Wiederherstellung entsperren')
             target=revision(db,sid,body.revision)
             return insert(db,sid,old['revision']+1,target['payload'])
     @r.get('/network')
