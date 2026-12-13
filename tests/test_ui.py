@@ -15,6 +15,18 @@ def test_ui_assets(tmp_path):
         for control in ('pl-review-panel','pl-review-decision','pl-review-source','pl-review-date','pl-review-reason','pl-review-save','pl-review-history'):
             assert f'id="{control}"' in html
         assert 'keine tatsächliche ärztliche bestätigung' in html.lower()
-        for name in ['app.js','controls.js','state.js','style.css','draft_backup.js','model_dependencies.js']:
+        for name in ['app.js','controls.js','state.js','style.css','draft_backup.js','model_dependencies.js','language.js']:
             assert c.get('/static/'+name).status_code==200
-        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.23'
+        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.24'
+
+
+def test_global_language_bindings(tmp_path):
+    import re
+    with TestClient(create_app(tmp_path/'synthetic.sqlite3')) as c:
+        html=c.get('/').text
+        keys=re.findall(r'data-tw-explanation="([^"]+)"',html)
+        assert len(keys)==len(set(keys))==17
+        assert set(keys)=={'settings','overview','health','controls','medications','optimizer','knowledge','sandbox','research','planning','simthyr','systemic','absorption','timeline','calibration','reference','chemical'}
+        assert 'id="pl-findings"' in html
+        assert c.get('/static/language.js').status_code==200
+        assert c.get('/api/v1/status').json()['clinical_ready'] is False

@@ -148,3 +148,6 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 
 ### Ergänzende Prüfung dev.23
 Vorprüfung darf keine Planrevision erzeugen; künstliche positive Vorprüfung darf späteren neuen Sperrbefund nicht übergehen; alte Revision, nichtsynthetische Eingabe und fehlendes Medikament werden abgefangen. Frühere/aktuelle Befunde, Quellen und Sperrhinweise bleiben in drei Sprachstufen nachvollziehbar. API- und JS-Tests bestanden; echte Browserabnahme und klinische Validierung offen.
+
+### Ergänzende Prüfung dev.24
+Drei unterschiedliche Erläuterungen pro angebundenem Bereich; nur bestätigter Einstellungsstand wirkt global. Originalbefunde, Prüfgrenzen, Quellenrevisionen, Eingaben, Ereigniszuordnung und Freigabestatus unverändert. Sprachwechsel aktualisiert bestehende Varianten ohne Neuberechnung oder Planänderung. Kontextwechsel verwirft veraltete Befunde. Fehlende Prüfung von abgeschlossenem Screening unterscheidbar. 277 Python, 65 JS, 4 Struktur bestanden; vollständige fachliche Sprachabdeckung sowie Browser-/Mobil-/ARM-Abnahme und medizinische Validierung offen.

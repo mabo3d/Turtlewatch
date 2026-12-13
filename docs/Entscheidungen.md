@@ -209,3 +209,6 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 
 ## dev.23 – Bewertungsvorprüfung
 Vorprüfung explizit und nichtpersistent; dieselbe Sperrlogik beim Schreiben erneut ausführen. Kein Freigabetoken, keine neue Datenbankmigration. Vorschau ohne Dokumentationsdaten möglich. Medizinische Sperren unabhängig von der Testentscheidung.
+
+## dev.24 – Gemeinsamer Sprachkatalog
+- Eine zentrale Darstellungsquelle statt verteilter Auswahl der aktiven Sprachstufe. Vorhandene persistente Einstellung bleibt maßgeblich; keine neue Datenbank oder Schemaänderung. Originalbelege und medizinische Prüfergebnisse bleiben unverändert. Keine medizinischen Aussagen aus der Sprachstufe ableiten. Unmarkierte Kalenderpunkte neutral statt grün; bei fehlender Prüfung keine Aussage zur Sicherheit.

@@ -1,3 +1,4 @@
+import {levelIndex,wording,severityLabel,interactionLabel} from './language.js';
 // Calendar grouping uses the explicit local date validated by the planning API.
 export function calendarRows(events){
  const days=new Map();
@@ -10,14 +11,15 @@ export function calendarRows(events){
  }
  return [...days].sort(([a],[b])=>a.localeCompare(b)).map(([day,items])=>({day,items:items.sort((a,b)=>a.minute-b.minute||a.index-b.index)}));
 }
-export function renderCalendar(root,events,conflicts=[]){
- root.replaceChildren();const bad=new Set(conflicts.flatMap(c=>c.events));
+export function renderCalendar(root,events,conflicts=null){
+ root.replaceChildren();const bad=new Set((conflicts||[]).flatMap(c=>c.events));
+ if(events.length){const legend=document.createElement('p');legend.textContent=conflicts===null?'Keine aktuelle Konfliktprüfung angezeigt.':'! = zugeordneter Prüfbefund; ohne ! keine Aussage zur medizinischen Sicherheit.';legend.className='pl-calendar-legend';root.append(legend);}
  for(const {day,items} of calendarRows(events)){
   const section=document.createElement('section'),title=document.createElement('h4');title.textContent=day;section.append(title);
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 360 ${32+items.length*22}`);svg.setAttribute('width','100%');svg.setAttribute('aria-label',`Tageszeitachse ${day}`);
   function add(tag,attrs,label){const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(label)n.textContent=label;svg.append(n);return n;}
   for(let h=0;h<=24;h+=6){const x=18+324*h/24;add('line',{x1:x,x2:x,y1:16,y2:24+items.length*22,stroke:'currentColor','stroke-opacity':'.25'});add('text',{x,y:12,'text-anchor':'middle',fill:'currentColor','font-size':10},String(h));}
-  items.forEach((e,i)=>{const x=18+324*e.minute/1440,y=28+i*22;const mark=add('circle',{cx:x,cy:y,r:5,fill:bad.has(e.index)?'#c2410c':'#287a68'});const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=`${e.at} ${e.kind} ${e.product_id||''}`;mark.append(tip);add('text',{x:x>180?x-8:x+8,y:y+4,'text-anchor':x>180?'end':'start',fill:'currentColor','font-size':10},`${e.at.slice(11,16)} ${e.kind}${bad.has(e.index)?' !':''}`);});
+  items.forEach((e,i)=>{const x=18+324*e.minute/1440,y=28+i*22;const mark=add('circle',{cx:x,cy:y,r:5,fill:bad.has(e.index)?'#c2410c':'#718096'});const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=`${e.at} ${e.kind} ${e.product_id||''}`;mark.append(tip);add('text',{x:x>180?x-8:x+8,y:y+4,'text-anchor':x>180?'end':'start',fill:'currentColor','font-size':10},`${e.at.slice(11,16)} ${e.kind}${bad.has(e.index)?' !':''}`);});
   section.append(svg);root.append(section);
  }
 }
@@ -53,14 +55,13 @@ export function variantSummary(v){return {amounts:v.nominal_totals_ug||{},events
 // Presentation only: keep numerical results and safety classification identical across levels.
 export function variantExplanation(v,level=2){
  const s=variantSummary(v), n=s.conflicts;
- const words={1:`${s.times} Einnahmezeitpunkte · ${n} Prüfhinweise`,2:`${s.times} Einnahmezeitpunkte · ${n} Konflikte/Hinweise`,3:`${s.times} distinkte UTC-Einnahmezeitpunkte · ${n} regelbasierte Befunde`};
- return `${(words[level]||words[2])} · keine medizinische Freigabe`;
+ return `${wording(level,`${s.times} Einnahmezeitpunkte · ${n} Prüfhinweise`,`${s.times} Einnahmezeitpunkte · ${n} Konflikte/Hinweise`,`${s.times} distinkte UTC-Einnahmezeitpunkte · ${n} regelbasierte Befunde`)} · keine medizinische Freigabe`;
 }
 
 // Comparison is a read-only projection of a research result. Never infer
 // medical clearance from a score, missing conflict or missing source.
 export function comparisonRows(variants,level=2){
- const l=[1,2,3].includes(level)?level-1:1;
+ const l=levelIndex(level);
  const labels=(...a)=>a[l];
  const rows=[];
  const add=(label,get)=>rows.push({label,values:variants.map(v=>get(v)??null)});
@@ -93,11 +94,8 @@ export function comparisonRows(variants,level=2){
 
 // Only the wording changes with the global language level, never the source or measured threshold.
 export function conflictPresentation(c,level=2){
- const l=[1,2,3].includes(level)?level-1:1;
- const severity={hard:['Verbindlicher Konflikt','Harte Nebenbedingung','Verletzte harte Nebenbedingung'],evidence:['Belegter Prüfhinweis','Quellenbezogener Konflikt','Evidenzbasierte Screening-Verletzung'],unknown:['Ungeklärter Einfluss','Nicht ausreichend bewertbar','Ungeklärter Regelbefund'],preference:['Rechenwunsch','Optimierungswunsch','Nachrangiges Optimierungsziel']};
- const types={clinical_effect:['Mögliche Wirkungsänderung (Ursache offen)','Klinischer Wechselwirkungshinweis (Mechanismus offen)','Qualitativer klinischer Interaktionshinweis ohne gesicherten Mechanismus'],pharmacokinetic:['Aufnahme/Verarbeitung','Pharmakokinetik','Pharmakokinetische Interaktion'],pharmacodynamic:['Wirkungsänderung','Pharmakodynamik','Pharmakodynamischer Prüfhinweis'],lab_analytical:['Messwertstörung','Laboranalytische Interferenz','Laboranalytische Interferenz (kein physiologischer Faktor)']};
- const parts=[severity[c.severity]?.[l]||'Nicht klassifiziert'];
- if(c.interaction_type)parts.push(types[c.interaction_type]?.[l]||'Interaktionstyp nicht klassifiziert');
+ const parts=[severityLabel(c.severity,level)];
+ if(c.interaction_type)parts.push(interactionLabel(c.interaction_type,level));
  parts.push(c.message||c.code||'Prüfbefund');
  if(c.actual_minutes!=null)parts.push('Ist-Abstand '+c.actual_minutes+' min');
  if(c.minimum_minutes!=null)parts.push('Prüfgrenze '+c.minimum_minutes+' min');
@@ -115,7 +113,7 @@ export function renderVariantComparison(root,variants,level=2){
  const body=el('tbody');for(const row of comparisonRows(variants,level)){const tr=el('tr'),th=el('th',row.label);th.scope='row';tr.append(th);for(const value of row.values)tr.append(el('td',value===null?'Nicht bewertet':String(value)));body.append(tr);}table.append(body);scroller.append(table);root.append(h,warning,scroller);
  for(const [i,v] of variants.entries()){
   const detail=el('details');detail.append(el('summary',`Variante ${i+1} – Zeitplan und Prüfbelege`),el('p',variantExplanation(v,level)));
-  const calendar=el('div');renderCalendar(calendar,v.events||[],(v.conflicts||[]).map(c=>({...c,events:c.events.map(index=>(v.events||[]).findIndex(e=>e.index===index)).filter(index=>index>=0)})));detail.append(calendar);
+  const calendar=el('div');renderCalendar(calendar,v.events||[],Array.isArray(v.conflicts)?v.conflicts.map(c=>({...c,events:c.events.map(index=>(v.events||[]).findIndex(e=>e.index===index)).filter(index=>index>=0)})):null);detail.append(calendar);
   const events=el('ul');for(const e of v.events||[])events.append(el('li',`${e.at} · ${e.kind}${e.product_id?' · '+e.product_id:''}${e.half_units!=null?' · '+e.half_units+' Halb-Einheiten':''}${e.nominal_ug!=null?' · '+e.nominal_ug+' µg nominal':''}${e.locked?' · gesperrt':''}`));detail.append(events);
   if(v.rule_version)detail.append(el('p','Prüfkatalog des Ergebnisses: '+v.rule_version+' · erneute Prüfung mit aktuellem Katalog erforderlich.'));
   for(const c of v.conflicts||[]){const presentation=conflictPresentation(c,level);detail.append(el('p',presentation.finding));if(presentation.conditions)detail.append(el('p',presentation.conditions));const source=el('p',presentation.source);source.className='pl-source';detail.append(source);}
@@ -133,13 +131,13 @@ export function reviewFindingEvents(finding,events){
 export function reviewComparison(review,level=2){
  const c=review?.screening_comparison;
  if(!c)return 'Historischer Bewertungsstand: Vergleich nicht dokumentiert.';
- const l=[1,2,3].includes(level)?level-1:1;
+ const l=levelIndex(level);
  const labels={hard:'Verbindlich',evidence:'Quellenbezogen',unknown:'Ungeklärt',preference:'Nachrangig'};
  const counts=values=>Object.entries(labels).map(([k,v])=>`${v}: ${values[k]??0}`).join(' · ');
  return `${['Frühere Prüfung / neue Prüfung','Gespeicherte / aktuelle Regelprüfung','Vergleich der Screening-Revisionen'][l]}: ${c.saved_rule_version} → ${c.current_rule_version} · ${counts(c.saved_counts)} → ${counts(c.current_counts)} · ${c.nominal_totals_changed?'Nominale Mengen verändert':'Nominale Mengen unverändert'} · keine medizinische Freigabe`;
 }
 export function reviewExplanation(review,level=2){
- const l=[1,2,3].includes(level)?level-1:1;
+ const l=levelIndex(level);
  const warning='Nur künstliche Dokumentation · keine medizinische Freigabe · keine verifizierte ärztliche Bestätigung';
  if(!review)return `${['Noch keine Test-Bewertung','Keine aktuelle Bewertungsrevision','Keine revisionsgebundene Test-Bewertung'][l]} · ${warning}`;
  const decisions={medical_unreviewed:'Medizinisch ungeprüft',not_evaluable:'Nicht ausreichend bewertbar',rejected:'Abgelehnt (Test)',simulated_physician_confirmation:'Fiktive ärztliche Bestätigung (Test)'};
@@ -162,7 +160,7 @@ export function searchSummary(r){
 
 // A preview is an informational screening, never a medical approval.
 export function reviewPreflightLines(result,level=2){
- const l=[1,2,3].includes(level)?level-1:1;
+ const l=levelIndex(level);
  const labels={no_medication:['Kein Medikament eingetragen','Kein Medikamentenereignis','Fehlendes Medikationsereignis'],nominal_totals_changed:['Wirkstoffmengen haben sich verändert','Nominale Wirkstoffsummen verändert','Abweichende nominale Wirkstoffsummen']};
  const lines=[`${['Frühere / neue Prüfung','Gespeicherte / aktuelle Regelprüfung','Screening-Revisionen'][l]}: ${result.saved_rule_version} → ${result.current_rule_version}`];
  for(const b of result.blockers){
@@ -174,4 +172,16 @@ export function reviewPreflightLines(result,level=2){
  lines.push('Für Speicherung erforderlich: TEST-Quellenbeleg, Dokumentdatum und Begründung.');
  lines.push('Keine medizinische Freigabe, keine verifizierte ärztliche Bestätigung, keine Prognosefreigabe.');
  return lines;
+}
+
+// An explicit completed screening with no findings differs from no screening.
+export function renderScreening(root,result,level=2){
+ root.replaceChildren();if(!result)return;
+ const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;root.append(el);};
+ add('h3',wording(level,'Prüfhinweise zum Testplan','Konfliktprüfung des Testplans','Regelbasierte Screening-Befunde des Testplans'));
+ if(result.rule_version)add('p','Prüfkatalog: '+result.rule_version);
+ if(!Array.isArray(result.conflicts))add('p','Prüfbefunde nicht dokumentiert.');
+ else if(!result.conflicts.length)add('p','Keine Befunde in dieser Prüfung dokumentiert – keine Aussage zur medizinischen Sicherheit.');
+ else for(const c of result.conflicts){const info=conflictPresentation(c,level);add('p',[info.finding,reviewFindingEvents(c,result.events),info.source,info.conditions].filter(Boolean).join(' · '));}
+ add('p','Keine medizinische Freigabe.');
 }

@@ -8,3 +8,5 @@
 
 .pl-comparison-scroll{max-width:100%;overflow-x:auto}#pl-comparison table{border-collapse:collapse;width:100%;font-size:.875rem}#pl-comparison th,#pl-comparison td{padding:.35rem;text-align:left;border-bottom:1px solid #888;vertical-align:top}#pl-comparison details{margin:.5rem 0}#pl-comparison .pl-source{font-size:.85rem;overflow-wrap:anywhere}#pl-comparison li{overflow-wrap:anywhere}
 .cursor-notice { border-inline-start: 3px solid #b7791f; padding-inline-start: .65rem; font-size: .9rem; }
+
+#pl-findings{overflow-wrap:anywhere}#pl-findings:not(:empty){border-inline-start:3px solid #888;padding-inline-start:.65rem;margin:.5rem 0}#pl-findings h3{font-size:1rem}#pl-findings p,.pl-calendar-legend{font-size:.875rem}

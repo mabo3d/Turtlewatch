@@ -251,3 +251,8 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Bisher fehlte die vorab sichtbare Aufschlüsselung der Sperrbedingungen; beide Bewertungswege verfügen nun über eine revisionsgebundene Vorschau.
 - Testaufbau mit alter Regelbasis und Sertralin blieb wegen der bereits vorhandenen generischen Unklarheitsregel gesperrt. Durch synthetischen Testdouble einer neuen Prüfrückgabe ersetzt; sechs neue API-Tests bestanden.
 - Ungruppierter Testlauf unterbrochen, disjunkte Gruppen vollständig bestanden. Browser-/Mobil-/ARM-Prüfung nicht erneut ausgeführt. Echte medizinische Freigabe, vollständige Sprachabdeckung und vollständige medizinische Regelbasis weiterhin offen.
+
+## dev.24
+- Bisher verteilte Sprachtexte und nicht synchron aktualisierte Alternativtexte zentralisiert; direkte Befunde jetzt lesbar mit Quellenbezug und Kontextschutz. Fehlende Prüfung nicht als unbedenklich dargestellt.
+- Erster neuer JS-Controller-Test: doppelter Zeitcursor-Teilnehmer durch zwei Controller im selben Testprozess. Separaten Testprozess über eigene Testdatei verwendet; Schutz im Produkt unverändert. 65/65 JS nach Wiederholung bestanden. Eine kombinierte Python-Ausführung unterbrochen; alle disjunkten Gruppen separat abgeschlossen.
+- Vollständige Sprachabdeckung, Quellenprüfung, medizinische Validierung und echte Browser-/Mobil-/ARM-Abnahme offen.

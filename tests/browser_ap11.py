@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
             browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
             page=browser.new_page(viewport={'width':390,'height':844}); errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
-            page.goto(url);expect(page.locator('#version')).to_have_text('Version 0.10.0-dev.23')
+            page.goto(url);expect(page.locator('#version')).to_have_text('Version 0.10.0-dev.24')
             r=page.request.post(url+'/api/v1/health/records',data={'synthetic':True,'label':'TEST-BROWSER'}).json()
             s=page.request.post(url+'/api/v1/health/simulations',data={'synthetic':True,'label':'TEST-BROWSER-SIM','baseline_id':r['id']}).json()
             page.locator('[data-page=planning]').click();expect(page.locator('#pl-scope')).to_have_value(s['id'])
