@@ -1,6 +1,6 @@
 // Local recovery only for artificial test drafts. Never a server revision.
 // Storage errors are visible; no automatic adoption of stale or foreign data.
-export function createDraftBackup(storage){
+export function createDraftBackup(storage,events=null,matchesArea=()=>true){
  const key=(editor,id)=>`turtlewatch:test-draft:v1:${editor}:${encodeURIComponent(id)}`;
  const owned=new Map();
  function parse(raw,editor,id){
@@ -12,6 +12,23 @@ export function createDraftBackup(storage){
  function read(editor,id){return parse(storage.getItem(key(editor,id)),editor,id);}
  return {
   read,
+  // Capture before an asynchronous reload. A different tab may save while
+  // the server read is pending; never discard that newer record on completion.
+  prepareDiscard(editor,id){
+   const k=key(editor,id);let expected;
+   try{expected=storage.getItem(k);}catch(e){return ()=>{throw e;};}
+   return ()=>{
+    if(storage.getItem(k)!==expected)throw Error('Lokale Sicherung wurde zwischenzeitlich geändert und bleibt erhalten.');
+    if(expected!==null)storage.removeItem(k);owned.delete(k);
+   };
+  },
+  // Notifications only: do not acquire ownership, adopt data or write on a
+  // storage event. A clear() notification also concerns the active context.
+  watch(editor,currentId,notify){
+   const listener=e=>{const id=currentId();if(id&&matchesArea(e)&&(e.key===null||e.key===key(editor,id)))notify();};
+   events?.addEventListener?.('storage',listener);
+   return ()=>events?.removeEventListener?.('storage',listener);
+  },
   save(editor,context,data){
    if(!context?.id||!Number.isInteger(context.revision)||context.revision<0)throw Error('Entwurfskontext fehlt');
    const k=key(editor,context.id),raw=storage.getItem(k),old=parse(raw,editor,context.id);
@@ -38,6 +55,6 @@ export function createDraftBackup(storage){
  };
 }
 const browserStorage={getItem:k=>globalThis.localStorage.getItem(k),setItem:(k,v)=>globalThis.localStorage.setItem(k,v),removeItem:k=>globalThis.localStorage.removeItem(k)};
-export const draftBackup=createDraftBackup(browserStorage);
+export const draftBackup=createDraftBackup(browserStorage,globalThis,e=>{try{return e.storageArea===globalThis.localStorage;}catch{return false;}});
 // Keep recovery status separate from calculation status and server persistence.
 export function backupStatus(out,fn){try{const message=fn();out.textContent=message||'';return true;}catch(e){out.textContent='Lokale Zwischensicherung: '+e.message;return false;}}

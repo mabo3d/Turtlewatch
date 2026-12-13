@@ -70,6 +70,23 @@ export function mergeIdentifiedEvents(base,local,current,resolutions={}){
  }
  return {conflicts,changes,resolved,data:conflicts.length?null:events};
 }
+// Legacy rows are an opaque, ordered group. Only carry them forward when
+// all three snapshots contain exactly the same group; never infer identity
+// from timestamps, substance or dose. Identified rows can still be merged.
+export function mergePlanningEvents(base,local,current,resolutions={}){
+ const split=rows=>{indexPlanningEventIds(rows);return {legacy:rows.filter(e=>e.event_id==null),identified:rows.filter(e=>e.event_id!=null)};};
+ const b=split(base),l=split(local),c=split(current);
+ if(!equalDraft(b.legacy,l.legacy)||!equalDraft(b.legacy,c.legacy))throw Error('Historische Ereignisse ohne Identität wurden geändert – keine automatische Zuordnung.');
+ const result=mergeIdentifiedEvents(b.identified,l.identified,c.identified,resolutions);
+ if(!result.data)return result;
+ const remaining=new Map(result.data.map(e=>[e.event_id,e])),events=[];
+ for(const row of current){
+  if(row.event_id==null)events.push(copy(row));
+  else if(remaining.has(row.event_id)){events.push(remaining.get(row.event_id));remaining.delete(row.event_id);}
+ }
+ events.push(...remaining.values());
+ return {...result,data:events};
+}
 export function rebasePlanningDraft(base,local,current,resolutions={}){
  const projection=p=>({optimizer:p.planning?null:(p.optimizer??null),planning:p.planning??null,locked:p.medication_locked});
  const b=projection(base),c=projection(current),conflicts=[];
@@ -84,7 +101,7 @@ export function rebasePlanningDraft(base,local,current,resolutions={}){
  const time=(monday,mode,schedules,hours,daily)=>({monday,search_mode:mode??'standard',schedules:schedules??[],automatic_hours:hours??[],automatic_day_hours:daily??[]});
  const bTime=time(bd,bmMode,bSchedules,bHours,bDaily),cTime=time(cd,cmMode,cSchedules,cHours,cDaily);
  try{
-  const em=mergeIdentifiedEvents(be,local.events,ce,resolutions);
+  const em=mergePlanningEvents(be,local.events,ce,resolutions);
   const index=rows=>{const m=new Map();for(const r of rows){if(!r?.ingredient_id||m.has(r.ingredient_id))throw Error('Wirkstoffidentität fehlt.');m.set(r.ingredient_id,r);}return m;};
   const bm=index(bo),lm=index(local.requests),cm=index(co),mm=merger(resolutions),requests=[];
   for(const id of new Set([...cm.keys(),...bm.keys(),...lm.keys()])){const r=mm.merge('Wirkstoff '+id,bm.get(id),lm.get(id),cm.get(id));if(r!==undefined)requests.push(r);}

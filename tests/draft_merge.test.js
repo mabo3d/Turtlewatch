@@ -117,3 +117,35 @@ test('planning merge compares active weekly pattern group atomically and preserv
  const selected=base([],null,false,{...p([9]),selected:0});assert.equal(rebasePlanningDraft(b,l,selected).data,null);
  const foreign=base([],null,false,{...p([9]),scope_id:'other'});assert.equal(rebasePlanningDraft(b,l,foreign).data,null);
 });
+
+test('unchanged legacy group remains opaque while identified edits merge',async()=>{
+ const {mergePlanningEvents}=await import('../turtlewatch/static/draft_merge.js');
+ const legacy={kind:'medication',at:'2026-12-14T08:00:00+01:00',locked:true,product_id:'p4',half_units:2};
+ const a={event_id:'a',kind:'coffee',at:'2026-12-14T09:00:00+01:00',locked:false};
+ const b={...a,event_id:'b'},local={...a,at:'2026-12-14T10:00:00+01:00'};
+ const r=mergePlanningEvents([legacy,a],[legacy,local],[legacy,a,b]);
+ assert.deepEqual(r.conflicts,[]);assert.deepEqual(r.data.map(e=>e.event_id),[undefined,'a','b']);
+ assert.deepEqual(r.data[0],legacy);assert.notEqual(r.data[0],legacy);assert.equal(r.data[1].at,local.at);
+});
+test('legacy changes, deletions and attempted identity assignment are rejected without guessing',async()=>{
+ const {mergePlanningEvents}=await import('../turtlewatch/static/draft_merge.js');
+ const legacy={kind:'coffee',at:'2026-12-14T08:00:00+01:00',locked:true};
+ for(const local of [[],[{...legacy,locked:false}],[{...legacy,event_id:'invented'}],[legacy,legacy]])assert.throws(()=>mergePlanningEvents([legacy],local,[legacy]),/Historische Ereignisse/);
+ assert.throws(()=>mergePlanningEvents([legacy],[legacy],[{...legacy,at:'2026-12-14T09:00:00+01:00'}]),/Historische Ereignisse/);
+});
+test('unchanged duplicate anonymous rows are preserved exactly, not deduplicated',async()=>{
+ const {mergePlanningEvents}=await import('../turtlewatch/static/draft_merge.js');
+ const legacy={kind:'coffee',at:'2026-12-14T08:00:00+01:00',locked:false};
+ const a={...legacy,event_id:'a'};const r=mergePlanningEvents([legacy,legacy],[legacy,legacy,a],[legacy,legacy]);
+ assert.equal(r.data.length,3);assert.deepEqual(r.data.slice(0,2),[legacy,legacy]);assert.equal(r.data[2].event_id,'a');
+});
+
+test('planning rebase preserves unchanged anonymous group when new identified events change',async()=>{
+ const legacy={kind:'coffee',at:'2026-12-14T08:00:00+01:00',locked:true};
+ const a={event_id:'a',kind:'meal',at:'2026-12-14T09:00:00+01:00',locked:false};
+ const localEvent={...a,at:'2026-12-14T10:00:00+01:00'};
+ const p=(target)=>({scope_id:'s',selected:null,result:{},search:{events:[legacy,a],optimizers:[req(target)],timezone:'Europe/Berlin'}});
+ const l={scope:'s',events:[legacy,localEvent],requests:[req('100')],generated:[],plan_id:null,fields:{'pl-zone':'Europe/Berlin'}};
+ const r=rebasePlanningDraft(base([],null,false,p('100')),l,base([],null,false,p('101')));
+ assert.deepEqual(r.conflicts,[]);assert.deepEqual(r.data.events[0],legacy);assert.equal(r.data.events[1].at,localEvent.at);assert.equal(r.data.requests[0].target,'101');
+});

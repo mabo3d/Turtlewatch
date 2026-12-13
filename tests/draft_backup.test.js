@@ -33,3 +33,22 @@ test('invalid records and storage failures are reported without claiming success
  const quota=createDraftBackup({...memoryStorage(),setItem(){throw Error('Quota exceeded');}});
  assert.equal(backupStatus(out,()=>quota.save('planning',context,{})),false);assert.match(out.textContent,/Quota exceeded/);
 });
+
+test('delayed reload cannot discard a backup created or changed by another tab',()=>{
+ const store=memoryStorage(),a=createDraftBackup(store),b=createDraftBackup(store);
+ const empty=a.prepareDiscard('planning',context.id);
+ b.save('planning',context,{x:1});assert.throws(empty,/zwischenzeitlich/);
+ const delayed=a.prepareDiscard('planning',context.id);
+ b.save('planning',context,{x:2});assert.throws(delayed,/zwischenzeitlich/);
+ assert.deepEqual(a.read('planning',context.id).data,{x:2});
+ a.prepareDiscard('planning',context.id)();assert.equal(b.read('planning',context.id),null);
+});
+test('external storage notifications are scoped to active editor and context, with no writes',()=>{
+ const store=memoryStorage(),target=new EventTarget(),backup=createDraftBackup(store,target,e=>e.storageArea===store);
+ let id=context.id,notices=0;const stop=backup.watch('planning',()=>id,()=>notices++);
+ function emit(key,storageArea=store){const e=new Event('storage');Object.assign(e,{key,storageArea});target.dispatchEvent(e);}
+ const key='turtlewatch:test-draft:v1:planning:test-scenario';
+ emit('turtlewatch:test-draft:v1:simulator:test-scenario');emit(key,{});emit('other');assert.equal(notices,0);
+ emit(key);emit(null);assert.equal(notices,2);assert.equal(backup.read('planning',id),null);
+ id='other';emit(key);assert.equal(notices,2);stop();emit(null);assert.equal(notices,2);
+});
