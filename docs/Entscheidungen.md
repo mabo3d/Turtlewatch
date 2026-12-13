@@ -212,3 +212,6 @@ Vorprüfung explizit und nichtpersistent; dieselbe Sperrlogik beim Schreiben ern
 
 ## dev.24 – Gemeinsamer Sprachkatalog
 - Eine zentrale Darstellungsquelle statt verteilter Auswahl der aktiven Sprachstufe. Vorhandene persistente Einstellung bleibt maßgeblich; keine neue Datenbank oder Schemaänderung. Originalbelege und medizinische Prüfergebnisse bleiben unverändert. Keine medizinischen Aussagen aus der Sprachstufe ableiten. Unmarkierte Kalenderpunkte neutral statt grün; bei fehlender Prüfung keine Aussage zur Sicherheit.
+
+## dev.25 – Explizite revisionsgebundene Wirkstoffkopie
+- Feldbezogener Vorher-/Nachher-Vergleich und gemeinsame Übernahmeprüfung; keine automatische Übernahme, keine Servermutation, keine parallele Medikamentendatenbank. Die Kopie betrifft ausschließlich eine kompatible künstliche Einzelwirkstoffvorgabe und wird als separater lokaler Entwurf gespeichert. Weitere Wirkstoffe/Zeiten/Ereignisse bleiben in der Planung, Laborbearbeitungen im Simulator. Der Quellentwurf bleibt unverändert. Kein automatischer Rebase oder Merge konkurrierender Entwürfe; bei Konflikt ausdrückliche Auflösung erforderlich. Vorhandene Backend-Prüfungen und medizinische Freigabesperren unverändert.

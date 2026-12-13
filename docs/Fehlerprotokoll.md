@@ -256,3 +256,8 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Bisher verteilte Sprachtexte und nicht synchron aktualisierte Alternativtexte zentralisiert; direkte Befunde jetzt lesbar mit Quellenbezug und Kontextschutz. Fehlende Prüfung nicht als unbedenklich dargestellt.
 - Erster neuer JS-Controller-Test: doppelter Zeitcursor-Teilnehmer durch zwei Controller im selben Testprozess. Separaten Testprozess über eigene Testdatei verwendet; Schutz im Produkt unverändert. 65/65 JS nach Wiederholung bestanden. Eine kombinierte Python-Ausführung unterbrochen; alle disjunkten Gruppen separat abgeschlossen.
 - Vollständige Sprachabdeckung, Quellenprüfung, medizinische Validierung und echte Browser-/Mobil-/ARM-Abnahme offen.
+
+## dev.25
+- Lücke der früheren reinen Live-Vorschau teilweise geschlossen: explizite sichere Übernahme kompatibler Einzelwirkstoffvorgaben in beide Richtungen mit feldbezogenem Vergleich. Bestehende Entwürfe, Revisionen, lokale Sicherungen und gesperrte Ereignisse werden nicht still überschrieben.
+- Ein Streaming-Werkzeugaufruf wurde technisch abgelehnt (`StreamingExecNotEnabledContainerError`), keine Tests gestartet; mit nichtstreamenden getrennten Testgruppen erfolgreich ausgeführt. 354/354 automatisierte Prüfungen bestanden. Keine fehlgeschlagenen Tests der finalen Regression.
+- Vollständige Dreiwege-Zusammenführung und Rebase, Mehrwirkstoffübernahme in den Einzelmengenmodus, tabübergreifende Atomarität, vollständige Modellkopplung, Sprachabdeckung, medizinische Quellen-/Modellprüfung und Geräteabnahme bleiben offen. Keine Browser-/Mobil-/ARM-Prüfung in diesem Stand erneut ausgeführt.

@@ -119,3 +119,40 @@ export function draftNotice(entry,latestRevision){
  if(projection.medication_locked)detail.push('Medikamenteneingabe gesperrt');
  return `Ungespeicherter Testentwurf · Basisrevision ${context.revision}${latestRevision>context.revision?' (neuerer gespeicherter Stand vorhanden)':''}: ${detail.join(' | ')||'keine Wirkstoffvorgabe'} · Nur Vorschau, keine Übernahme oder medizinische Freigabe.`;
 }
+
+// Explicit copying of a single nominal request, not merging of clinical plans.
+// A clean receiving editor and exact shared base revision are mandatory.
+function normalizedTransferRequest(r,catalog){
+ if(!r||r.synthetic!==true||!['day','week'].includes(r.period)||typeof r.target!=='string'||!/^\d{1,5}(\.\d{1,3})?$/.test(r.target)||Number(r.target)<=0||!Array.isArray(r.choices)||!r.choices.length||r.choices.length>3||new Set(r.choices.map(c=>c?.product_id)).size!==r.choices.length||r.hypothetical||r.allow_zero_days)throw Error('Wirkstoffvorgabe nicht mit dem bestätigten Testkatalog vereinbar.');
+ const flags=['hypothetical','allow_zero_days','enforce_stock'];
+ if(flags.some(k=>r[k]!==undefined&&typeof r[k]!=='boolean')||Object.keys(r).some(k=>!['synthetic','ingredient_id','choices','target','period',...flags,'max_parts_per_day','weights'].includes(k)))throw Error('Unbekannte oder ungültige Optimierervorgaben.');
+ const choices=r.choices.map(c=>{
+  const p=c&&catalog.find(p=>p.id===c.product_id&&p.ingredient_id===r.ingredient_id&&p.unit==='µg');
+  const whole_stock=c?.whole_stock===undefined?0:c.whole_stock,loose_stock=c?.loose_stock===undefined?0:c.loose_stock;
+  if(!p||![1,2].includes(c.denominator)||p.split_denominator%c.denominator!==0||(c.denominator===2&&p.source?.status!=='manufacturer_supported')||![whole_stock,loose_stock].every(x=>Number.isInteger(x)&&x>=0&&x<=1000)||(c.denominator===1&&loose_stock!==0)||Object.keys(c).some(k=>!['product_id','denominator','whole_stock','loose_stock'].includes(k)))throw Error('Präparat, Teilbarkeit oder Testbestand nicht übertragbar.');
+  return {product_id:c.product_id,denominator:c.denominator,whole_stock,loose_stock};
+ });
+ const weights=r.weights===undefined?[1,1,1,1,1,1]:r.weights,max_parts_per_day=r.max_parts_per_day===undefined?4:r.max_parts_per_day;
+ if(!Array.isArray(weights)||weights.length!==6||!weights.every(x=>Number.isInteger(x)&&x>=0&&x<=10)||!Number.isInteger(max_parts_per_day)||max_parts_per_day<1||max_parts_per_day>6)throw Error('Optimierungsgrenzen nicht übertragbar.');
+ return structuredClone({synthetic:true,ingredient_id:r.ingredient_id,choices,target:r.target,period:r.period,hypothetical:false,allow_zero_days:false,enforce_stock:r.enforce_stock??false,max_parts_per_day,weights});
+}
+export function prepareDraftTransfer({entry,context,latestRevision,dirty,busy,transitioning,locked,backup,catalog}){
+ if(!entry||!context||typeof context.id!=='string'||!context.id||!Number.isInteger(context.revision)||context.revision<0||entry.context?.id!==context.id||entry.context?.revision!==context.revision||latestRevision!==context.revision)throw Error('Entwürfe haben keinen gemeinsamen aktuellen Revisionsstand.');
+ if(dirty||busy||transitioning||backup)throw Error('Empfangenden Entwurf zuerst speichern, wiederherstellen oder ausdrücklich verwerfen; laufende Vorgänge abschließen.');
+ if(locked||entry.projection?.medication_locked)throw Error('Medikamenteneingabe gesperrt.');
+ if(entry.projection?.scope_compatible===false)throw Error('Testbereich gehört nicht zum gemeinsamen Szenario.');
+ if(entry.projection?.medication_changed===false)throw Error('Quellentwurf enthält keine geänderte Wirkstoffvorgabe.');
+ const requests=entry.projection?.requests;
+ if(!Array.isArray(requests)||requests.length!==1)throw Error('Nur einzelne Wirkstoffvorgaben übertragbar – Mehrwirkstoffentwurf bleibt erhalten.');
+ return normalizedTransferRequest(requests[0],catalog);
+}
+// Show exact nominal values and non-dose settings, without inferring any clinical equivalence.
+export function draftTransferComparison(source,target){
+ const describe=r=>r?[
+  r.ingredient_id.toUpperCase(),`${r.target||'offen'} µg/${r.period==='day'?'Tag':'Woche'}`,
+  (r.choices||[]).map(c=>`${c.product_id}: 1/${c.denominator} (${c.whole_stock??0} ganze, ${c.loose_stock??0} lose Testteile)`).join(', ')||'keine Präparate',
+  `Bestand ${r.enforce_stock?'verbindlich':'nicht verbindlich'}`,`max. Teile/Tag ${r.max_parts_per_day??4}`,`Gewichte ${(r.weights??[1,1,1,1,1,1]).join('/')}`,`hypothetische Teilung ${r.hypothetical?'ja':'nein'}, mathematische Nulltage ${r.allow_zero_days?'ja':'nein'}`
+ ]:['keine Wirkstoffvorgabe','–','–','–','–','–','–'];
+ const a=describe(target),b=describe(source),names=['Wirkstoff','Sollmenge','Präparate/Teile','Vorratsbedingung','Teilgrenze','Optimierungsziele','Rechenannahmen'];
+ return names.flatMap((name,i)=>a[i]===b[i]?[]:[`${name}: ${a[i]} → ${b[i]}`]);
+}
