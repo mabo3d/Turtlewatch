@@ -1,0 +1,35 @@
+// Local recovery only for artificial test drafts. Never a server revision.
+// Storage errors are visible; no automatic adoption of stale or foreign data.
+export function createDraftBackup(storage){
+ const key=(editor,id)=>`turtlewatch:test-draft:v1:${editor}:${encodeURIComponent(id)}`;
+ const owned=new Map();
+ function parse(raw,editor,id){
+  if(raw===null)return null;
+  const record=JSON.parse(raw);
+  if(record?.version!==1||record.synthetic!==true||record.editor!==editor||record.context?.id!==id||!Number.isInteger(record.context.revision)||record.context.revision<0||!record.data||typeof record.data!=='object'||Array.isArray(record.data))throw Error('Lokale Sicherung beschädigt oder inkompatibel.');
+  return record;
+ }
+ function read(editor,id){return parse(storage.getItem(key(editor,id)),editor,id);}
+ return {
+  read,
+  save(editor,context,data){
+   if(!context?.id||!Number.isInteger(context.revision)||context.revision<0)throw Error('Entwurfskontext fehlt');
+   const k=key(editor,context.id),raw=storage.getItem(k),old=parse(raw,editor,context.id);
+   if(old&&old.context.revision!==context.revision)throw Error('Ältere lokale Sicherung zuerst ausdrücklich verwerfen.');
+   if(raw!==null&&owned.get(k)!==raw)throw Error('Vorhandene lokale Sicherung zuerst wiederherstellen oder ausdrücklich verwerfen.');
+   const next=JSON.stringify({version:1,synthetic:true,editor,context,data});storage.setItem(k,next);owned.set(k,next);
+  },
+  restore(editor,context){
+   const k=key(editor,context.id),raw=storage.getItem(k),record=parse(raw,editor,context.id);
+   if(!record)return null;if(record.context.revision!==context.revision)throw Error('Basisrevision abweichend – lokale Sicherung nicht übernommen.');owned.set(k,raw);return record.data;
+  },
+  discard(editor,id){const k=key(editor,id);storage.removeItem(k);owned.delete(k);},
+  // A successful explicit server save may remove only the backup last written
+  // or recovered by this editor, never another tab's newer backup.
+  discardOwned(editor,id){const k=key(editor,id),raw=storage.getItem(k);if(raw!==null&&owned.get(k)===raw)storage.removeItem(k);owned.delete(k);}
+ };
+}
+const browserStorage={getItem:k=>globalThis.localStorage.getItem(k),setItem:(k,v)=>globalThis.localStorage.setItem(k,v),removeItem:k=>globalThis.localStorage.removeItem(k)};
+export const draftBackup=createDraftBackup(browserStorage);
+// Keep recovery status separate from calculation status and server persistence.
+export function backupStatus(out,fn){try{const message=fn();out.textContent=message||'';return true;}catch(e){out.textContent='Lokale Zwischensicherung: '+e.message;return false;}}

@@ -10,9 +10,11 @@ def test_ui_assets(tmp_path):
         assert 'id="sim-reload"' in html
         assert 'id="sim-live-planning"' in html
         assert 'id="pl-live-simulator"' in html
+        for control in ('sim-backup-status','sim-backup-load','sim-backup-discard','pl-backup-status','pl-backup-load','pl-backup-discard'):
+            assert f'id="{control}"' in html
         for control in ('pl-review-panel','pl-review-decision','pl-review-source','pl-review-date','pl-review-reason','pl-review-save','pl-review-history'):
             assert f'id="{control}"' in html
         assert 'keine tatsächliche ärztliche bestätigung' in html.lower()
-        for name in ['app.js','controls.js','state.js','style.css']:
+        for name in ['app.js','controls.js','state.js','style.css','draft_backup.js']:
             assert c.get('/static/'+name).status_code==200
-        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.18'
+        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.19'
