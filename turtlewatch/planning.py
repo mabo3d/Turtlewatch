@@ -16,7 +16,7 @@ from pydantic import Field, StrictInt, StrictBool, model_validator, field_valida
 from turtlewatch.medication import Synthetic, scope, product, balances, active_plans, scheduled_plan_days
 from turtlewatch.health import Strict, now
 from turtlewatch.db import connection
-from turtlewatch.equivalence import EVIDENCE, CHEMISTRY
+from turtlewatch.equivalence import CHEMISTRY, matched_chemical_evidence
 from turtlewatch.systemic import Request as SystemicRequest, run_events, MOLAR_MASS
 from turtlewatch.absorption import Event as OralEvent
 from turtlewatch.optimizer import Request as OptimizeRequest, solve
@@ -163,6 +163,7 @@ class ScreeningSnapshot:
     by_kind: dict
     stock: dict
     rule_identity: tuple
+    chemical_products: dict
 
 
 def screening_snapshot(db, sid):
@@ -174,7 +175,9 @@ def screening_snapshot(db, sid):
         rule = entry['fact']['screening_rule']
         for kind in dict.fromkeys(rule['kinds'] + rule['possible_kinds']):
             by_kind.setdefault(kind, []).append(entry)
-    return ScreeningSnapshot(sid, RULE_VERSION, by_kind, balances(db,sid), (RULE_VERSION, tuple(identities)))
+    chemical_products={p['id']:ev for p in db.execute('SELECT p.*,i.chemical_form FROM product p JOIN ingredient i ON i.id=p.ingredient_id')
+                       if (ev:=matched_chemical_evidence(p['id'],p)) is not None}
+    return ScreeningSnapshot(sid, RULE_VERSION, by_kind, balances(db,sid), (RULE_VERSION, tuple(identities)),chemical_products)
 
 
 def evaluate(db,sid,body, *, snapshot=None):
@@ -196,8 +199,10 @@ def evaluate(db,sid,body, *, snapshot=None):
             if p['unit']!='µg': raise HTTPException(422,'Einheit nicht unterstützt')
             dose=Fraction(p['strength']*e.half_units,2); ing=p['ingredient_id']
             totals[ing]=totals.get(ing,Fraction(0))+dose; used[e.product_id]=used.get(e.product_id,0)+e.half_units
-            ev=EVIDENCE.get(e.product_id)
+            ev=snapshot.chemical_products.get(e.product_id)
             row.update(ingredient=ing,nominal_ug=str(float(dose)),rounded_equivalent_ug=str(float(Fraction(ev['equivalent_ug']*e.half_units,2))) if ev else None)
+            if ev is None:
+                conflict('unverified_product',[i],'Präparat außerhalb der bestätigten chemischen Modellbasis; weitere Wechselwirkungen und Eignung nicht bewertet')
         events.append((t,row))
     for t,a in events:
         if a['kind']!='medication': continue
@@ -380,9 +385,14 @@ def joint_variants(db,sid,body, *, all_candidates=False, snapshot=None, reserved
 
 
 
+MAX_MULTI_GROUPS=8
+MAX_COMBINED_RANK_VISITS=100000
+MAX_COMBINED_FULL_CHECKS=4096
+
+
 class MultiSearch(Plan):
     events: list[Event] = Field(max_length=200)
-    optimizers: list[OptimizeRequest] = Field(min_length=1,max_length=2)
+    optimizers: list[OptimizeRequest] = Field(min_length=1,max_length=MAX_MULTI_GROUPS)
     monday: date
     search_mode: Literal["standard","extended"] = "standard"
     schedules: list[list[str]] = Field(default_factory=list,max_length=128)
@@ -436,12 +446,14 @@ def pairwise_unknown_count(result):
 
 
 def bounded_candidate_order(groups):
-    """Merge additive lower-bound prefixes in ascending order, O(n) heap.
+    """Enumerate additive lower-bound prefixes in ascending order.
 
     Rows carry their original ordinal. The union of medication times is not
     additive, so it is deliberately excluded from the heap key. The caller
     must check the full lower bound, including the original stable tie order.
-    Only one or two groups are supported by MultiSearch.
+    One/two groups use the existing bounded-memory paths. More groups
+    use a lazy unique-parent frontier: no Cartesian product is materialized.
+    MultiSearch bounds both full evaluations and frontier visits.
     """
     if not groups or any(not group for group in groups):
         return
@@ -449,6 +461,24 @@ def bounded_candidate_order(groups):
     if len(ordered)==1:
         for row in ordered[0]:
             yield (row,)
+        return
+    if len(ordered)>2:
+        # Every index tuple except the origin has one parent: decrement its
+        # first nonzero coordinate. Thus each tuple is enqueued exactly once.
+        # Sorted additive lexicographic prefixes never decrease along edges.
+        def entry(indices):
+            rows=tuple(group[i] for group,i in zip(ordered,indices))
+            return (sum(r[5] for r in rows),sum((r[2] for r in rows),Fraction(0)),sum(r[3] for r in rows),indices)
+        origin=(0,)*len(ordered)
+        heap=[entry(origin)]
+        while heap:
+            *_,indices=heappop(heap)
+            yield tuple(group[i] for group,i in zip(ordered,indices))
+            first=next((i for i,n in enumerate(indices) if n),len(indices)-1)
+            for i in range(first+1):
+                if indices[i]+1<len(ordered[i]):
+                    child=indices[:i]+(indices[i]+1,)+indices[i+1:]
+                    heappush(heap,entry(child))
         return
     left,right=ordered
     def entry(i,j):
@@ -501,9 +531,13 @@ def multi_variants(db,sid,body):
     ranked=[]; visited=pruned=checked_count=0; tail_pruned=0
     combined=prod(map(len,prepared))
     extended=body.search_mode=='extended'
-    candidates_iter=bounded_candidate_order(prepared) if extended else combinations(*prepared)
+    ordered_search=extended or len(prepared)>2
+    candidates_iter=bounded_candidate_order(prepared) if ordered_search else combinations(*prepared)
     for candidates in candidates_iter:
         visited+=1
+        # A separate traversal budget also bounds large equal-prefix plateaus.
+        if len(prepared)>2 and visited>MAX_COMBINED_RANK_VISITS:
+            raise HTTPException(422,f'Suchbudget ({MAX_COMBINED_RANK_VISITS} Rangschranken) erreicht; Suchraum verkleinern. Kein abschließendes Optimum.')
         error=sum((c[2] for c in candidates),Fraction(0))
         secondary=sum(c[3] for c in candidates)
         unknown_bound=baseline_unknown+sum(c[5] for c in candidates)
@@ -512,15 +546,15 @@ def multi_variants(db,sid,body):
         lower=(unknown_bound,error,secondary,times,ordinal)
         # Prefix order is monotone. Strict comparison preserves ties whose
         # time-union or original ordinal might still improve the ranking.
-        if extended and len(ranked)==3:
+        if ordered_search and len(ranked)==3:
             if lower[:3]>ranked[-1][0][:3]:
                 tail_pruned=combined-visited+1
                 pruned+=tail_pruned
                 break
             if lower>=ranked[-1][0]:
                 pruned+=1; continue
-        if checked_count>=4096:
-            raise HTTPException(422,'Prüfbudget (4096 kombinierte Vollprüfungen) erreicht; Suchraum verkleinern. Kein abschließendes Optimum.')
+        if checked_count>=MAX_COMBINED_FULL_CHECKS:
+            raise HTTPException(422,f'Prüfbudget ({MAX_COMBINED_FULL_CHECKS} kombinierte Vollprüfungen) erreicht; Suchraum verkleinern. Kein abschließendes Optimum.')
         checked_count+=1
         events=list(body.events); amounts=[]
         for added,amount,_,_,_,_,_ in candidates:
@@ -542,6 +576,14 @@ class WorkspacePlan(Synthetic):
     expected_revision: StrictInt = Field(ge=0)
     scope_id: str
     search: MultiSearch
+
+    @model_validator(mode="after")
+    def editor_capacity(self):
+        # The existing editor has two slots. Never persist an API plan that
+        # the editor would silently truncate on restoration.
+        if len(self.search.optimizers)>2:
+            raise ValueError('Szenarioeditor unterstützt derzeit zwei Wirkstoffpositionen; erweiterte Suche nur als nichtpersistente Testabfrage')
+        return self
 
 
 class WorkspaceSelection(Synthetic):
@@ -610,7 +652,7 @@ def screening_blockers(original,current, *, block_unknown=True,enforce_stock=())
     severities=('hard','evidence','unknown') if block_unknown else ('hard','evidence')
     for stage,result in (('saved',original),('current',current)):
         for conflict in result['conflicts']:
-            if conflict['severity'] in severities:
+            if conflict['severity'] in severities or conflict['code']=='unverified_product':
                 blockers.append({'code':'screening_conflict','stage':stage,'finding':conflict})
         for conflict in mandatory_stock_findings(result,enforce_stock):
             blockers.append({'code':'screening_conflict','stage':stage,'finding':conflict|{'severity':'hard','message':'Verbindlicher Vorrat: '+conflict['message']}})
@@ -779,8 +821,8 @@ def model_run(inputs,body,workspace_id=None,revision=None):
     rows=inputs.checked['events']
     start=datetime.fromisoformat(rows[0]['utc']); events=[]; expected={k:0. for k in ('t4','t3')}
     for r in rows:
-        ev=EVIDENCE.get(r['product_id']); drug=r['ingredient']; p=inputs.products[r['product_id']]
-        if not ev or p['strength']!=ev['nominal_ug'] or p['chemical_form']!=ev['chemical_form'] or ev['ingredient']!=drug: raise HTTPException(422,'Chemische Identität nicht bestätigt')
+        drug=r['ingredient']; p=inputs.products[r['product_id']]; ev=matched_chemical_evidence(r['product_id'],p)
+        if not ev or ev['ingredient']!=drug: raise HTTPException(422,'Chemische Identität nicht bestätigt')
         mol=Fraction(r['nominal_ug'])/Fraction(CHEMISTRY[drug]['salt_molar_mass']); expected[drug]+=float(mol)
         hour=(datetime.fromisoformat(r['utc'])-start).total_seconds()/3600
         if hour>=body.duration: raise HTTPException(422,'Ereignis außerhalb des Modellzeitraums')

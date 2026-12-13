@@ -1,5 +1,7 @@
-# Turtlewatch V0.10.0-dev.35 – AP-11 (Integrationsstand; keine Endabnahme)
+# Turtlewatch V0.10.0-dev.36 – AP-11 (Integrationsstand; keine Endabnahme)
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
+
+**dev.36:** Verallgemeinerter kombinierter Suchkern und nichtpersistente Test-API bis acht Gruppen (Katalog/UI weiterhin LT4/LT3), gemeinsame chemische Identitätsprüfung. 437/438 automatisierte Prüfungen bestanden, keine Endabnahme. [Abschlussabgleich](docs/Abschlussabgleich_AP11_dev36.md) · [Testprotokoll](docs/Testprotokoll_AP11_dev36.txt).
 
 ## Start (Linux / Raspberry Pi OS als noch ungetestetes Ziel)
 ```sh

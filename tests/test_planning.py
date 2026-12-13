@@ -1300,3 +1300,107 @@ def test_multi_reserves_other_group_event_budget(setup):
     assert result['variants'] and not result['clinical_ready']
     assert all(len(v['events'])==200 for v in result['variants'])
     assert result['variants'][0]['weekly_nominal_ug']['2026-12-14']=={'t4':'525.0','t3':'70.0'}
+
+
+def test_general_candidate_order_against_cartesian_reference():
+    from itertools import product
+    from fractions import Fraction
+    from random import Random
+    from turtlewatch.planning import bounded_candidate_order
+    rng=Random(368)
+    def group(n):
+        return [(None,None,Fraction(rng.randrange(5),7),rng.randrange(5),frozenset(),rng.randrange(3),i) for i in range(n)]
+    def prefix(rows):
+        return tuple(sum(r[i] for r in rows) for i in (5,2,3))
+    for sizes in ((3,4,5),(2,3,2,4),(1,)*8,(2,)*8,(2,0,3)):
+        groups=[group(n) for n in sizes]
+        expected=list(product(*groups)); actual=list(bounded_candidate_order(groups))
+        assert list(map(prefix,actual))==sorted(map(prefix,expected))
+        assert sorted(tuple(r[6] for r in rows) for rows in actual)==sorted(tuple(r[6] for r in rows) for rows in expected)
+
+
+def three_group_test_request(path):
+    # Deliberately fictitious catalogue entry, confined to a temporary DB.
+    # Not seeded by the application, not a medical product or recommendation.
+    import json
+    with connection(path) as db:
+        db.execute('INSERT INTO ingredient VALUES (?,?,?)',('test-third','TEST third','TEST only'))
+        db.execute('INSERT INTO product VALUES (?,?,?,?,?,?,?)',('test-third-10','test-third','TEST tablet',10,'µg',1,json.dumps({'status':'test_only'})))
+    b=multi_body()
+    b['optimizers'].append({'synthetic':True,'ingredient_id':'test-third','choices':[{'product_id':'test-third-10','denominator':1}],'target':'70','max_parts_per_day':1})
+    return b
+
+
+def test_general_multi_search_synthetic_third_group_and_editor_guard(setup):
+    c,p,r,s=setup
+    b=three_group_test_request(p)
+    a=c.post(url(s,'multi-variants'),json=b)
+    assert a.status_code==200,a.text
+    result=a.json(); assert result['variants'] and not result['clinical_ready']
+    for variant in result['variants']:
+        assert len(variant['amount_variants'])==3
+        assert variant['weekly_nominal_ug']['2026-12-14']['test-third']=='70.0'
+        assert sum(x['code']=='unverified_product' for x in variant['conflicts'])==7
+        assert not variant['clinical_ready']
+    b['optimizers'].reverse()
+    assert c.post(url(s,'multi-variants'),json=b).json()==result
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-general','baseline_id':r}).json()['id']
+    a=c.post(f'/api/v1/planning/workspaces/{w}/save-search',json={'synthetic':True,'expected_revision':0,'scope_id':s,'search':b})
+    assert a.status_code==422,a.text
+    a=c.post(url(s,'model-run'),json=body(event(product_id='test-third-10',half_units=2),confirm_chemical_assumptions=True))
+    assert a.status_code==422,a.text
+    with connection(p) as db:
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+        assert db.execute('SELECT count(*) FROM med_entry').fetchone()[0]==0
+
+
+@pytest.mark.parametrize('catalog_change',["UPDATE product SET strength=75 WHERE id='henning50'", "UPDATE ingredient SET chemical_form='TEST modified form' WHERE id='t4'"])
+def test_chemical_identity_change_blocks_selection_and_model_coupling(setup,catalog_change):
+    c,path,record,sid=setup
+    wid,root=preview_workspace(c,record,sid)
+    workspace=f'/api/v1/simulator/workspaces/{wid}'
+    before=c.get(workspace).json()
+    with connection(path) as db:
+        db.execute(catalog_change)
+    screened=c.post(url(sid),json=body(event())).json()
+    assert screened['events'][0]['rounded_equivalent_ug'] is None
+    assert any(x['code']=='unverified_product' and x['severity']=='unknown' for x in screened['conflicts'])
+    assert c.post(root+'/select-variant',json={'synthetic':True,'expected_revision':2,'variant':0}).status_code==409
+    assert c.post(root+'/2/model-preview',json={'synthetic':True,'confirm_chemical_assumptions':True}).status_code==422
+    assert c.post(f'/api/v1/research/oral-absorption/{wid}/2',json={'synthetic':True,'variant':0}).status_code==422
+    assert c.get(workspace).json()==before
+    with connection(path) as db:
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+
+
+def test_general_multi_extended_matches_exhaustive_reference(setup,monkeypatch):
+    from itertools import product
+    from fractions import Fraction
+    from turtlewatch import planning
+    c,p,r,s=setup
+    b=three_group_test_request(p)
+    b['search_mode']='extended'
+    b['events']=[event('biotin','2026-12-14T12:00:00+01:00')]
+    req=planning.MultiSearch.model_validate(b)
+    with connection(p) as db:
+        ordered=sorted(req.optimizers,key=lambda o:o.ingredient_id,reverse=True)
+        groups=[planning.joint_variants(db,s,planning.JointSearch(synthetic=True,events=req.events,timezone=req.timezone,monday=req.monday,schedules=req.schedules,optimizer=o,search_mode='extended'),all_candidates=True,reserved_events=14)['variants'] for o in ordered]
+        expected=[]
+        for indices in product(*(range(len(g)) for g in groups)):
+            variants=[g[i] for g,i in zip(groups,indices)]
+            rows=[row for v in variants for row in v['events'] if row['index']>=len(req.events)]
+            events=[*req.events,*[planning.Event.model_validate({k:r[k] for k in planning.Event.model_fields}) for r in rows]]
+            if len(events)>200: continue
+            screened=planning.evaluate(db,s,planning.Plan(synthetic=True,timezone=req.timezone,events=events))
+            if any(x['severity'] in ('hard','evidence') for x in screened['conflicts']): continue
+            rank=(sum(x['severity']=='unknown' for x in screened['conflicts']),sum(abs(Fraction(v['amount_variant']['deviation']))*100/Fraction(o.target) for v,o in zip(variants,ordered)),sum(v['amount_variant']['secondary_score'] for v in variants),len({r['utc'] for r in screened['events'] if r['kind']=='medication'}),indices)
+            expected.append((rank,screened['events']))
+        expected.sort(key=lambda x:x[0])
+    result=c.post(url(s,'multi-variants'),json=b)
+    assert result.status_code==200,result.text
+    result=result.json()
+    assert [v['events'] for v in result['variants']]==[e for _,e in expected[:3]]
+    assert result['combined_checked']+result['combined_pruned']==result['combined_candidates']
+    monkeypatch.setattr(planning,'MAX_COMBINED_RANK_VISITS',1)
+    result=c.post(url(s,'multi-variants'),json=b)
+    assert result.status_code==422 and 'Suchbudget' in result.text

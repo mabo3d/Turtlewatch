@@ -24,6 +24,21 @@ CHEMISTRY={
 }
 PLAN_MODEL='thyrosim-unscaled-plan-research/1'
 
+
+def matched_chemical_evidence(pid, product):
+    """Existing product-specific evidence applies only to the same identity.
+
+    This is a chemical provenance check, not a medical or bioequivalence check.
+    The product row must contain the ingredient's chemical form.
+    """
+    ev=EVIDENCE.get(pid)
+    if ev is None or product is None:
+        return None
+    if (product['strength']!=ev['nominal_ug'] or product['ingredient_id']!=ev['ingredient']
+            or product['chemical_form']!=ev['chemical_form'] or product['unit']!='µg'):
+        return None
+    return ev
+
 def audit(payload,variant,catalog):
     opt=payload.get('optimizer') or {};result=payload.get('result') or {};variants=result.get('variants',[])
     if type(variant) is not int or variant<0 or opt.get('synthetic') is not True or result.get('hypothetical') is not False or result.get('status')!='mathematical_only' or variant>=len(variants):raise ValueError('Keine bestätigte mathematische Testvariante')
@@ -31,8 +46,8 @@ def audit(payload,variant,catalog):
     if len(set(ids))!=len(ids) or result['products']!=ids:raise ValueError('Inkonsistente Produktreihenfolge')
     evidence=[]
     for c in choices:
-        pid=c['product_id'];e=EVIDENCE.get(pid);p=catalog.get(pid);d=c['denominator']
-        if not e or not p or p['strength']!=e['nominal_ug'] or p['ingredient_id']!=e['ingredient'] or p['chemical_form']!=e['chemical_form'] or p['unit']!='µg' or opt['ingredient_id']!=e['ingredient'] or d not in (1,2) or p['split_denominator']%d:raise ValueError('Produktidentität oder Teilbarkeit nicht belegt')
+        pid=c['product_id'];p=catalog.get(pid);e=matched_chemical_evidence(pid,p);d=c['denominator']
+        if not e or opt['ingredient_id']!=e['ingredient'] or d not in (1,2) or p['split_denominator']%d:raise ValueError('Produktidentität oder Teilbarkeit nicht belegt')
         if d>1 and p['source']['status']!='manufacturer_supported':raise ValueError('Teilbarkeit nicht bestätigt')
         chem=CHEMISTRY[e['ingredient']];free=Fraction(e['nominal_ug'])*Fraction(chem['free_molar_mass'])/Fraction(chem['salt_molar_mass'])
         if abs(free-e['equivalent_ug'])>Fraction(1,2):raise ValueError('Chemische Äquivalenz widerspricht gerundeter Quelle')
