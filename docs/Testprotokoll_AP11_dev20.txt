@@ -1,0 +1,636 @@
+AP-11 dev.20 – tatsächliche Testprotokolle
+Ausgang 5f0e8cf; nur künstliche Daten.
+216 Python + 52 JS + 4 Struktur = 272 bestandene Einzelprüfungen.
+Keine medizinische Validierung. Die Browserprüfung ist zusätzlich blockiert und nicht als bestanden gezählt.
+
+
+Python-Gruppe 1
+........................................................................ [ 85%]
+............                                                             [100%]
+84 passed in 8.77s
+
+Python-Gruppe 2
+...........................                                              [100%]
+27 passed in 5.82s
+
+Python-Gruppe 3
+............................                                             [100%]
+28 passed in 10.01s
+
+Python-Gruppe 4
+.............................................                            [100%]
+45 passed in 3.52s
+
+Python-Gruppe 5
+......................                                                   [100%]
+22 passed in 17.72s
+
+Python-Gruppe 6
+......                                                                   [100%]
+6 passed, 1 deselected in 13.82s
+
+Python-Gruppe 7
+...                                                                      [100%]
+3 passed in 4.49s
+
+Python-Gruppe 8
+.                                                                        [100%]
+1 passed in 20.67s
+
+Testkollektion
+tests/test_absorption.py::test_independent_ode[t4-1.3]
+tests/test_absorption.py::test_independent_ode[t3-1.78]
+tests/test_absorption.py::test_multiple_events
+tests/test_absorption.py::test_api_and_plan
+tests/test_ap108.py::test_reference_and_balance[male]
+tests/test_ap108.py::test_reference_and_balance[female]
+tests/test_ap108.py::test_noisy_and_persistence
+tests/test_ap108.py::test_reference_persistence
+tests/test_ap108.py::test_chemical_coupling[henning50-t4-175-798.85]
+tests/test_ap108.py::test_chemical_coupling[henning100-t4-350-798.85]
+tests/test_ap108.py::test_chemical_coupling[thybon20-t3-70-687.43]
+tests/test_ap109.py::test_configurable_solver
+tests/test_ap109.py::test_coverage_reproducibility
+tests/test_ap109.py::test_recorded_diagnostics
+tests/test_calibration.py::test_periodic_independent_solver
+tests/test_calibration.py::test_scaled_flux_balance
+tests/test_calibration.py::test_physiological_fit
+tests/test_calibration.py::test_reject_individual_inputs
+tests/test_core.py::test_status
+tests/test_core.py::test_static
+tests/test_core.py::test_settings
+tests/test_core.py::test_validation[body0]
+tests/test_core.py::test_validation[body1]
+tests/test_core.py::test_validation[body2]
+tests/test_core.py::test_validation[body3]
+tests/test_core.py::test_validation[body4]
+tests/test_core.py::test_validation[body5]
+tests/test_core.py::test_validation[body6]
+tests/test_core.py::test_conflict
+tests/test_core.py::test_origin
+tests/test_core.py::test_content_type
+tests/test_core.py::test_persistence
+tests/test_core.py::test_future_schema
+tests/test_core.py::test_rollback
+tests/test_core.py::test_schema
+tests/test_health.py::test_migration
+tests/test_health.py::test_history
+tests/test_health.py::test_isolation
+tests/test_health.py::test_types[data0]
+tests/test_health.py::test_types[data1]
+tests/test_health.py::test_types[data2]
+tests/test_health.py::test_types[data3]
+tests/test_health.py::test_types[data4]
+tests/test_health.py::test_types[data5]
+tests/test_health.py::test_synthetic_gate[False]
+tests/test_health.py::test_synthetic_gate[1]
+tests/test_health.py::test_synthetic_gate[true]
+tests/test_health.py::test_synthetic_gate[None]
+tests/test_health.py::test_units
+tests/test_health.py::test_invalid
+tests/test_health.py::test_medication_boundary
+tests/test_health.py::test_database_constraints
+tests/test_knowledge.py::test_catalog
+tests/test_knowledge.py::test_filter
+tests/test_knowledge.py::test_release
+tests/test_knowledge.py::test_revision
+tests/test_knowledge.py::test_immutable
+tests/test_knowledge.py::test_migration_v3
+tests/test_knowledge.py::test_read_only
+tests/test_knowledge.py::test_existing_v7_catalog_extension
+tests/test_knowledge.py::test_existing_v7_rule_seed_preserves_old_evidence
+tests/test_medication.py::test_catalog
+tests/test_medication.py::test_migration
+tests/test_medication.py::test_plan_projection
+tests/test_medication.py::test_entry_states
+tests/test_medication.py::test_snapshot_isolation
+tests/test_medication.py::test_invalid_entry[change0]
+tests/test_medication.py::test_invalid_entry[change1]
+tests/test_medication.py::test_invalid_entry[change2]
+tests/test_medication.py::test_invalid_entry[change3]
+tests/test_medication.py::test_invalid_entry[change4]
+tests/test_medication.py::test_invalid_entry[change5]
+tests/test_medication.py::test_invalid_plan[change0]
+tests/test_medication.py::test_invalid_plan[change1]
+tests/test_medication.py::test_invalid_plan[change2]
+tests/test_medication.py::test_invalid_plan[change3]
+tests/test_medication.py::test_invalid_plan[change4]
+tests/test_medication.py::test_invalid_plan[change5]
+tests/test_medication.py::test_assets
+tests/test_medication.py::test_plan_revision
+tests/test_medication.py::test_strict_test_flag
+tests/test_nonlinear.py::test_exact
+tests/test_nonlinear.py::test_jacobian_independent
+tests/test_nonlinear.py::test_holdout_isolation
+tests/test_nonlinear.py::test_reject[real]
+tests/test_nonlinear.py::test_reject[overlap]
+tests/test_nonlinear.py::test_reject[constant]
+tests/test_nonlinear.py::test_api
+tests/test_nonlinear.py::test_independent_grid
+tests/test_optimizer.py::test_exact
+tests/test_optimizer.py::test_independent_brute_force
+tests/test_optimizer.py::test_stock_and_loose
+tests/test_optimizer.py::test_no_solution
+tests/test_optimizer.py::test_zero
+tests/test_optimizer.py::test_day_week
+tests/test_optimizer.py::test_hypothetical
+tests/test_optimizer.py::test_invalid[change0]
+tests/test_optimizer.py::test_invalid[change1]
+tests/test_optimizer.py::test_invalid[change2]
+tests/test_optimizer.py::test_invalid[change3]
+tests/test_optimizer.py::test_invalid[change4]
+tests/test_optimizer.py::test_invalid[change5]
+tests/test_optimizer.py::test_no_mutation
+tests/test_optimizer.py::test_ui_asset
+tests/test_optimizer.py::test_conditioned_solver_against_independent_enumeration
+tests/test_physiology.py::test_equilibrium
+tests/test_physiology.py::test_independent_analytic_and_quadrature
+tests/test_physiology.py::test_api
+tests/test_planning.py::test_amount_and_coffee
+tests/test_planning.py::test_duplicate
+tests/test_planning.py::test_invalid_time[2026-03-29T02:30:00+01:00]
+tests/test_planning.py::test_invalid_time[2026-12-14T08:00:00]
+tests/test_planning.py::test_invalid_time[2026-12-14T08:00:00+02:00]
+tests/test_planning.py::test_dst_fold
+tests/test_planning.py::test_scope_and_synthetic
+tests/test_planning.py::test_invalid_amount[extra0]
+tests/test_planning.py::test_invalid_amount[extra1]
+tests/test_planning.py::test_invalid_amount[extra2]
+tests/test_planning.py::test_invalid_amount[extra3]
+tests/test_planning.py::test_revisions
+tests/test_planning.py::test_migration
+tests/test_planning.py::test_time_search
+tests/test_planning.py::test_model_coupling
+tests/test_planning.py::test_local_week_totals
+tests/test_planning.py::test_search_keeps_local_day
+tests/test_planning.py::test_zero_target_no_pause_bypass
+tests/test_planning.py::test_joint_amount_time
+tests/test_planning.py::test_joint_no_overwrite_and_empty
+tests/test_planning.py::test_joint_rejects_pauses
+tests/test_planning.py::test_multi_and_workspace
+tests/test_planning.py::test_multi_duplicate
+tests/test_planning.py::test_workspace_planning_security
+tests/test_planning.py::test_multi_order_independent
+tests/test_planning.py::test_auto_hours_and_dst
+tests/test_planning.py::test_changed_optimizer_invalidates_plan
+tests/test_planning.py::test_product_spacing_boundary[henning50-henning_spacing]
+tests/test_planning.py::test_product_spacing_boundary[henning100-henning_spacing]
+tests/test_planning.py::test_product_spacing_boundary[thybon20-thybon_spacing]
+tests/test_planning.py::test_active_medication_representation
+tests/test_planning.py::test_selected_planning_absorption_absolute_dst
+tests/test_planning.py::test_specific_rule_sources_and_boundaries
+tests/test_planning.py::test_conditioned_joint_solver_counts_unknown_and_keeps_context
+tests/test_planning.py::test_persisted_event_lock_requires_separate_unlock_revision
+tests/test_planning.py::test_workspace_search_preserves_locked_explicit_events
+tests/test_planning.py::test_lock_field_rejects_non_boolean
+tests/test_planning.py::test_workspace_locked_events_protect_mode_switch_and_restore
+tests/test_planning.py::test_workspace_review_is_synthetic_revision_bound
+tests/test_planning.py::test_standalone_review_with_conflicts_and_history
+tests/test_planning.py::test_fictitious_confirmation_cannot_override_missing_or_unsafe_screening[events0]
+tests/test_planning.py::test_fictitious_confirmation_cannot_override_missing_or_unsafe_screening[events1]
+tests/test_planning.py::test_fictitious_confirmation_cannot_override_missing_or_unsafe_screening[events2]
+tests/test_planning.py::test_review_revision_does_not_change_locked_event_or_medication_status
+tests/test_planning.py::test_automatic_day_hours
+tests/test_planning.py::test_shared_context_probes_preserve_candidate_ranking
+tests/test_planning.py::test_extended_128_patterns_and_safe_pruning
+tests/test_planning.py::test_extended_ranking_matches_exhaustive_candidate_recheck
+tests/test_planning.py::test_extended_search_mode_persisted
+tests/test_planning.py::test_extended_unresolved_large_search
+tests/test_planning.py::test_bounded_order_matches_full_sort_and_keeps_all_ties
+tests/test_planning.py::test_extended_tail_pruning_matches_exhaustive_with_unknown_context
+tests/test_planning.py::test_model_preview_equals_saved_run_without_persistence
+tests/test_planning.py::test_model_preview_blocks_unknown_context
+tests/test_planning.py::test_model_preview_rejects_revision_changed_during_calculation
+tests/test_research.py::test_exact
+tests/test_research.py::test_independent
+tests/test_research.py::test_reject[real]
+tests/test_research.py::test_reject[rank]
+tests/test_research.py::test_reject[overlap]
+tests/test_research.py::test_persist
+tests/test_research.py::test_migration
+tests/test_research.py::test_context
+tests/test_simthyr_equilibrium.py::test_cubic_and_independent_balance[1.0]
+tests/test_simthyr_equilibrium.py::test_cubic_and_independent_balance[0.5]
+tests/test_simthyr_equilibrium.py::test_stationarity_90_days
+tests/test_simthyr_equilibrium.py::test_capacity_convergence
+tests/test_simthyr_equilibrium.py::test_circadian
+tests/test_simthyr_equilibrium.py::test_persistence_and_gate
+tests/test_simthyr_port.py::test_delay_and_filter
+tests/test_simthyr_port.py::test_original_initial_units
+tests/test_simthyr_port.py::test_independent_scalar_reference
+tests/test_simthyr_port.py::test_research_gate
+tests/test_simulator.py::test_original_isolated
+tests/test_simulator.py::test_revision_restore
+tests/test_simulator.py::test_lock
+tests/test_simulator.py::test_invalid[wrong_id]
+tests/test_simulator.py::test_invalid[unit]
+tests/test_simulator.py::test_invalid[duplicate]
+tests/test_simulator.py::test_invalid[real]
+tests/test_simulator.py::test_optimizer
+tests/test_simulator.py::test_network
+tests/test_simulator.py::test_migration
+tests/test_simulator.py::test_medication_lock
+tests/test_simulator.py::test_workspace_rejects_sim_baseline
+tests/test_simulator.py::test_assets
+tests/test_systemic.py::test_independent_derivative_molar_balance
+tests/test_systemic.py::test_two_solvers_and_oral[baseline]
+tests/test_systemic.py::test_two_solvers_and_oral[unit_t4]
+tests/test_systemic.py::test_two_solvers_and_oral[unit_t3]
+tests/test_systemic.py::test_two_solvers_and_oral[unit_both]
+tests/test_systemic.py::test_long_mixed_conservation
+tests/test_systemic.py::test_exact_event_boundaries_and_no_double_absorption
+tests/test_systemic.py::test_api_revision_and_immutable_save
+tests/test_timeline.py::test_decay
+tests/test_timeline.py::test_delay
+tests/test_timeline.py::test_independent_integral[3]
+tests/test_timeline.py::test_independent_integral[5.7707801635558535]
+tests/test_timeline.py::test_independent_integral[10]
+tests/test_timeline.py::test_superposition
+tests/test_timeline.py::test_grid_invariance
+tests/test_timeline.py::test_invalid[change0]
+tests/test_timeline.py::test_invalid[change1]
+tests/test_timeline.py::test_invalid[change2]
+tests/test_timeline.py::test_invalid[change3]
+tests/test_timeline.py::test_invalid[change4]
+tests/test_timeline.py::test_api
+tests/test_ui.py::test_ui_assets
+
+216 tests collected in 1.29s
+
+JavaScript
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: calibration cursor picks the last available sample
+ok 1 - calibration cursor picks the last available sample
+  ---
+  duration_ms: 0.624744
+  type: 'test'
+  ...
+# Subtest: step and bounds
+ok 2 - step and bounds
+  ---
+  duration_ms: 0.882272
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 3 - decimal step
+  ---
+  duration_ms: 0.158289
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 4 - invalid inputs
+  ---
+  duration_ms: 0.253724
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 5 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 3.91897
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 6 - independent mode preserves old separate controls
+  ---
+  duration_ms: 15.386375
+  type: 'test'
+  ...
+# Subtest: absolute synchronization respects different UTC origins and excludes undated models
+ok 7 - absolute synchronization respects different UTC origins and excludes undated models
+  ---
+  duration_ms: 1.24514
+  type: 'test'
+  ...
+# Subtest: new undated views must use their participant position, not dated source hours
+ok 8 - new undated views must use their participant position, not dated source hours
+  ---
+  duration_ms: 0.223948
+  type: 'test'
+  ...
+# Subtest: range status distinguishes pre-start, post-end, mismatched and unavailable models
+ok 9 - range status distinguishes pre-start, post-end, mismatched and unavailable models
+  ---
+  duration_ms: 0.455468
+  type: 'test'
+  ...
+# Subtest: range notice explicitly labels boundary and incompatible clock values
+ok 10 - range notice explicitly labels boundary and incompatible clock values
+  ---
+  duration_ms: 0.620688
+  type: 'test'
+  ...
+# Subtest: local backup survives controller restart and is isolated by scenario/editor/revision
+ok 11 - local backup survives controller restart and is isolated by scenario/editor/revision
+  ---
+  duration_ms: 2.41621
+  type: 'test'
+  ...
+# Subtest: older editor cannot overwrite or silently clear another editor version
+ok 12 - older editor cannot overwrite or silently clear another editor version
+  ---
+  duration_ms: 0.316117
+  type: 'test'
+  ...
+# Subtest: invalid records and storage failures are reported without claiming success
+ok 13 - invalid records and storage failures are reported without claiming success
+  ---
+  duration_ms: 1.293274
+  type: 'test'
+  ...
+# Subtest: central dependency routing filters unrelated, malformed, old and duplicate revisions but preserves explicit refresh
+ok 14 - central dependency routing filters unrelated, malformed, old and duplicate revisions but preserves explicit refresh
+  ---
+  duration_ms: 2.989595
+  type: 'test'
+  ...
+# Subtest: a failing invalidation callback cannot suppress the other model invalidations
+ok 15 - a failing invalidation callback cannot suppress the other model invalidations
+  ---
+  duration_ms: 0.63545
+  type: 'test'
+  ...
+# Subtest: model reads require the observed revision and never silently advance editor state
+ok 16 - model reads require the observed revision and never silently advance editor state
+  ---
+  duration_ms: 1.212642
+  type: 'test'
+  ...
+# Subtest: latest-only queue serializes requests, discards pending and in-flight stale adoption, and recovers after failure
+ok 17 - latest-only queue serializes requests, discards pending and in-flight stale adoption, and recovers after failure
+  ---
+  duration_ms: 5.179523
+  type: 'test'
+  ...
+# Subtest: actual absorption controller follows only saved revisions, coalesces rapid changes and disarms on mode/context switch
+ok 18 - actual absorption controller follows only saved revisions, coalesces rapid changes and disarms on mode/context switch
+  ---
+  duration_ms: 7.45479
+  type: 'test'
+  ...
+# Subtest: actual planning controller previews without writes, refreshes duration only with current consent, and drops late results
+ok 19 - actual planning controller previews without writes, refreshes duration only with current consent, and drops late results
+  ---
+  duration_ms: 23.596691
+  type: 'test'
+  ...
+# Subtest: timeline event projection follows committed revisions independently of the learning model and rejects late responses
+ok 20 - timeline event projection follows committed revisions independently of the learning model and rejects late responses
+  ---
+  duration_ms: 1.498923
+  type: 'test'
+  ...
+# Subtest: local calendar groups and sorts without converting to browser timezone
+ok 21 - local calendar groups and sorts without converting to browser timezone
+  ---
+  duration_ms: 8.148237
+  type: 'test'
+  ...
+# Subtest: DST fold retains both entries
+ok 22 - DST fold retains both entries
+  ---
+  duration_ms: 0.193903
+  type: 'test'
+  ...
+# Subtest: seven days include empty days and year transition
+ok 23 - seven days include empty days and year transition
+  ---
+  duration_ms: 0.678986
+  type: 'test'
+  ...
+# Subtest: planning calendar time follows elapsed UTC through DST
+ok 24 - planning calendar time follows elapsed UTC through DST
+  ---
+  duration_ms: 9.251604
+  type: 'test'
+  ...
+# Subtest: automatic and explicit patterns remain mutually exclusive
+ok 25 - automatic and explicit patterns remain mutually exclusive
+  ---
+  duration_ms: 1.083317
+  type: 'test'
+  ...
+# Subtest: variant summary counts shared times only once
+ok 26 - variant summary counts shared times only once
+  ---
+  duration_ms: 0.235155
+  type: 'test'
+  ...
+# Subtest: all language levels retain counts and safety warning
+ok 27 - all language levels retain counts and safety warning
+  ---
+  duration_ms: 0.349718
+  type: 'test'
+  ...
+# Subtest: variant comparison preserves numeric values and distinguishes unknown from zero in all language levels
+ok 28 - variant comparison preserves numeric values and distinguishes unknown from zero in all language levels
+  ---
+  duration_ms: 0.919248
+  type: 'test'
+  ...
+# Subtest: synthetic review always preserves provenance and safety statement across language levels
+ok 29 - synthetic review always preserves provenance and safety statement across language levels
+  ---
+  duration_ms: 0.60965
+  type: 'test'
+  ...
+# Subtest: standalone review does not invent an optimized variant or claim clearance
+ok 30 - standalone review does not invent an optimized variant or claim clearance
+  ---
+  duration_ms: 0.532965
+  type: 'test'
+  ...
+# Subtest: daily time patterns are validated without truncation
+ok 31 - daily time patterns are validated without truncation
+  ---
+  duration_ms: 0.540687
+  type: 'test'
+  ...
+# Subtest: extended pattern mode supports exactly 128 weekly combinations without truncation
+ok 32 - extended pattern mode supports exactly 128 weekly combinations without truncation
+  ---
+  duration_ms: 0.316377
+  type: 'test'
+  ...
+# Subtest: search summary separates checked from ranked-out candidates and handles old revisions
+ok 33 - search summary separates checked from ranked-out candidates and handles old revisions
+  ---
+  duration_ms: 0.251029
+  type: 'test'
+  ...
+# Subtest: actual planning controller preserves a multi-ingredient draft through mode changes and rejects a different scope or revision
+ok 34 - actual planning controller preserves a multi-ingredient draft through mode changes and rejects a different scope or revision
+  ---
+  duration_ms: 12.378196
+  type: 'test'
+  ...
+# Subtest: planning restores both targets, time pattern and explicit event from a local recovery record without server writes
+ok 35 - planning restores both targets, time pattern and explicit event from a local recovery record without server writes
+  ---
+  duration_ms: 13.720713
+  type: 'test'
+  ...
+# Subtest: actual simulator handlers: reject dirty context switch, preserve mode buffer, serialize successful switch and revision events
+ok 36 - actual simulator handlers: reject dirty context switch, preserve mode buffer, serialize successful switch and revision events
+  ---
+  duration_ms: 18.397448
+  type: 'test'
+  ...
+# Subtest: simulator recovery restores locks and display period, mode OFF does not create a server revision
+ok 37 - simulator recovery restores locks and display period, mode OFF does not create a server revision
+  ---
+  duration_ms: 1.385172
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 38 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 0.952449
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 39 - reject invalid target
+  ---
+  duration_ms: 0.31755
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 40 - initial state and notifications
+  ---
+  duration_ms: 1.911317
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 41 - independent stores and retained keys
+  ---
+  duration_ms: 0.180603
+  type: 'test'
+  ...
+# Subtest: scenario revision decisions preserve unsaved edits and reject stale responses
+ok 42 - scenario revision decisions preserve unsaved edits and reject stale responses
+  ---
+  duration_ms: 4.943156
+  type: 'test'
+  ...
+# Subtest: medication projection never aliases saved requests or drops second ingredient
+ok 43 - medication projection never aliases saved requests or drops second ingredient
+  ---
+  duration_ms: 0.386053
+  type: 'test'
+  ...
+# Subtest: variant projection distinguishes original inputs from generated events after sorting
+ok 44 - variant projection distinguishes original inputs from generated events after sorting
+  ---
+  duration_ms: 0.796343
+  type: 'test'
+  ...
+# Subtest: locked draft events require explicit unlock before removal or movement
+ok 45 - locked draft events require explicit unlock before removal or movement
+  ---
+  duration_ms: 0.368196
+  type: 'test'
+  ...
+# Subtest: manual editing promotes only the affected generated row and preserves local day
+ok 46 - manual editing promotes only the affected generated row and preserves local day
+  ---
+  duration_ms: 0.295577
+  type: 'test'
+  ...
+# Subtest: revision fence rejects delayed reads even after local context reset
+ok 47 - revision fence rejects delayed reads even after local context reset
+  ---
+  duration_ms: 0.269066
+  type: 'test'
+  ...
+# Subtest: scenario context guard protects dirty drafts but permits a buffered mode toggle
+ok 48 - scenario context guard protects dirty drafts but permits a buffered mode toggle
+  ---
+  duration_ms: 0.670132
+  type: 'test'
+  ...
+# Subtest: a rejected scenario operation cannot acquire the transition lock
+ok 49 - a rejected scenario operation cannot acquire the transition lock
+  ---
+  duration_ms: 0.452133
+  type: 'test'
+  ...
+# Subtest: live draft projections are scoped, revision-labelled and isolated from editor mutation
+ok 50 - live draft projections are scoped, revision-labelled and isolated from editor mutation
+  ---
+  duration_ms: 0.670703
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 51 - speed affects cursor only
+  ---
+  duration_ms: 0.589671
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 52 - reverse selects existing samples
+  ---
+  duration_ms: 0.195115
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 326.89336
+
+Struktur
+
+Browser (blockiert)
+Traceback (most recent call last):
+  File "/tmp/tw20/Turtlewatch/tests/browser_ap11.py", line 17, in <module>
+    page.goto(url);expect(page.locator('#version')).to_have_text('Version 0.10.0-dev.20')
+    ~~~~~~~~~^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 9050, in goto
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.goto(
+        ^^^^^^^^^^^^^^^^^^^^
+            url=url, timeout=timeout, waitUntil=wait_until, referer=referer
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_page.py", line 552, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 153, in goto
+    await self._channel.send(
+        "goto", self._navigation_timeout, locals_to_params(locals())
+    )
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:18765/
+Call log:
+  - navigating to "http://127.0.0.1:18765/", waiting until "load"
+
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK

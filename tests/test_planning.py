@@ -561,3 +561,60 @@ def test_extended_tail_pruning_matches_exhaustive_with_unknown_context(setup):
     assert all(v['objectives']['unresolved_count']==30 for v in actual['variants'])
     assert actual['combined_tail_pruned']>0
     assert actual['combined_checked']+actual['combined_pruned']==actual['combined_candidates']
+
+
+def preview_workspace(c,record_id,scope_id,search=None):
+    """Real saved synthetic multi-ingredient fixture, not a model substitute."""
+    wid=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-preview','baseline_id':record_id}).json()['id']
+    root=f'/api/v1/planning/workspaces/{wid}'
+    saved=c.post(root+'/save-search',json={'synthetic':True,'expected_revision':0,'scope_id':scope_id,'search':search if search is not None else multi_body()})
+    assert saved.status_code==200,saved.text
+    selected=c.post(root+'/select-variant',json={'synthetic':True,'expected_revision':1,'variant':0})
+    assert selected.status_code==200,selected.text
+    return wid,root
+
+
+def test_model_preview_equals_saved_run_without_persistence(setup):
+    c,path,record,scope_id=setup;wid,root=preview_workspace(c,record,scope_id)
+    workspace=f'/api/v1/simulator/workspaces/{wid}'
+    before=c.get(workspace).json();body={'synthetic':True,'confirm_chemical_assumptions':True,'duration':168}
+    for suffix,b,status in [('/1/model-preview',body,409),('/2/model-preview',body|{'confirm_chemical_assumptions':False},422),('/2/model-preview',body|{'confirm_chemical_assumptions':1},422),('/2/model-preview',body|{'synthetic':False},422),('/2/model-preview',body|{'duration':24},422)]:
+        assert c.post(root+suffix,json=b).status_code==status
+    preview=c.post(root+'/2/model-preview',json=body);assert preview.status_code==200,preview.text
+    result=preview.json()['result'];assert preview.json()['stored'] is False
+    assert 'id' not in preview.json() and result['forecast'] is None and not result['clinical_ready']
+    assert result['planning_context']['revision']==2 and result['planning_context']['variant']==0
+    assert result['inputs_free_hormone_umol']==pytest.approx({'t4':175/798.85,'t3':70/687.43})
+    assert result['diagnostics']['max_balance_error_umol']<1e-8
+    assert c.get(workspace).json()==before
+    with connection(path) as db:
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+        assert db.execute('SELECT count(*) FROM med_entry').fetchone()[0]==0
+    persisted=c.post(root+'/2/model-run',json=body);assert persisted.status_code==201,persisted.text
+    assert persisted.json()['result']==result
+    with connection(path) as db:assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==1
+
+
+def test_model_preview_blocks_unknown_context(setup):
+    c,path,record,scope_id=setup;search=multi_body();search['events']=[event('biotin')]
+    wid,root=preview_workspace(c,record,scope_id,search)
+    r=c.post(root+'/2/model-preview',json={'synthetic':True,'confirm_chemical_assumptions':True,'duration':168})
+    assert r.status_code==422 and 'keine Modellkopplung' in r.text
+    with connection(path) as db:assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+
+
+def test_model_preview_rejects_revision_changed_during_calculation(setup,monkeypatch):
+    c,path,record,scope_id=setup;wid,root=preview_workspace(c,record,scope_id)
+    from turtlewatch import planning,simulator
+    original=planning.model_run
+    def concurrent_model(*args,**kwargs):
+        result=original(*args,**kwargs)
+        with connection(path) as other:
+            other.execute('BEGIN IMMEDIATE')
+            prev=simulator.revision(other,wid)
+            simulator.insert(other,wid,prev['revision']+1,prev['payload'])
+        return result
+    monkeypatch.setattr(planning,'model_run',concurrent_model)
+    r=c.post(root+'/2/model-preview',json={'synthetic':True,'confirm_chemical_assumptions':True,'duration':168})
+    assert r.status_code==409 and 'während Berechnung' in r.text
+    with connection(path) as db:assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0

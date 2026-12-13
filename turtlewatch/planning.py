@@ -633,14 +633,27 @@ def router(path):
             workspace(db,wid)
             rows=db.execute('SELECT revision,payload FROM sim_revision WHERE workspace_id=? ORDER BY revision DESC',(wid,))
             return [{'revision':row['revision'],**review} for row in rows if (review:=json.loads(row['payload']).get('planning_review')) is not None]
+    def saved_model_result(db,wid,rev,body):
+        if not body.confirm_chemical_assumptions: raise HTTPException(422,'Chemische Annahmen ausdrücklich bestätigen')
+        p,v=selected_plan(db,wid,rev)
+        plan=ModelRun(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in v['events']],confirm_chemical_assumptions=True,duration=body.duration)
+        result=model_run(db,p['scope_id'],plan,workspace_id=wid,revision=rev)
+        result['planning_context'].update(workspace_id=wid,revision=rev,variant=p['selected'])
+        return result
+    @r.post('/workspaces/{wid}/{rev}/model-preview')
+    def saved_model_preview(wid:str,rev:int,body:SavedModelRun):
+        # Preview only the current selected synthetic variant. Unlike an explicitly
+        # persisted research run, it must never create a database record.
+        from turtlewatch.simulator import revision
+        with connection(path) as db:
+            if revision(db,wid)['revision']!=rev: raise HTTPException(409,'Szenariorevision geändert – neu laden')
+            result=saved_model_result(db,wid,rev,body)
+            if revision(db,wid)['revision']!=rev: raise HTTPException(409,'Szenariorevision während Berechnung geändert – neu laden')
+            return {'stored':False,'result':result}
     @r.post('/workspaces/{wid}/{rev}/model-run',status_code=201)
     def saved_model(wid:str,rev:int,body:SavedModelRun):
-        if not body.confirm_chemical_assumptions: raise HTTPException(422,'Chemische Annahmen ausdrücklich bestätigen')
         with connection(path) as db:
-            p,v=selected_plan(db,wid,rev)
-            plan=ModelRun(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in v['events']],confirm_chemical_assumptions=True,duration=body.duration)
-            result=model_run(db,p['scope_id'],plan,workspace_id=wid,revision=rev)
-            result['planning_context'].update(workspace_id=wid,revision=rev,variant=p['selected'])
+            result=saved_model_result(db,wid,rev,body)
             rid=str(uuid4());db.execute('INSERT INTO research_run VALUES (?,?,?,?)',(rid,'AP11-plan-research/1',json.dumps({'result':result},allow_nan=False),now()))
             return {'id':rid,'result':result}
     @r.post('/simulations/{sid}/model-run',status_code=201)

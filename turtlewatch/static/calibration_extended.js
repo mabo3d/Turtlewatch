@@ -1,3 +1,4 @@
+import {observeModelDependencies,fetchModelWorkspace,modelContextCurrent} from './model_dependencies.js';
 // Presentation-only views for AP108; all numerical research calculations run on the server.
 import {sharedCursor,cursorNotice} from './cursor.js';
 
@@ -49,7 +50,8 @@ function describeAudit(a){
 }
 
 export function calibrationUI(api){
- async function context(){if(!$('sim-toggle').checked)throw Error('Simulator einschalten');const sid=$('sim-workspace').value;if(!sid)throw Error('Testszenario auswählen');const w=await api(`simulator/workspaces/${sid}`);return {workspace_id:sid,revision:w.current.revision};}
+ async function context(){const w=await fetchModelWorkspace(api);return {workspace_id:w.id,revision:w.current.revision};}
+ const current=c=>modelContextCurrent({id:c.workspace_id,revision:c.revision});
  const panels=[
  {id:'cal',model:'thyrosim-unscaled-calibration/2',route:'calibration-runs',request:()=>({}),view:d=>({times:d.hours,values:d.estimate,labels:d.analytes,observed:d.observed,trainCount:d.train_count,lower:d.uncertainty?.prediction_lower,upper:d.uncertainty?.prediction_upper}),summary:d=>{
   drawGrid(d);const ci=d.uncertainty?.parameter_intervals?.map(x=>x.map(number).join('–')).join(' / ')||'Unterdrückt';
@@ -65,19 +67,17 @@ export function calibrationUI(api){
   function adopt(d){data=d;view=spec.view(d);seek=chart($(`${id}-chart`),view);$(`${id}-time`).max=view.times.at(-1);$(`${id}-detail`).textContent=spec.summary(d);update(sharedCursor.position(id));sharedCursor.refresh();}
   sharedCursor.register(id,{end:()=>view?.times.at(-1),status:cursorNotice(id),pause:()=>{},seek:update});
   function setBusy(v){busy=v;for(const suffix of ['run','list','load'])$(`${id}-${suffix}`).disabled=v;}
-  async function list(c,g,selected){const rows=await api(`research/${spec.route}/${c.workspace_id}/${c.revision}`);if(g!==generation)return;$(`${id}-runs`).replaceChildren(...rows.map(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.created_at+' · '+r.id.slice(0,8);return o;}));if(selected)$(`${id}-runs`).value=selected;}
-  $(`${id}-run`).onclick=async()=>{if(busy)return;const options=spec.request();if(id==='chem'&&!options.confirm_chemical_assumptions){$('chem-info').textContent='Chemische Modellannahmen ausdrücklich bestätigen.';return;}clear(false);const g=generation;setBusy(true);try{const c=await context();if(g!==generation)return;const url=`research/${spec.route}`+(spec.pathInPost?`/${c.workspace_id}/${c.revision}`:'');const body=spec.pathInPost?{synthetic:true,...options}:{synthetic:true,...c,...options};const r=await api(url,body);if(g!==generation)return;adopt(r.result);await list(c,g,r.id);}catch(e){if(g===generation)$(`${id}-info`).textContent=e.message;}finally{setBusy(false);}};
+  async function list(c,g,selected){const rows=await api(`research/${spec.route}/${c.workspace_id}/${c.revision}`);if(g!==generation)return;if(!current(c))throw Error('Szenariostand geändert – neu laden');$(`${id}-runs`).replaceChildren(...rows.map(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.created_at+' · '+r.id.slice(0,8);return o;}));if(selected)$(`${id}-runs`).value=selected;}
+  $(`${id}-run`).onclick=async()=>{if(busy)return;const options=spec.request();if(id==='chem'&&!options.confirm_chemical_assumptions){$('chem-info').textContent='Chemische Modellannahmen ausdrücklich bestätigen.';return;}clear(false);const g=generation;setBusy(true);try{const c=await context();if(g!==generation)return;const url=`research/${spec.route}`+(spec.pathInPost?`/${c.workspace_id}/${c.revision}`:'');const body=spec.pathInPost?{synthetic:true,...options}:{synthetic:true,...c,...options};const r=await api(url,body);if(g!==generation)return;if(!current(c)||r.result.model!==spec.model||r.result.assumptions.workspace_id!==c.workspace_id||r.result.assumptions.revision!==c.revision)throw Error('Abweichender Modellkontext');adopt(r.result);await list(c,g,r.id);}catch(e){if(g===generation)$(`${id}-info`).textContent=e.message;}finally{setBusy(false);}};
   $(`${id}-list`).onclick=async()=>{if(busy)return;const g=generation;setBusy(true);try{const c=await context();if(g===generation)await list(c,g);}catch(e){if(g===generation)$(`${id}-info`).textContent=e.message;}finally{setBusy(false);}};
-  $(`${id}-load`).onclick=async()=>{if(busy)return;const selected=$(`${id}-runs`).value;if(!selected)return;clear(false);const g=generation;setBusy(true);try{const c=await context();const r=await api(`research/learning-runs/${selected}`),d=r.payload.result;if(g!==generation)return;if(d.model!==spec.model||d.assumptions.workspace_id!==c.workspace_id||d.assumptions.revision!==c.revision)throw Error('Abweichender Kontext');spec.restore(d);adopt(d);}catch(e){if(g===generation)$(`${id}-info`).textContent=e.message;}finally{setBusy(false);}};
+  $(`${id}-load`).onclick=async()=>{if(busy)return;const selected=$(`${id}-runs`).value;if(!selected)return;clear(false);const g=generation;setBusy(true);try{const c=await context();const r=await api(`research/learning-runs/${selected}`),d=r.payload.result;if(g!==generation)return;if(!current(c)||d.model!==spec.model||d.assumptions.workspace_id!==c.workspace_id||d.assumptions.revision!==c.revision)throw Error('Abweichender Kontext');spec.restore(d);adopt(d);}catch(e){if(g===generation)$(`${id}-info`).textContent=e.message;}finally{setBusy(false);}};
   $(`${id}-time`).oninput=()=>{if(!data)return;const h=Number($(`${id}-time`).value);sharedCursor.pause(id);update(h);sharedCursor.seek(id,h);};
   for(const control of spec.controls||[])$(control).addEventListener('change',()=>clear(false));
-  for(const evt of ['tw-scenario-context','tw-scenario-mode'])document.addEventListener(evt,()=>clear());
-  for(const evt of ['tw-planning-revision','tw-simulator-revision'])document.addEventListener(evt,e=>{if(e.detail.wid===$('sim-workspace').value)clear();});
+  observeModelDependencies(change=>{clear();if(change.kind==='revision')$(`${id}-info`).textContent=`Testrevision ${change.revision} · ${id==='chem'?'Chemische Annahmen neu prüfen und bestätigen.':'Unabhängiger Referenzfall; manueller Forschungslauf.'}`;});
  }
  let auditGeneration=0;
  function invalidateAudit(){auditGeneration++;$('chem-audit-info').textContent='';$('chem-confirm').checked=false;}
  $('chem-variant').addEventListener('change',invalidateAudit);
- for(const evt of ['tw-scenario-context','tw-scenario-mode'])document.addEventListener(evt,invalidateAudit);
- for(const evt of ['tw-planning-revision','tw-simulator-revision'])document.addEventListener(evt,e=>{if(e.detail.wid===$('sim-workspace').value)invalidateAudit();});
- $('chem-audit').onclick=async()=>{const g=++auditGeneration;try{const c=await context(),a=await api(`research/equivalence-audit/${c.workspace_id}/${c.revision}`,{synthetic:true,variant:Number($('chem-variant').value)});if(g===auditGeneration)$('chem-audit-info').textContent=describeAudit(a);}catch(e){if(g===auditGeneration)$('chem-audit-info').textContent=e.message;}};
+ observeModelDependencies(invalidateAudit);
+ $('chem-audit').onclick=async()=>{const g=++auditGeneration,variant=Number($('chem-variant').value);try{const c=await context();if(g!==auditGeneration)return;const a=await api(`research/equivalence-audit/${c.workspace_id}/${c.revision}`,{synthetic:true,variant});if(g===auditGeneration){if(!current(c)||a.context?.workspace_id!==c.workspace_id||a.context?.revision!==c.revision||a.context?.variant!==variant)throw Error('Abweichender Modellkontext');$('chem-audit-info').textContent=describeAudit(a);}}catch(e){if(g===auditGeneration)$('chem-audit-info').textContent=e.message;}};
 }
