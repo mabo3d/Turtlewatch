@@ -94,14 +94,30 @@ export function rebasePlanningDraft(base,local,current,resolutions={}){
  if(!equalDraft(b.optimizer,c.optimizer))conflicts.push('Medikamentenvorgabe');
  if(b.locked!==c.locked||c.locked===true)conflicts.push('Medikamentensperre');
  if(equalDraft(b.planning,c.planning))return {conflicts,data:conflicts.length?null:copy(local)};
- if(conflicts.length||!b.planning||!c.planning||b.planning.selected!==null||c.planning.selected!==null||local.generated?.length||local.plan_id!==null||b.planning.scope_id!==c.planning.scope_id||local.scope!==c.planning.scope_id||!equalDraft(Object.keys(b.planning).sort(),Object.keys(c.planning).sort()))return {conflicts:[...conflicts,'Einnahmeplanung / Varianten'],data:null};
+ if(conflicts.length||!b.planning||!c.planning||local.plan_id!==null||b.planning.scope_id!==c.planning.scope_id||local.scope!==c.planning.scope_id||!equalDraft(Object.keys(b.planning).sort(),Object.keys(c.planning).sort()))return {conflicts:[...conflicts,'Einnahmeplanung / Varianten'],data:null};
  const {events:be,optimizers:bo,timezone:bt,monday:bd,search_mode:bmMode,schedules:bSchedules,automatic_hours:bHours,automatic_day_hours:bDaily,...bs}=b.planning.search;
  const {events:ce,optimizers:co,timezone:ct,monday:cd,search_mode:cmMode,schedules:cSchedules,automatic_hours:cHours,automatic_day_hours:cDaily,...cs}=c.planning.search;
  if(!equalDraft(bs,cs)||!Array.isArray(bo)||!Array.isArray(co)||!Array.isArray(local.requests)||local.fields?.['pl-zone']!==ct||bt!==ct)return {conflicts:['Zeitzone / Planungsbasis'],data:null};
  const time=(monday,mode,schedules,hours,daily)=>({monday,search_mode:mode??'standard',schedules:schedules??[],automatic_hours:hours??[],automatic_day_hours:daily??[]});
  const bTime=time(bd,bmMode,bSchedules,bHours,bDaily),cTime=time(cd,cmMode,cSchedules,cHours,cDaily);
  try{
-  const em=mergePlanningEvents(be,local.events,ce,resolutions);
+  // Selected variants are derived data, not merge inputs. Explicitly acknowledge
+  // invalidation before dropping generated rows; locked rows must never disappear.
+  const generated=local.generated??[];
+  if(!Array.isArray(generated)||new Set(generated).size!==generated.length||generated.some(i=>!Number.isInteger(i)||i<0||i>=local.events.length))throw Error('Generierte Ereignisse nicht eindeutig zuordenbar.');
+  const derived=generated.map(i=>local.events[i]);
+  const selectedRows=p=>{
+   if(p.selected===null)return [];
+   const rows=p.result?.variants?.[p.selected]?.events;
+   if(!Number.isInteger(p.selected)||!Array.isArray(rows)||rows.some(e=>!Number.isInteger(e.index)||e.index<0))throw Error('Gespeicherte Variante nicht eindeutig zuordenbar.');
+   return rows.filter(e=>e.index>=p.search.events.length);
+  };
+  const oldDerived=selectedRows(b.planning),newDerived=selectedRows(c.planning);
+  if([...derived,...oldDerived,...newDerived].some(e=>e.locked!==false))throw Error('Gesperrtes oder unklar gesperrtes Variantenelement – kein automatischer Abgleich.');
+  const invalidate=generated.length>0||b.planning.selected!==null||c.planning.selected!==null;
+  const variantPath='Berechnete Varianten verwerfen und neu berechnen';
+  const variantDetails=invalidate&&resolutions[variantPath]!=='current'?[{path:variantPath,base:b.planning.selected,local:generated.length,current:c.planning.selected,localAllowed:false,currentLabel:'Nur Eingaben abgleichen; berechnete Varianten verwerfen'}]:[];
+  const em=mergePlanningEvents(be,local.events.filter((_,i)=>!generated.includes(i)),ce,resolutions);
   const index=rows=>{const m=new Map();for(const r of rows){if(!r?.ingredient_id||m.has(r.ingredient_id))throw Error('Wirkstoffidentität fehlt.');m.set(r.ingredient_id,r);}return m;};
   const bm=index(bo),lm=index(local.requests),cm=index(co),mm=merger(resolutions),requests=[];
   for(const id of new Set([...cm.keys(),...bm.keys(),...lm.keys()])){const r=mm.merge('Wirkstoff '+id,bm.get(id),lm.get(id),cm.get(id));if(r!==undefined)requests.push(r);}
@@ -122,10 +138,10 @@ export function rebasePlanningDraft(base,local,current,resolutions={}){
     if(mode==='daily')data.daily=chosen.automatic_day_hours;
    }
   }
-  const details=[...em.conflicts,...mm.conflicts],issues=details.map(x=>x.path);
+  const details=[...variantDetails,...em.conflicts,...mm.conflicts],issues=details.map(x=>x.path);
   if(issues.length)return {conflicts:issues,details,data:null};
   if(requests.length<1||requests.length>2||em.data?.length>200)return {conflicts:['Planungsgrenzen'],data:null};
-  return {conflicts:[],changes:[...em.changes,...mm.changes],resolved:[...em.resolved,...mm.resolved],data:{...data,events:em.data,requests,generated:[]}};
+  return {conflicts:[],changes:[...em.changes,...mm.changes,...(invalidate?[variantPath]:[])],resolved:[...em.resolved,...mm.resolved],data:{...data,events:em.data,requests,generated:[]}};
  }catch(e){return {conflicts:[e.message],data:null};}
 }
 // Fresh workspace read + historical input record. A racing read is detected
@@ -149,7 +165,7 @@ export function renderDraftConflicts(root,conflicts,onApply,onMissing){
  for(const c of conflicts){
   const field=el('fieldset'),choice=el('select');field.append(el('legend',c.path),el('p','Basis: '+value(c.base)),el('p','Lokal: '+value(c.local)),el('p','Gespeichert: '+value(c.current)));
   choice.setAttribute('aria-label','Auflösung '+c.path);
-  options(choice,[{value:'',label:'Bitte ausdrücklich auswählen'},{value:'current',label:'Gespeicherten Wert behalten'},...(c.localAllowed?[{value:'local',label:'Lokalen Wert übernehmen'}]:[])],'');
+  options(choice,[{value:'',label:'Bitte ausdrücklich auswählen'},{value:'current',label:c.currentLabel??'Gespeicherten Wert behalten'},...(c.localAllowed?[{value:'local',label:'Lokalen Wert übernehmen'}]:[])],'');
   if(!c.localAllowed)field.append(el('p','Lokale Übernahme wegen Sperre oder inkompatibler Planungsform nicht zulässig.'));
   field.append(choice);root.append(field);choices.push([c.path,choice]);
  }

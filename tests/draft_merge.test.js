@@ -149,3 +149,30 @@ test('planning rebase preserves unchanged anonymous group when new identified ev
  const r=rebasePlanningDraft(base([],null,false,p('100')),l,base([],null,false,p('101')));
  assert.deepEqual(r.conflicts,[]);assert.deepEqual(r.data.events[0],legacy);assert.equal(r.data.events[1].at,localEvent.at);assert.equal(r.data.requests[0].target,'101');
 });
+
+test('selected variants are explicitly invalidated, not merged; locked derived events block',()=>{
+ const e={event_id:'a',kind:'coffee',at:'2026-12-14T08:00:00+01:00',locked:false};
+ const d={kind:'medication',at:'2026-12-14T07:00:00+01:00',product_id:'p4',half_units:2,locked:false,index:1};
+ const p=(target,locked=false)=>({scope_id:'s',selected:0,result:{variants:[{events:[{...e,index:0},{...d,locked}]}]},search:{events:[e],optimizers:[req(target)],timezone:'Europe/Berlin'}});
+ const b=base([],null,false,p('100')),c=base([],null,false,p('105'));
+ const l={scope:'s',events:[e,d],requests:[req('100')],generated:[1],plan_id:null,fields:{'pl-zone':'Europe/Berlin'}};
+ const key='Berechnete Varianten verwerfen und neu berechnen';
+ assert.equal(rebasePlanningDraft(b,l,c).data,null);
+ assert.equal(rebasePlanningDraft(b,l,c).details[0].currentLabel,'Nur Eingaben abgleichen; berechnete Varianten verwerfen');
+ const result=rebasePlanningDraft(b,l,c,{[key]:'current'});
+ assert.equal(result.data.requests[0].target,'105');assert.equal(result.data.events.length,1);assert.deepEqual(result.data.generated,[]);assert.ok(result.changes.includes(key));
+ assert.equal(rebasePlanningDraft(b,l,base([],null,false,p('105',true)),{[key]:'current'}).data,null);
+ assert.equal(rebasePlanningDraft(b,{...l,generated:[8]},c,{[key]:'current'}).data,null);
+ assert.equal(l.events.length,2);assert.equal(c.planning.selected,0);
+});
+
+test('variant acknowledgement and input conflicts are resolved together',()=>{
+ const p=target=>({scope_id:'s',selected:0,result:{variants:[{events:[]}]},search:{events:[],optimizers:[req(target)],timezone:'Europe/Berlin'}});
+ const l={scope:'s',events:[],requests:[req('110')],generated:[],plan_id:null,fields:{'pl-zone':'Europe/Berlin'}};
+ const b=base([],null,false,p('100')),c=base([],null,false,p('120'));
+ const key='Berechnete Varianten verwerfen und neu berechnen';
+ assert.deepEqual(rebasePlanningDraft(b,l,c).conflicts,[key,'Wirkstoff t4']);
+ assert.equal(rebasePlanningDraft(b,l,c,{[key]:'current'}).data,null);
+ assert.equal(rebasePlanningDraft(b,l,c,{'Wirkstoff t4':'local'}).data,null);
+ assert.equal(rebasePlanningDraft(b,l,c,{[key]:'current','Wirkstoff t4':'local'}).data.requests[0].target,'110');
+});

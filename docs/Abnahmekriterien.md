@@ -163,3 +163,6 @@ Neue explizite Ereignisse besitzen eindeutige IDs; Zeit-/Mengenänderung erhält
 
 ### Ergänzende AP-11-Teilabnahme dev.28
 Unveränderte geordnete anonyme Ereignisgruppen einschließlich gesperrter und doppelter Zeilen müssen erhalten bleiben, ohne dass historische IDs erfunden werden. Identifizierte Ereignis- und unabhängige Wirkstoffänderungen müssen weiterhin zusammengeführt werden können. Änderungen, Löschungen oder ID-Zuweisungen an der anonymen Gruppe müssen den konkurrierenden Rebase blockieren. Bei einer fremden Änderung während asynchronen Neuladens muss die neuere lokale Sicherung erhalten bleiben; Speicherbenachrichtigungen dürfen keine automatische Eingabeübernahme oder Servermutation auslösen. Gemeinsame Funktionen und tatsächliche Controller mit Testdoubles geprüft; 95 JavaScript-, 13 gezielte Python- und 4 Strukturprüfungen bestanden. Vollständige Python-Regression, echte Browser-/Mobil-/ARM-Abnahme, atomare Cross-Tab-Transaktionssicherheit und medizinische Validierung offen.
+
+### Ergänzung dev.29
+Bei divergierender Planungsbasis müssen abgeleitete Varianten nach expliziter Bestätigung neu berechnet werden; gesperrte generierte Elemente blockieren den Abgleich. Neue Tests für Bestätigung, Sperre, ungültige Zuordnungen und kombinierte Konflikte bestanden. Vollständige AP-11-Abnahme weiterhin ausstehend.

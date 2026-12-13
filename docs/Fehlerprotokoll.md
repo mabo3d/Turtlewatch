@@ -276,3 +276,8 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Behoben: Eine während des asynchronen Neuladens in einem anderen Tab erstellte oder geänderte lokale Sicherung konnte nach dem Serverabruf versehentlich gelöscht werden. Vergleich mit dem ursprünglichen Rohdatensatz und Statusmeldung ergänzt; beide Editor-Controller mit verzögerter Antwort geprüft. Gleichzeitige einzelne Storage-Operationen sind weiterhin nicht atomar.
 - Verbesserung: unveränderte historische anonyme Ereignisse verhindern nicht länger den Abgleich unabhängiger identifizierter Ereignisse. Änderungen an der anonymen Gruppe bleiben bewusst blockiert.
 - Ausführungsgrenzen: umfangreicher kombinierter Python-Lauf (Planung/UI) nach Werkzeugzeitlimit unterbrochen; zusätzliche Kerngruppe nach 18 s beendet (Exit 124). Unvollständige Läufe nicht gezählt. 13 gezielte Python-, 95 JavaScript- und 4 Strukturprüfungen abgeschlossen und bestanden. Chromium-Smoke-Test Exit 1: `Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR` bei lokaler Navigation. Kein Browser-Abnahmenachweis. Medizinische und gerätespezifische Prüfungen offen.
+
+## dev.29
+- Bisherige pauschale Abweisung konkurrierender ausgewählter/generierter Varianten durch einen expliziten Eingabeabgleich ersetzt.
+- Gemeinsame Anzeige von Variantenbestätigung und weiteren Konflikten verhindert wiederholte unvollständige Auflösungen.
+- Python-Testaufrufe teilweise mit Zeitlimit beendet; nur die Gruppe mit vollständiger pytest-Zusammenfassung (19 passed, 101 deselected) wird gezählt. Keine vollständige Regression oder praktische Abnahme behauptet.

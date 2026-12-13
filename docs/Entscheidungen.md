@@ -228,3 +228,6 @@ Vorprüfung explizit und nichtpersistent; dieselbe Sperrlogik beim Schreiben ern
 ## dev.28 – Unveränderte Legacy-Gruppen und passive Cross-Tab-Synchronisierung
 - Anonyme Ereignisse nicht individuell matchen; nur exakt gleiche geordnete Gruppen über drei Revisionsebenen erhalten. Identifizierte Änderungen separat verarbeiten. Bei abweichenden anonymen Gruppen weiterhin blockieren. Keine spekulative Datenmigration oder Änderung historischer Revisionen.
 - Native Storage-Ereignisse ausschließlich für Status/Invalidierung sichtbarer Konfliktentscheidungen verwenden. Keine automatische Übernahme, keine lokale Besitzübertragung. Vor asynchronem Reload exakten Rohdatensatz erfassen; nach Abruf nur bei Unverändertheit entfernen. Eine echte atomare Lösung (z. B. transaktionaler Speicher mit kontrollierter Migration) bleibt separat zu entwickeln. Keine medizinischen Änderungen.
+
+## dev.29 – Abgeleitete Planungsvarianten
+Berechnete Varianten bei konkurrierender Planungsbasis nur nach ausdrücklicher Bestätigung verwerfen und auf Grundlage der abgeglichenen Eingaben neu berechnen. Keine Änderung gespeicherter Revisionen durch Rebase. Keine Lockerung medizinischer oder technischer Sperren.
