@@ -314,3 +314,6 @@ Vorher konnte restore() bereits vor der fachlichen Entwurfsvalidierung Schreib-/
 
 ## V0.10.0-dev.36 – Mehrgruppen-Suche und chemische Identität
 Zweidimensionaler Kombinationsiterator auf eindeutigen, lazy N-dimensionalen Suchbaum für zusätzliche Gruppen erweitert. Früher konnte die Planung bei geändertem Produktstamm noch eine alte gerundete Äquivalenz anzeigen; Identitätsprüfung zentralisiert und Sperre ergänzt. Werkzeugzeitlimits in drei Python-Gruppen: ausschließlich ausdrücklich bestandene Test-IDs erfasst und verbleibende Fälle getrennt geprüft; Streaming-Aufruf technisch abgewiesen. Noisy-and-persistence-Test nicht wiederholt. Browser-/Mobil-/ARM-Prüfung weiterhin offen.
+
+### Dev.37 – 13.12.2026
+Veraltete Resultate der älteren chemischen Kopplung konnten nach paralleler Änderung gespeichert werden. Vor-/Nachprüfung eingeführt; drei neue Testfälle zeigen PASS-Fortschritt. Vollständige Regression offen.

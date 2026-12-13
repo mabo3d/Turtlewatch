@@ -1,0 +1,14 @@
+Dev.37 – Basis a427af9.
+Befehl: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_ap108.py -k "chemical_coupling or legacy_coupling"
+Originalausgabe vor Werkzeugzeitlimit:
+......                                                                   [100%]
+Sechs Testfälle zeigen PASS-Fortschritt, darunter drei neue. Keine abschließende pytest-Zusammenfassung; nicht als abgeschlossene Suite werten. Vollständige Regression und Geräteabnahme offen.
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.046s
+
+OK

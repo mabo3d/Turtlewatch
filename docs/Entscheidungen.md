@@ -261,3 +261,6 @@ Statt paralleler Speicherdatenbank oder Formatmigration wird der vorhandene loka
 
 ## V0.10.0-dev.36 – Mehrgruppen-Suche und chemische Identität
 Generalisierung des Kombinationskerns ohne zusätzliche Präparate oder erfundene Wechselwirkungsparameter. Bis acht Gruppen als technische Ressourcengrenze der nichtpersistenten API; zusätzliche Grenze 100000 besuchte Rangschranken für >2 Gruppen, expliziter Abbruch ohne behauptetes Optimum. Bestehende 4096 Vollprüfungen, 8/128 Zeitmuster, 3/6 Mengenvarianten, 200 Ereignisse und medizinische Sperren erhalten. UI-/Persistenzgrenze zwei Gruppen absichtlich unverändert, solange weitere kataloggestützte Wirkstoffe und deren sichere Wiederherstellung fehlen. Unbekannte oder veränderte chemische Produktidentität ergibt einen ungeklärten Befund und keine gerundete Äquivalenz. Keine Kopplung der unabhängigen Referenz-/Kalibrierungsfixtures an willkürliche Dosierungsereignisse.
+
+### Dev.37 – 13.12.2026
+Bestehende SQLite-Schreibtransaktion und Regelidentität wiederverwendet; keine Sperre während der numerischen Integration. Historische bewusst gewählte Revisionen bleiben verfügbar. Fiktive Optimiererbestände nicht mit Registry-Beständen gleichsetzen.

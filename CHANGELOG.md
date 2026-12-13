@@ -315,3 +315,8 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 
 ## V0.10.0-dev.36 – Mehrgruppen-Suche und chemische Identität
 Erweiterte nichtpersistente Testsuche für bis zu acht Wirkstoffgruppen; bestehender echter Katalog unverändert LT4/LT3. Lazy N-dimensionale Rangschrankensuche mit eindeutigem Vorgänger und zusätzlichem 100000-Rangschrankenbudget; 4096 Vollprüfungen bleiben. Keine globalen Optimalitätsversprechen. Gemeinsame Identitätsprüfung für Planung, chemischen Audit und Modellkopplung; abweichende Produktdaten sperren Variantenauswahl und Modellkopplung. Fünf neue Python-Testfälle; 437/438 automatisierte Prüfungen bestanden, letzter Kalibrierungstest nicht ausgeführt. Keine Endabnahme.
+
+## V0.10.0-dev.37 – 13.12.2026
+- Ältere chemische Modellkopplung prüft die gespeicherte Revision, betroffene Präparate und den versionierten Regelstand vor und nach der Integration; erneute Prüfung und Speicherung in einer Schreibtransaktion.
+- Drei zusätzliche Tests für konkurrierende Änderungen. Isolierter Forschungsmodus, keine reale Wechselwirkungsmodellierung, keine Änderung der Modellgleichungen oder Freigabesperren.
+- Vollständige Endabnahme weiterhin offen.

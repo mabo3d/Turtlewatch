@@ -68,3 +68,36 @@ def test_chemical_coupling(tmp_path,product,drug,target,salt):
         assert c.get(url).json()[0]['id']==a.json()['id']
         assert c.get(w).json()==before
         assert c.post(base+'equivalence-audit/'+sid+'/0',json=body).status_code==422
+
+@pytest.mark.parametrize('change',['revision','product','rule_identity'])
+def test_legacy_coupling_rejects_changed_inputs(tmp_path,monkeypatch,change):
+    from turtlewatch import equivalence, planning
+    from turtlewatch.db import connection
+    path=tmp_path/'x.db'
+    with TestClient(create_app(path)) as c:
+        sid=context(c); w='/api/v1/simulator/workspaces/'+sid
+        body={'synthetic':True,'expected_revision':0,'optimizer':{'synthetic':True,'ingredient_id':'t4','choices':[{'product_id':'henning50','denominator':2}],'target':'175','period':'week'}}
+        assert c.post(w+'/save',json=body).status_code==200
+        original=equivalence.run_events
+        changed=False
+        snapshot=planning.screening_snapshot
+        from dataclasses import replace
+        def snapshot_changed(*args,**kwargs):
+            value=snapshot(*args,**kwargs)
+            return replace(value,rule_identity=value.rule_identity+('TEST',)) if changed and change=='rule_identity' else value
+        monkeypatch.setattr(planning,'screening_snapshot',snapshot_changed)
+        def mutate(*args,**kwargs):
+            nonlocal changed
+            result=original(*args,**kwargs)
+            if change=='revision':
+                assert c.post(w+'/save',json=body|{'expected_revision':1}).status_code==200
+            elif change=='product':
+                with connection(path) as db:
+                    db.execute("UPDATE product SET strength=51 WHERE id='henning50'")
+            changed=True
+            return result
+        monkeypatch.setattr(equivalence,'run_events',mutate)
+        url=f'/api/v1/research/equivalence-systemic-runs/{sid}/1'
+        response=c.post(url,json={'synthetic':True,'variant':0,'confirm_chemical_assumptions':True})
+        assert response.status_code==409,response.text
+        assert c.get(url).json()==[]

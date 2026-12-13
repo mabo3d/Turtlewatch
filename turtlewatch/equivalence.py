@@ -66,6 +66,27 @@ def audit(payload,variant,catalog):
     return {'synthetic':True,'clinical_ready':False,'forecast':None,'systemic_coupling_ready':False,'clinical_coupling_ready':False,'synthetic_adapter_available':True,'ingredient':opt['ingredient_id'],'products':evidence,'days':rows,'nominal_weekly_ug':sum(r['nominal_ug'] for r in rows),'rounded_equivalent_weekly_ug':sum(r['rounded_equivalent_ug'] for r in rows),'chemical_free_weekly_ug':sum(r['chemical_free_ug'] for r in rows),'molar_weekly_umol':sum(r['molar_input_umol'] for r in rows),'limitations':['Nur rechnerische Quellenprüfung, kein Therapieplan','Chemische Äquivalenz ist keine Bioäquivalenz oder individuelle Resorption','Nominales Salzäquivalent, tatsächlicher Tablettengehalt und Wassergehalt nicht gemessen','Systemische Zufuhr nur in getrenntem ausdrücklich bestätigtem Testlauf','Technische Tagesgrenzen, keine realen Einnahmezeiten']}
 
 
+def optimizer_model_inputs(db, sid, rev, variant, *, require_current=False):
+    """Capture the isolated mathematical reference run's actual inputs.
+
+    Optimizer stock is explicitly fictional, not the medication registry's
+    inventory. This endpoint does not model registry intake or interactions.
+    """
+    from turtlewatch.planning import screening_snapshot
+    w=workspace(db,sid)
+    current=revision(db,sid)['revision']==rev
+    if require_current and not current:
+        raise HTTPException(409,'Szenariorevision geändert – neu laden')
+    payload=revision(db,sid,rev)['payload']
+    catalog={p['id']:dict(p)|{'source':json.loads(p['source'])} for p in db.execute('SELECT p.*,i.chemical_form FROM product p JOIN ingredient i ON i.id=p.ingredient_id')}
+    evidence=audit(payload,variant,catalog)|{'context':{'workspace_id':sid,'revision':rev,'variant':variant}}
+    # Use the same versioned rule identity as the planning adapter. A change
+    # requires a fresh explicit request, even for an isolated reference run.
+    snapshot=screening_snapshot(db,w['baseline_id'])
+    signature=(json.dumps(payload,sort_keys=True),tuple((p['product_id'],json.dumps(catalog[p['product_id']],sort_keys=True)) for p in evidence['products']),snapshot.rule_identity)
+    return evidence, current, signature
+
+
 class Request(BaseModel):
     model_config=ConfigDict(extra='forbid',strict=True)
     synthetic:StrictBool
@@ -86,7 +107,13 @@ def router(path):
     @r.post('/equivalence-systemic-runs/{sid}/{rev}',status_code=201)
     def couple(sid:str,rev:int,b:CouplingRequest):
         if not b.confirm_chemical_assumptions:raise HTTPException(422,'Chemische Modellannahmen ausdrücklich bestätigen')
-        evidence=calculate(sid,rev,Request(synthetic=b.synthetic,variant=b.variant))
+        if not b.synthetic: raise HTTPException(422,'Nur künstliche Daten')
+        try:
+            with connection(path) as db:
+                db.execute('BEGIN')
+                evidence,was_current,signature=optimizer_model_inputs(db,sid,rev,b.variant)
+        except (ValueError,KeyError,TypeError) as e:
+            raise HTTPException(422,str(e)) from e
         drug=evidence['ingredient'];events=[Event(hour=float(d['hour']),amount=d['model_event_ug'],ingredient=drug) for d in evidence['days'] if d['molar_input_umol']>0]
         # Fixed reference physiology, no health-record covariates, no optimization on predicted labs.
         try: result=run_events(SystemicRequest(synthetic=True,scenario='baseline',duration=168,workspace_id=sid,revision=rev),events)
@@ -95,7 +122,16 @@ def router(path):
         result['model']=PLAN_MODEL;result['assumptions']={'synthetic':True,'workspace_id':sid,'revision':rev,'variant':b.variant,'duration':168,'source_type':'saved_optimizer_chemical_test','confirm_chemical_assumptions':True};result['chemical_audit']=evidence
         result['limitations']=[v for v in result['limitations'] if 'Salz-/Base' not in v]+['Nur künstlicher Plan, feste unskalierte Referenzphysiologie; keine persönlichen Blutwertprognosen','1:1 Stoffmengenrechnung aus nominalen Salzstärken; keine produktspezifische PK oder Bioäquivalenz','Ereignis-µg verwenden die gerundete Modell-Molmasse; chemische Masse ist separat dokumentiert','Keine Änderung der Gesundheitsakte oder des Tablettenplans']
         rid=str(uuid4())
-        with connection(path) as db: db.execute('INSERT INTO research_run VALUES (?,?,?,?)',(rid,PLAN_MODEL,json.dumps({'result':result},allow_nan=False),now()))
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE')
+            try:
+                _,_,latest_signature=optimizer_model_inputs(db,sid,rev,b.variant,require_current=was_current)
+            except (ValueError,KeyError,TypeError,HTTPException) as e:
+                if isinstance(e,HTTPException) and e.status_code not in (404,409,422): raise
+                raise HTTPException(409,'Modellvoraussetzungen während Berechnung geändert – erneut prüfen') from e
+            if latest_signature!=signature:
+                raise HTTPException(409,'Modellvoraussetzungen während Berechnung geändert – erneut prüfen')
+            db.execute('INSERT INTO research_run VALUES (?,?,?,?)',(rid,PLAN_MODEL,json.dumps({'result':result},allow_nan=False),now()))
         return {'id':rid,'result':result}
     @r.get('/equivalence-systemic-runs/{sid}/{rev}')
     def listing(sid:str,rev:int):

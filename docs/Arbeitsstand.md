@@ -435,3 +435,6 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 
 ## V0.10.0-dev.36 – Mehrgruppen-Suche und chemische Identität
 Solverkern und nichtpersistente API für 1–8 Wirkstoffgruppen vorbereitet; vollständige API-Prüfung mit drei künstlichen Gruppen, algorithmische Vergleichsprüfungen bis acht Gruppen. Der unveränderte Quellenkatalog enthält nur zwei Schilddrüsenwirkstoffe. Der Editor und persistente Szenarioplan bleiben auf zwei Wirkstoffpositionen begrenzt; API-Speicherung darüber hinaus wird explizit verweigert, damit keine Daten verloren gehen. Chemische Identität wird anhand vorhandener Quellen und aktuellem Produktstand geprüft. 323/324 Python, 110/110 JS, 4/4 Struktur bestanden. Details: Testprotokoll_AP11_dev36.txt und Abschlussabgleich_AP11_dev36.md.
+
+### Dev.37 – 13.12.2026
+Ältere isolierte chemische Kopplung mit Revisions-, Präparat- und Regelidentitätsprüfung vor/nach der Integration abgesichert. Endabnahme offen.
