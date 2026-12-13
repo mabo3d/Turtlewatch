@@ -31,14 +31,16 @@ class Request(Strict):
         if not self.synthetic: raise ValueError("Nur Testdaten")
         return self
 
-def solve(req, catalog, *, day_penalties=None, variant_limit=3):
+def solve(req, catalog, *, day_penalties=None, variant_limit=3, max_events=None):
     """Existing integer DP; optional per-day/product feasibility and hint count.
 
     None excludes that product on that day. A nonnegative integer counts
     unresolved findings for one medication event, independent of piece count.
-    With no context the existing mathematical ranking is unchanged.
+    max_events limits nonzero product/day rows before variant truncation.
+    With no binding event limit the existing mathematical ranking is unchanged.
     """
     if type(variant_limit) is not int or not 1<=variant_limit<=8: raise ValueError("Ungültige Variantenanzahl")
+    if max_events is not None and (type(max_events) is not int or max_events<0): raise ValueError("Ungültiges Ereignisbudget")
     if len({c.product_id for c in req.choices})!=len(req.choices): raise ValueError('Doppelte Präparate')
     cs=req.choices; strengths=[]; unsupported=False
     for c in cs:
@@ -51,6 +53,7 @@ def solve(req, catalog, *, day_penalties=None, variant_limit=3):
         strengths.append(Fraction(p['strength'],c.denominator))
     target=Fraction(req.target)*(7 if req.period=='day' else 1); ideal=target/7
     n=len(cs); zero=(0,)*n; w=req.weights
+    count_events=max_events is not None and max_events<7*min(n,req.max_parts_per_day)
     if day_penalties is None: day_penalties=((0,)*n,)*7
     if len(day_penalties)!=7 or any(len(row)!=n or any(v is not None and (type(v) is not int or v<0) for v in row) for row in day_penalties):
         raise ValueError('Ungültige kontextabhängige Nebenbedingungen')
@@ -60,18 +63,23 @@ def solve(req, catalog, *, day_penalties=None, variant_limit=3):
         dose=sum((a*b for a,b in zip(q,strengths)),Fraction(0))
         options.append((q,dose,abs(dose-ideal)))
     # DP retains the requested number of best distinct paths per aggregate consumption; daily deviation, pauses and actual split actions additive.
-    states={zero:[(0,Fraction(0),())]}; transitions=0
+    # Counts are part of the DP state only when the event budget binds.
+    # A lower-scoring path may otherwise crowd out a feasible path with
+    # the same consumed quantities but fewer distinct product/day rows.
+    states={(zero,0):[(0,Fraction(0),())]}; transitions=0
     for day in range(7):
         nxt={}
-        for total,paths in states.items():
+        for (total,event_count),paths in states.items():
             for q,dose,dev in options:
                 if any(amount and penalty is None for amount,penalty in zip(q,day_penalties[day])): continue
+                next_count=event_count+sum(bool(amount) for amount in q) if count_events else 0
+                if count_events and next_count>max_events: continue
                 unresolved=sum(penalty for amount,penalty in zip(q,day_penalties[day]) if amount)
                 t=tuple(a+b for a,b in zip(total,q))
                 if req.enforce_stock and any(v>c.whole_stock*c.denominator+c.loose_stock for v,c in zip(t,cs)): continue
                 transitions+=1
                 if transitions>450000: raise ValueError('Suchgrenze erreicht; weniger Stärken oder Teilstücke wählen. Kein Optimum behauptet.')
-                bucket=nxt.setdefault(t,[])
+                bucket=nxt.setdefault((t,next_count),[])
                 splits=0
                 for used,amount,c in zip(total,q,cs):
                     k=c.denominator
@@ -91,7 +99,7 @@ def solve(req, catalog, *, day_penalties=None, variant_limit=3):
             result.append(dict(product_id=c.product_id,parts=v,whole_opened=opened,initial_loose_used=loose,loose_remaining=c.loose_stock-loose+opened*k-remaining,whole_remaining=max(0,c.whole_stock-opened),whole_shortage=max(0,opened-c.whole_stock),aggregate_split_lower_bound=split))
         return result
     ranked=[]
-    for t,paths in states.items():
+    for (t,_),paths in states.items():
         dose=sum((a*b for a,b in zip(t,strengths)),Fraction(0)); inv=inventory(t)
         for unknown,score,path in paths:
             extra=sum(w[1]*r['whole_opened']+w[2]*r['loose_remaining']+w[3]*r['whole_shortage'] for r in inv)

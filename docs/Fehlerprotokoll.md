@@ -305,3 +305,8 @@ Vorher konnte restore() bereits vor der fachlichen Entwurfsvalidierung Schreib-/
 - Bisher getrennte Medikationspläne: nichtpersistente kalenderbasierte Projektion integriert; gezielte Tests bestanden.
 - Werkzeugzeitlimit beim Regressionstest: vollständige pytest-Ausgabe der 96er- und 38er-Gruppe vorhanden; zweite 38er-Gruppe unvollständig. Kein vollständiger Python-Abnahmenachweis.
 - Bekannte administrative Browserblockade, Geräteprüfung und rechenintensiver Kalibrierungstest bleiben offen.
+
+## V0.10.0-dev.35 – Ereigniskapazität in der gemeinsamen Optimierung
+- Die zentrale ganzzahlige Mengenoptimierung berücksichtigt das verbleibende Ereignisbudget bereits im DP-Zustand, wenn es bindet. Die Kandidatenrangfolge wird nicht durch erst nachträglich ausgeschlossene übergroße Pläne verdrängt. Bei mehreren positiven Wirkstoffvorgaben ohne Pausen werden mindestens sieben Ereignisse je weiterem Wirkstoff vorab reserviert. Unzulässige Kandidaten werden defensiv ausgeschlossen; keine globale Optimalitätsgarantie.
+- Vier zusätzliche Python-Testfälle prüfen bindende Ereignisgrenzen, kombinierte Planung und unabhängigen numerischen Vergleich. 173 eindeutige Python-Tests in neun abgeschlossenen Gruppen, 110 JavaScript- und vier Strukturprüfungen bestanden (287 insgesamt); gezielte frühere Prüfungen überlappen und werden nicht addiert. Originalprotokolle: docs/Testprotokoll_AP11_dev35.txt.
+- Keine Änderung an medizinischen Regeln, Modellparametern, Datenbankschema V7 oder lokaler Entwurfsspeicherung. Restanforderungen, wissenschaftliche Validierung und medizinische Freigabesperren bleiben bestehen. Die vollständige Python-Regression und praktische Browser-/Mobil-/ARM-Abnahme sind für dev.35 nicht nachgewiesen. Kein finales Release und kein Beginn AP-12.

@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.34 – AP-11 (Integrationsstand; keine Endabnahme)
+# Turtlewatch V0.10.0-dev.35 – AP-11 (Integrationsstand; keine Endabnahme)
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 ## Start (Linux / Raspberry Pi OS als noch ungetestetes Ziel)

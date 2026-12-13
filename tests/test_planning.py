@@ -1260,3 +1260,43 @@ def test_registry_projection_integrates_optimizer_and_saved_model(setup):
     assert not result.json()['result']['clinical_ready']
     with connection(path) as db:
         assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+
+@pytest.mark.parametrize('context_count,expect_variant', [(193,True),(194,False)])
+def test_joint_event_limit_rejects_candidate_not_search(setup,context_count,expect_variant):
+    from datetime import datetime,timedelta
+    c,p,r,s=setup
+    # Distinct synthetic sleep markers do not add drug interaction rules.
+    start=datetime.fromisoformat('2026-12-14T00:00:00+01:00')
+    events=[event('sleep',(start+timedelta(minutes=i)).isoformat()) for i in range(context_count)]
+    b=joint_body(*events)
+    b['schedules']=b['schedules'][:1]
+    b['optimizer'].update(target='525',max_parts_per_day=2,choices=[{'product_id':'henning50','denominator':2},{'product_id':'henning100','denominator':2}])
+    result=c.post(url(s,'joint-variants'),json=b)
+    assert result.status_code==200,result.text
+    result=result.json()
+    assert result['event_budget']==200-context_count
+    assert result['event_limit_rejected']==0
+    assert bool(result['variants']) is expect_variant
+    assert result['clinical_ready'] is False
+    assert all(len(v['events'])<=200 for v in result['variants'])
+    if expect_variant:
+        assert len(result['variants'][0]['events'])==200
+        assert result['variants'][0]['weekly_nominal_ug']['2026-12-14']['t4']=='525.0'
+    else:
+        assert result['status']=='no_candidate'
+
+
+def test_multi_reserves_other_group_event_budget(setup):
+    from datetime import datetime,timedelta
+    c,p,r,s=setup
+    start=datetime.fromisoformat('2026-12-14T00:00:00+01:00')
+    b=multi_body()
+    b['events']=[event('sleep',(start+timedelta(minutes=i)).isoformat()) for i in range(186)]
+    b['schedules']=b['schedules'][:1]
+    b['optimizers'][0].update(target='525',max_parts_per_day=2,choices=[{'product_id':'henning50','denominator':2},{'product_id':'henning100','denominator':2}])
+    response=c.post(url(s,'multi-variants'),json=b)
+    assert response.status_code==200,response.text
+    result=response.json()
+    assert result['variants'] and not result['clinical_ready']
+    assert all(len(v['events'])==200 for v in result['variants'])
+    assert result['variants'][0]['weekly_nominal_ug']['2026-12-14']=={'t4':'525.0','t3':'70.0'}

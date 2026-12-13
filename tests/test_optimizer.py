@@ -70,3 +70,19 @@ def test_conditioned_solver_against_independent_enumeration():
     assert not result['clinical_ready']
     blocked=((None,None),)+penalties[1:]
     assert solve(req,catalog,day_penalties=blocked)['variants']==[]
+
+
+def test_event_budget_before_shortlist_matches_independent_enumeration():
+    catalog={key:{'ingredient_id':'t4','unit':'µg','strength':strength,'split_denominator':1,'source':{'status':'manufacturer_supported'}} for key,strength in [('a',10),('b',20)]}
+    req=Request(synthetic=True,ingredient_id='t4',choices=[{'product_id':'a','denominator':1},{'product_id':'b','denominator':1}],target='150',max_parts_per_day=2,weights=[0]*6)
+    options=[(1,0),(0,1),(2,0),(0,2),(1,1)]
+    for budget in (6,7,8):
+        expected=min((abs(sum(10*a+20*b for a,b in path)-150),path) for path in itertools.product(options,repeat=7) if sum(bool(a)+bool(b) for a,b in path)<=budget) if budget>=7 else None
+        result=solve(req,catalog,max_events=budget)
+        if expected is None:
+            assert result['variants']==[]
+        else:
+            v=result['variants'][0]
+            assert (abs(Fraction(v['deviation'])),tuple(tuple(d['parts']) for d in v['days']))==expected
+            assert all(sum(bool(n) for d in v['days'] for n in d['parts'])<=budget for v in result['variants'])
+        assert not result['clinical_ready']

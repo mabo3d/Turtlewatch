@@ -306,7 +306,7 @@ def with_scope_stock(req, stock):
     return req.model_copy(update={'choices':choices})
 
 
-def joint_variants(db,sid,body, *, all_candidates=False, snapshot=None):
+def joint_variants(db,sid,body, *, all_candidates=False, snapshot=None, reserved_events=0):
     """Solve quantities conditional on each seven-day time pattern and recheck whole plans."""
     if len(body.schedules)>pattern_limit(body.search_mode): raise HTTPException(422,"Suchmodus: zu viele Wochenzeitmuster")
     if snapshot is None: snapshot=screening_snapshot(db,sid)
@@ -335,7 +335,8 @@ def joint_variants(db,sid,body, *, all_candidates=False, snapshot=None):
     baseline_blocked=any(c['severity'] in ('hard','evidence') for c in checked['conflicts'])
     # A probe requires one additional row; fail explicitly at the event limit.
     if len(body.events)>=200: raise HTTPException(422,'Zu viele Ereignisse')
-    ranked=[]; rejected=0; infeasible_schedules=0; evaluated=0; cache={}; probe_cache={}
+    event_budget=max(0,200-len(body.events)-reserved_events)
+    ranked=[]; rejected=0; event_limit_rejected=0; infeasible_schedules=0; evaluated=0; cache={}; probe_cache={}
     # Validate product identities/choices even if no time pattern is feasible.
     # No separate unconditioned solve: validate by the shared solver for each
     # distinct constraint matrix, including all-forbidden matrices.
@@ -354,7 +355,7 @@ def joint_variants(db,sid,body, *, all_candidates=False, snapshot=None):
             penalties.append(tuple(row))
         matrix=tuple(penalties)
         if matrix not in cache:
-            try: cache[matrix]=solve(req,catalog,day_penalties=matrix,variant_limit=amount_limit(body.search_mode))
+            try: cache[matrix]=solve(req,catalog,day_penalties=matrix,variant_limit=amount_limit(body.search_mode),max_events=event_budget)
             except ValueError as e: raise HTTPException(422,str(e)) from e
         amounts=cache[matrix]
         if not amounts['variants']:
@@ -365,7 +366,9 @@ def joint_variants(db,sid,body, *, all_candidates=False, snapshot=None):
             for day,t in zip(v['days'],schedule):
                 for n,c in zip(day['parts'],req.choices):
                     if n: events.append(Event(kind='medication',at=t,product_id=c.product_id,half_units=n*(2//c.denominator),locked=False))
-            if len(events)>200: raise HTTPException(422,'Zu viele Ereignisse')
+            if len(events)>200-reserved_events:
+                # Defensive check in addition to the pre-ranking DP constraint.
+                rejected+=1; event_limit_rejected+=1; continue
             trial=Plan(synthetic=True,timezone=body.timezone,events=events)
             result=evaluate(db,sid,trial,snapshot=snapshot)
             if any(c['severity'] in ('hard','evidence') for c in result['conflicts']) or mandatory_stock_findings(result,{req.ingredient_id} if req.enforce_stock else set()):
@@ -373,7 +376,7 @@ def joint_variants(db,sid,body, *, all_candidates=False, snapshot=None):
             key=(sum(c['severity']=='unknown' for c in result['conflicts']),abs(Fraction(v['deviation'])),v['secondary_score'],len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
             ranked.append((key,dict(result,amount_variant=v)))
     ranked.sort(key=lambda x:x[0])
-    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':evaluated+infeasible_schedules,'rejected':rejected,'evaluated_plans':evaluated,'infeasible_schedules':infeasible_schedules,'distinct_constraint_matrices':len(cache),'distinct_context_probes':len(probe_cache),'variants':[r for _,r in (ranked if all_candidates else ranked[:3])],'search_mode':body.search_mode,'amount_limit':amount_limit(body.search_mode),'coverage':'Kontextabhängige ganzzahlige Mengenoptimierung je vorgegebenem Wochenzeitmuster, begrenzte Zahl von Mengenplänen je Muster. Gesamtergebnis erneut geprüft. Begrenztes Zeit-/Modelluniversum; keine medizinische Freigabe.'}
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':evaluated+infeasible_schedules,'rejected':rejected,'evaluated_plans':evaluated,'infeasible_schedules':infeasible_schedules,'event_budget':event_budget,'event_limit_rejected':event_limit_rejected,'distinct_constraint_matrices':len(cache),'distinct_context_probes':len(probe_cache),'variants':[r for _,r in (ranked if all_candidates else ranked[:3])],'search_mode':body.search_mode,'amount_limit':amount_limit(body.search_mode),'coverage':'Kontextabhängige ganzzahlige Mengenoptimierung je vorgegebenem Wochenzeitmuster, begrenzte Zahl von Mengenplänen je Muster. Gesamtergebnis erneut geprüft. Begrenztes Zeit-/Modelluniversum; keine medizinische Freigabe.'}
 
 
 
@@ -469,7 +472,9 @@ def multi_variants(db,sid,body):
     groups=[]; searched=rejected=0
     for req in sorted(body.optimizers,key=lambda r:r.ingredient_id,reverse=True):
         trial=JointSearch(synthetic=True,timezone=body.timezone,events=body.events,optimizer=req,monday=body.monday,schedules=schedules,search_mode=body.search_mode)
-        result=joint_variants(db,sid,trial,all_candidates=True,snapshot=snapshot)
+        # Every other positive, no-pause group needs at least seven rows.
+        # Reserve these before truncating each individual amount shortlist.
+        result=joint_variants(db,sid,trial,all_candidates=True,snapshot=snapshot,reserved_events=7*(len(body.optimizers)-1))
         searched+=result['searched']; rejected+=result['rejected']
         groups.append(result['variants'])
     # evaluate() emits unknown findings per medication/context pair, without
