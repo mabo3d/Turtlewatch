@@ -821,3 +821,63 @@ def test_dev23_review_preview_never_authorizes_later_write(setup):
         denied=c.post(u+'/review',json=req|dict(decision='simulated_physician_confirmation',source_ref='TEST-preflight',documented_on='2026-12-14',reason='TEST'))
         assert denied.status_code==422
     assert c.get(u+'/reviews').json()==[]
+
+def test_event_identity_roundtrip_and_duplicate_rejection(setup):
+    c,p,r,s=setup
+    a=event(event_id='test-event-1')
+    result=c.post(url(s),json=body(a)); assert result.status_code==200
+    assert result.json()['events'][0]['event_id']=='test-event-1'
+    assert c.post(url(s),json=body(a,event('coffee',event_id='test-event-1'))).status_code==422
+    assert c.post(url(s),json=body(event(event_id='bad id'))).status_code==422
+
+def test_locked_event_identity_cannot_be_substituted(setup):
+    c,p,r,s=setup
+    a=event(event_id='test-event-1',locked=True)
+    saved=c.post(url(s,'save'),json=body(a)).json()
+    def update(e,rev=1): return c.post(url(s,'save'),json=body(e,plan_id=saved['plan_id'],revision=rev))
+    assert update(a|{'event_id':'other'}).status_code==409
+    assert update(a|{'event_id':None}).status_code==409
+    assert update(a|{'locked':False}).status_code==201
+    assert update(a|{'locked':False,'half_units':2},2).status_code==201
+
+def test_workspace_event_ids_survive_search_selection_and_locked_revisions(setup):
+    c,p,r,s=setup
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-event-id','baseline_id':r}).json()['id']
+    u=f'/api/v1/planning/workspaces/{w}/save-search'; b=multi_body()
+    e=event('sleep','2026-12-14T23:00:00+01:00',event_id='sleep-1')
+    def save(rev,events):
+        return c.post(u,json={'synthetic':True,'expected_revision':rev,'scope_id':s,'search':b|{'events':events}})
+    a=save(0,[e]); assert a.status_code==200,a.text
+    plan=a.json()['payload']['planning']; assert plan['search']['events'][0]['event_id']=='sleep-1'
+    assert plan['result']['variants']
+    for variant in plan['result']['variants']:
+        assert [x['event_id'] for x in variant['events'] if x['index']==0]==['sleep-1']
+        assert all(x['event_id'] is None for x in variant['events'] if x['index']>0)
+    assert save(1,[e,e]).status_code==422
+    assert save(1,[e|{'event_id':'other'}]).status_code==409
+    assert save(1,[e|{'locked':False}]).status_code==200
+    assert save(2,[e|{'locked':False,'at':'2026-12-14T22:00:00+01:00'}]).status_code==200
+    hist=c.get(f'/api/v1/simulator/workspaces/{w}/revisions').json()
+    assert next(row for row in hist if row['revision']==1)['payload']['planning']['search']['events'][0]['at']==e['at']
+
+
+def test_legacy_selected_variant_without_event_ids_remains_readable(setup):
+    from turtlewatch.simulator import revision,insert
+    c,p,r,s=setup; w,root=preview_workspace(c,r,s)
+    with connection(p) as db:
+        before=revision(db,w,2)['payload']
+        # Append an artificial old-format payload: do not modify any existing row.
+        def legacy(x):
+            if isinstance(x,dict):return {k:legacy(v) for k,v in x.items() if k!='event_id'}
+            if isinstance(x,list):return [legacy(v) for v in x]
+            return x
+        db.execute('BEGIN IMMEDIATE'); insert(db,w,3,legacy(before))
+    stored=c.get(f'/api/v1/simulator/workspaces/{w}').json()['current']
+    assert 'event_id' not in stored['payload']['planning']['result']['variants'][0]['events'][0]
+    absorption=c.post(f'/api/v1/research/oral-absorption/{w}/3',json={'synthetic':True,'variant':0})
+    assert absorption.status_code==200,absorption.text
+    assert absorption.json()['forecast'] is None and not absorption.json()['clinical_ready']
+    review=c.post(root+'/review-preview',json={'synthetic':True,'expected_revision':3})
+    assert review.status_code==200,review.text
+    assert review.json()['stored'] is False and review.json()['physician_verified'] is False
+    assert c.get(f'/api/v1/simulator/workspaces/{w}').json()['current']==stored

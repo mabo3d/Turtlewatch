@@ -1,4 +1,4 @@
-import {mergeSimulatorDraft,equalDraft,historicalBase} from './draft_merge.js';
+import {mergeSimulatorDraft,equalDraft,historicalBase,renderDraftConflicts} from './draft_merge.js';
 import {draftBackup as defaultDraftBackup,backupStatus} from './draft_backup.js';
 import {medicationProjection,scenarioRevisions,scenarioContextGuard,scenarioDrafts,draftNotice,prepareDraftTransfer,draftTransferComparison} from './scenario_sync.js';
 import {options} from './controls.js';
@@ -86,22 +86,7 @@ export function simulatorUI(api,navigate,draftBackup=defaultDraftBackup){
  function applyRecovery(d,amount){labs=d.labs;opt=d.opt;lock=d.lock;period=d.period;weekly=amount;$('sim-period').value=period;result=null;dirty=true;render();return recalc();}
  $('sim-backup-load').onclick=()=>{if(!active||!workspace||contextLocked()||dirty)return;backupStatus($('sim-backup-status'),()=>{if(scenarioRevisions.revision(workspace.id)!==workspace.current.revision)throw Error('Neuere Revision vorhanden.');const d=draftBackup.restore('simulator',{id:workspace.id,revision:workspace.current.revision});if(!d)return 'Keine lokale Sicherung.';applyRecovery(d,validateRecovery(d,workspace));return 'Lokaler Testentwurf wiederhergestellt – nicht gespeichert.';});};
  const mergePanel=$('sim-rebase-conflicts');
- function conflictValue(value){return value===undefined?'Nicht vorhanden':JSON.stringify(value);}
- function renderMergeConflicts(merged,expected){
-  mergePanel.replaceChildren(el('p','Widersprüche – nichts übernommen. Ausgewählte Auflösungen gelten nur für genau diese drei Teststände.'));
-  const choices=[];
-  for(const conflict of merged.conflicts){
-   const field=el('fieldset'),choice=el('select');field.append(el('legend',conflict.path),el('p','Basis: '+conflictValue(conflict.base)),el('p','Lokal: '+conflictValue(conflict.local)),el('p','Gespeichert: '+conflictValue(conflict.current)));
-   choice.setAttribute('aria-label','Auflösung '+conflict.path);
-   options(choice,[{value:'',label:'Bitte ausdrücklich auswählen'},{value:'current',label:'Gespeicherten Wert behalten'},...(conflict.localAllowed?[{value:'local',label:'Lokalen Wert übernehmen'}]:[])] ,'');
-   if(!conflict.localAllowed)field.append(el('p','Lokale Übernahme wegen Sperre oder inkompatibler Planungsform nicht zulässig.'));
-   field.append(choice);mergePanel.append(field);choices.push([conflict.path,choice]);
-  }
-  const apply=el('button','Ausgewählte Konfliktauflösungen in Testentwurf übernehmen');apply.onclick=()=>{
-   if(choices.some(([,c])=>!c.value)){status('Alle Widersprüche ausdrücklich auflösen.');return;}
-   return rebase(Object.fromEntries(choices.map(([path,c])=>[path,c.value])),expected);
-  };mergePanel.append(apply);
- }
+ function renderMergeConflicts(merged,expected){renderDraftConflicts(mergePanel,merged.conflicts,choices=>rebase(choices,expected),()=>status('Alle Widersprüche ausdrücklich auflösen.'));}
  async function rebase(resolutions={},expected=null){
   if(!active||!workspace||contextLocked())return;
   const id=workspace.id,initialRevision=workspace.current.revision;let record;

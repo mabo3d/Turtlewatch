@@ -12,14 +12,14 @@ def test_ui_assets(tmp_path):
         assert 'id="pl-live-simulator"' in html
         for control in ('sim-import-planning','sim-import-details','pl-import-simulator','pl-import-details'):
             assert f'id="{control}"' in html
-        for control in ('sim-backup-status','sim-backup-load','sim-backup-discard','sim-backup-rebase','sim-rebase-conflicts','pl-backup-status','pl-backup-load','pl-backup-discard','pl-backup-rebase','pk-auto','tl-auto-events','pl-preview','pl-preview-auto','pl-model-status'):
+        for control in ('sim-backup-status','sim-backup-load','sim-backup-discard','sim-backup-rebase','sim-rebase-conflicts','pl-backup-status','pl-backup-load','pl-backup-discard','pl-backup-rebase','pl-rebase-conflicts','pk-auto','tl-auto-events','pl-preview','pl-preview-auto','pl-model-status'):
             assert f'id="{control}"' in html
         for control in ('pl-review-panel','pl-review-decision','pl-review-source','pl-review-date','pl-review-reason','pl-review-save','pl-review-history'):
             assert f'id="{control}"' in html
         assert 'keine tatsächliche ärztliche bestätigung' in html.lower()
         for name in ['app.js','controls.js','state.js','style.css','draft_backup.js','draft_merge.js','model_dependencies.js','language.js']:
             assert c.get('/static/'+name).status_code==200
-        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.26'
+        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.27'
 
 
 def test_global_language_bindings(tmp_path):

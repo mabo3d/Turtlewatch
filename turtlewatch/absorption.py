@@ -69,7 +69,7 @@ def router(path):
                 planning,v=selected_plan(db,sid,rev)
                 if body.variant!=planning['selected']:
                     raise HTTPException(422,'Nur ausgewählte Planungsvariante verwendbar')
-                plan=Plan(synthetic=True,timezone=planning['search']['timezone'],events=[PlanningEvent.model_validate({k:r[k] for k in PlanningEvent.model_fields}) for r in v['events']])
+                plan=Plan(synthetic=True,timezone=planning['search']['timezone'],events=[PlanningEvent.model_validate({k:r[k] for k in PlanningEvent.model_fields if k in r}) for r in v['events']])
                 checked=evaluate(db,planning['scope_id'],plan)
                 if any(c['severity'] in ('hard','evidence','unknown') for c in checked['conflicts']) or any(r['kind']!='medication' for r in checked['events']):
                     raise HTTPException(422,'Ungeklärte Einflüsse; keine Modellkopplung')

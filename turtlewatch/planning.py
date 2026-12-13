@@ -28,6 +28,7 @@ THYBON='https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning/'
 from turtlewatch.knowledge import RULE_VERSION, screening_rules
 class Event(Strict):
     kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant','sertraline','chloroquine_proguanil','rifampicin','carbamazepine','phenytoin','barbiturates','st_johns_wort']
+    event_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,80}$")
     at: str = Field(max_length=40)
     product_id: str | None = None
     half_units: StrictInt | None = Field(default=None,ge=1,le=200)
@@ -43,6 +44,13 @@ class Plan(Synthetic):
     plan_id: str | None = None
     revision: StrictInt = Field(default=0,ge=0)
 
+    @model_validator(mode="after")
+    def unique_event_ids(self):
+        ids = [e.event_id for e in self.events if e.event_id is not None]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Doppelte Ereignisidentität")
+        return self
+
 
 def instant(s,zone):
     try:
@@ -57,8 +65,10 @@ def protect_locked_events(previous, incoming):
     """Preserve locked explicit events across revisions, including multiplicity.
 
     Unlocking the identical event is permitted; moving, changing or removing it
-    requires a subsequent revision. Reordering and equivalent ISO formatting
-    do not change identity. No clinical approval follows from unlocking.
+    requires a subsequent revision. Identified events must retain their ID.
+    Legacy anonymous rows retain the content/multiplicity protection.
+    Reordering and equivalent ISO formatting do not change identity.
+    No clinical approval follows from unlocking.
     """
     locked = [Event.model_validate(e) for e in previous['events'] if e.get('locked', True)]
     if not locked:
@@ -68,8 +78,13 @@ def protect_locked_events(previous, incoming):
     zone = ZoneInfo(incoming.timezone)
     def key(e):
         return (e.kind, instant(e.at, zone), e.product_id, e.half_units)
-    required = Counter(key(e) for e in locked)
-    available = Counter(key(e) for e in incoming.events)
+    identified = {e.event_id: e for e in incoming.events if e.event_id is not None}
+    for e in locked:
+        if e.event_id is not None and (e.event_id not in identified or key(e) != key(identified[e.event_id])):
+            raise HTTPException(409, "Gesperrte Ereignisidentität unverändert erhalten")
+    required = Counter(key(e) for e in locked if e.event_id is None)
+    protected_ids = {e.event_id for e in locked if e.event_id is not None}
+    available = Counter(key(e) for e in incoming.events if e.event_id not in protected_ids)
     if required - available:
         raise HTTPException(409, 'Gesperrtes Ereignis zuerst unverändert entsperren und speichern')
 
@@ -412,7 +427,7 @@ def multi_variants(db,sid,body):
         checked_count+=1
         events=list(body.events); amounts=[]
         for added,amount,_,_,_,_,_ in candidates:
-            events.extend(Event.model_validate({k:r[k] for k in Event.model_fields}) for r in added)
+            events.extend(Event.model_validate({k:r[k] for k in Event.model_fields if k in r}) for r in added)
             amounts.append(amount)
         if len(events)>200: rejected+=1; continue
         result=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=events))
@@ -670,7 +685,7 @@ def router(path):
         from turtlewatch.simulator import check as check_workspace
         _,old=check_workspace(db,wid,body)
         p,v=selected_plan(db,wid,old['revision'])
-        current=evaluate(db,p['scope_id'],Plan(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:e[k] for k in Event.model_fields}) for e in v['events']]))
+        current=evaluate(db,p['scope_id'],Plan(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:e[k] for k in Event.model_fields if k in e}) for e in v['events']]))
         return old,p,v,current
 
     @r.post('/workspaces/{wid}/review-preview')
@@ -698,7 +713,7 @@ def router(path):
     def saved_model_result(db,wid,rev,body):
         if not body.confirm_chemical_assumptions: raise HTTPException(422,'Chemische Annahmen ausdrücklich bestätigen')
         p,v=selected_plan(db,wid,rev)
-        plan=ModelRun(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in v['events']],confirm_chemical_assumptions=True,duration=body.duration)
+        plan=ModelRun(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:r[k] for k in Event.model_fields if k in r}) for r in v['events']],confirm_chemical_assumptions=True,duration=body.duration)
         result=model_run(db,p['scope_id'],plan,workspace_id=wid,revision=rev)
         result['planning_context'].update(workspace_id=wid,revision=rev,variant=p['selected'])
         return result

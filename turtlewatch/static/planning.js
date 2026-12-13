@@ -1,8 +1,8 @@
-import {rebasePlanningDraft,equalDraft,historicalBase} from './draft_merge.js';
+import {rebasePlanningDraft,equalDraft,historicalBase,renderDraftConflicts,indexPlanningEventIds} from './draft_merge.js';
 import {currentLanguage,variantLine} from './language.js';
 import {observeModelDependencies,modelContextCurrent} from './model_dependencies.js';
 import {draftBackup as defaultDraftBackup,backupStatus} from './draft_backup.js';
-import {revisionDecision,scenarioRevisions,scenarioContextGuard,scenarioDrafts,draftNotice,medicationProjection,compatiblePlanningRequest,variantEventProjection,editDraftEvent,timeVariantProjection,prepareDraftTransfer,draftTransferComparison} from './scenario_sync.js';
+import {revisionDecision,scenarioRevisions,scenarioContextGuard,scenarioDrafts,draftNotice,medicationProjection,compatiblePlanningRequest,variantEventProjection,editDraftEvent,timeVariantProjection,prepareDraftTransfer,draftTransferComparison,newPlanningEventId} from './scenario_sync.js';
 import {renderCalendar,weekRows,modelCalendarTime,scheduleInput,variantSummary,variantExplanation,renderVariantComparison,reviewExplanation,reviewComparison,reviewFindingEvents,reviewPreflightLines,conflictPresentation,searchSummary,renderScreening} from './planning_calendar.js';
 import {options} from './controls.js';
 import {sharedCursor,cursorNotice} from './cursor.js';
@@ -127,7 +127,7 @@ export function planningUI(api,draftBackup=defaultDraftBackup){
  const body=()=>({synthetic:true,timezone:$('pl-zone').value,events,plan_id,revision});
  async function run(fn){if(busy)return;if(scenarioContextGuard.transitioning()){$('pl-result').textContent='Szenariowechsel läuft – anschließend erneut öffnen.';return;}busy=true;const controls=[...$('planning').querySelectorAll('button,input,select,textarea')].map(e=>[e,e.disabled]);controls.forEach(([e])=>e.disabled=true);try{await fn();}catch(e){$('pl-result').textContent=e.message;}finally{busy=false;controls.forEach(([e,was])=>e.disabled=was);patternMode();renderSimulatorDraft();}}
  $('pl-kind').onchange=()=>{$('pl-product-box').hidden=$('pl-kind').value!=='medication';};
- $('pl-add').onclick=()=>{const kind=$('pl-kind').value;const e={kind,at:$('pl-at').value,locked:!$('pl-unlock').checked};if(kind==='medication'){e.product_id=$('pl-product').value;e.half_units=Number($('pl-parts').value);}events.push(e);render();autoSearch();};
+ $('pl-add').onclick=()=>{const kind=$('pl-kind').value;const e={event_id:newPlanningEventId(),kind,at:$('pl-at').value,locked:!$('pl-unlock').checked};if(kind==='medication'){e.product_id=$('pl-product').value;e.half_units=Number($('pl-parts').value);}events.push(e);render();autoSearch();};
  $('pl-check').onclick=()=>run(async()=>{const g=++checkSeq,url=base();clearTimeout(checkTimer);clearScreening();$('pl-auto-status').textContent='';const r=await api(url+'/evaluate',body());if(g!==checkSeq||url!==base())return;showScreening(r);renderCalendar($('pl-calendar'),events,r.conflicts);$('pl-result').textContent=JSON.stringify(r,null,2);});
  $('pl-save').onclick=()=>run(async()=>{const scope=$('pl-scope').value,g=optSeq;const result=await api(base()+'/save',body());if(scope!==$('pl-scope').value||g!==optSeq)return;plan_id=result.plan_id;revision=result.revision;if(!workspaceToken&&!$('pl-target').value&&!$('pl-second-target').value&&!$('pl-monday').value&&!$('pl-schedules').value)setPlanningDirty(false);clearReview();setStandaloneReview(scope,result);$('pl-result').textContent=JSON.stringify(result,null,2);});
  $('pl-history').onclick=()=>run(async()=>{const scope=$('pl-scope').value,rows=await api(base()+'/history');if(scope!==$('pl-scope').value)return;const root=$('pl-versions');root.replaceChildren();for(const r of rows){const b=document.createElement('button');b.textContent=`Revision ${r.revision} · ${r.created_at}`;b.onclick=()=>{if(scope!==$('pl-scope').value)return;previewGenerated.clear();events=r.payload.events; $('pl-zone').value=r.payload.timezone;plan_id=r.plan_id;revision=Math.max(...rows.filter(x=>x.plan_id===plan_id).map(x=>x.revision));render();if(r.revision===revision)setStandaloneReview(scope,r);else if(r.result?.planning_review)$('pl-result').textContent='Historische Test-Bewertung (nicht auf aktuellen Entwurf übertragen): '+reviewExplanation(r.result.planning_review,currentLanguage());};root.append(b);}});
@@ -181,18 +181,20 @@ export function planningUI(api,draftBackup=defaultDraftBackup){
   clearModel();autoSearch();autoCheck();$('pl-result').textContent='Wirkstoffvorgabe als lokaler Testentwurf übernommen. Zeitmuster und explizite Ereignisse bleiben erhalten; keine gespeicherte Revision.';
  }catch(e){$('pl-result').textContent=e.message;}};
  function validateRecovery(d,baseline){
+  indexPlanningEventIds(d.events);
   if(!scopesCache.some(s=>s.id===d.scope&&s.baseline_id===baseline)||!Array.isArray(d.events)||!Array.isArray(d.generated)||d.generated.some(i=>!Number.isInteger(i)||i<0||i>=d.events.length)||!Array.isArray(d.requests)||d.requests.length<1||d.requests.length>2||new Set(d.requests.map(r=>r.ingredient_id)).size!==d.requests.length||d.requests.some(r=>r.synthetic!==true||!['week','day'].includes(r.period)||typeof r.target!=='string'||!catalog.some(p=>p.ingredient_id===r.ingredient_id)||!Array.isArray(r.choices)||r.choices.some(c=>!catalog.some(p=>p.id===c.product_id&&p.ingredient_id===r.ingredient_id&&[1,2].includes(c.denominator)&&p.split_denominator%c.denominator===0)))||d.events.some(e=>typeof e.at!=='string'||typeof e.kind!=='string'||(e.kind==='medication'&&(!catalog.some(p=>p.id===e.product_id)||!Number.isInteger(e.half_units)||e.half_units<1||e.half_units>200)))||!d.fields||backupFields.some(id=>typeof d.fields[id]!=='string')||!d.checks||backupChecks.some(id=>typeof d.checks[id]!=='boolean')||!Array.isArray(d.hours)||d.hours.some(h=>!Number.isInteger(h)||h<0||h>23)||!Array.isArray(d.daily)||d.daily.length!==7||d.daily.some(r=>!Array.isArray(r)||r.some(h=>!Number.isInteger(h)||h<0||h>23))||!Number.isInteger(d.revision)||d.revision<0||(d.plan_id!==null&&typeof d.plan_id!=='string'))throw Error('Lokaler Entwurf nicht mit aktuellem Testkatalog vereinbar.');
  }
  function applyRecovery(d){
   restoring=true;try{reset();$('pl-scope').value=d.scope;lastScope=d.scope;for(const id of backupFields)$(id).value=d.fields[id];for(const id of backupChecks)$(id).checked=d.checks[id];$('pl-kind').onchange();$('pl-opt-ingredient').value=d.requests[0].ingredient_id;secondOptions(d.requests[1]?.ingredient_id||'');$('pl-second-target').value='';for(const [i,r] of d.requests.entries()){const prefix=prefixes[i],f=i?'pl-second':'pl';optimizerSettings[prefix]=r;products(prefix,r.choices);$(f+'-target').value=r.target;$(f+'-period').value=r.period;$(f+'-stock').checked=r.enforce_stock;}for(const c of $('pl-hours').querySelectorAll('input'))c.checked=d.hours.includes(Number(c.value));restoreDaily(d.daily);patternMode();events=d.events;previewGenerated=new Set(d.generated.map(i=>events[i]));plan_id=d.plan_id;revision=d.revision;render();}finally{restoring=false;publishDraft();} }
  $('pl-backup-load').onclick=()=>run(async()=>{if(!workspaceToken||planningDirty||!$('sim-toggle').checked)throw Error('Zuerst gespeicherten Szenariokontext laden; lokaler Editor muss unverändert sein.');const token=workspaceToken;if(token.id!==$('sim-workspace').value||scenarioRevisions.revision(token.id)!==token.revision)throw Error('Neuere Revision oder anderer Kontext vorhanden.');backupStatus($('pl-backup-status'),()=>{const d=draftBackup.restore('planning',token);if(!d)return 'Keine lokale Sicherung.';validateRecovery(d,workspaceBaseline);applyRecovery(d);return 'Lokaler Testentwurf wiederhergestellt – Konfliktprüfung aktualisiert, keine gespeicherte Revision.';});});
- $('pl-backup-rebase').onclick=async()=>{
+ const mergePanel=$('pl-rebase-conflicts');
+ async function rebasePlanning(resolutions={},expected=null){
   if(!workspaceToken||busy||!$('sim-toggle').checked)return;
   const token=workspaceToken,id=token.id;let record;
   try{if(id!==$('sim-workspace').value)throw Error('Abweichender Szenariokontext.');record=draftBackup.read('planning',id);if(!record)throw Error('Keine lokale Sicherung.');if(planningDirty&&!equalDraft(record.data,planningDraftData()))throw Error('Aktueller Entwurf ist nicht vollständig lokal gesichert.');}catch(e){$('pl-result').textContent=e.message;return;}
   const transition=scenarioContextGuard.begin('rebase');if(transition.error){$('pl-result').textContent=transition.error;return;}
   const controls=['sim-toggle','sim-workspace','sim-create'].map(id=>[$(id),$(id).disabled]);const panels=['planning','sim-edit'].map(id=>[$(id),$(id).inert]);
-  controls.forEach(([e])=>e.disabled=true);panels.forEach(([e])=>e.inert=true);busy=true;
+  controls.forEach(([e])=>e.disabled=true);panels.forEach(([e])=>e.inert=true);busy=true;mergePanel.replaceChildren();
   try{
    const path=`simulator/workspaces/${id}`,[w,revisions]=await Promise.all([api(path),api(path+'/revisions')]);
    if(!$('sim-toggle').checked||$('sim-workspace').value!==id||!equalDraft(workspaceToken,token))throw Error('Szenariokontext geändert.');
@@ -200,14 +202,21 @@ export function planningUI(api,draftBackup=defaultDraftBackup){
    if(w.baseline_id!==workspaceBaseline)throw Error('Ausgangsakte geändert.');
    if(!observeWorkspaceRead(w,id))throw Error('Neuere Revision vorhanden.');
    validateRecovery(record.data,w.baseline_id);
-   const merged=rebasePlanningDraft(original,record.data,w.current.payload);
-   if(merged.conflicts.length)throw Error('Planungskonflikt – Sicherung unverändert: '+merged.conflicts.join(', '));
+   const inspected=structuredClone({record,original,current:w.current});
+   if(expected&&!equalDraft(inspected,expected))throw Error('Vergleichsstände geändert – neue Konfliktprüfung erforderlich.');
+   const merged=rebasePlanningDraft(original,record.data,w.current.payload,resolutions);
+   if(merged.conflicts.length){
+    if(merged.details?.length)renderDraftConflicts(mergePanel,merged.details,choices=>rebasePlanning(choices,inspected),()=>{$('pl-result').textContent='Alle Widersprüche ausdrücklich auflösen.';});
+    throw Error('Planungskonflikt – Sicherung unverändert: '+merged.conflicts.join(', '));
+   }
    if(!observeWorkspaceRead(w,id,true))throw Error('Neuere Revision vorhanden.');
+   validateRecovery(merged.data,w.baseline_id);
    const next={id,revision:w.current.revision};draftBackup.rebase('planning',record,next,merged.data);
    workspaceToken=next;workspaceBaseline=w.baseline_id;workspaceMedicationLocked=w.current.payload.medication_locked;
-   applyRecovery(merged.data);showWorkspace();$('pl-backup-status').textContent='Testentwurf auf Revision '+next.revision+' abgeglichen. Medikamenten- und Planungsbasis unverändert; keine Serverrevision erzeugt.';
+   applyRecovery(merged.data);if(merged.changes&&!merged.data.generated.length)autoSearch();showWorkspace();$('pl-backup-status').textContent='Testentwurf auf Revision '+next.revision+' abgeglichen. Keine Serverrevision erzeugt; Konfliktprüfung erneuert.';
   }catch(e){$('pl-result').textContent=e.message;}finally{busy=false;transition.release();controls.forEach(([e,v])=>e.disabled=v);panels.forEach(([e,v])=>e.inert=v);showWorkspace();}
- };
+ }
+ $('pl-backup-rebase').onclick=()=>rebasePlanning();
  $('pl-backup-discard').onclick=()=>{if(!workspaceToken||planningDirty||busy||scenarioContextGuard.transitioning())return;backupStatus($('pl-backup-status'),()=>{draftBackup.discard('planning',workspaceToken.id);return 'Lokale Sicherung verworfen; Server unverändert.';});renderSimulatorDraft();};
  return ()=>run(async()=>{const oldScope=$('pl-scope').value;const [scopes,productsCatalog]=await Promise.all([api('health/simulations'),api('medications/catalog')]);if(loaded&&planningDirty&&oldScope&&!scopes.some(s=>s.id===oldScope))throw Error('Lokaler Testbereich nicht verfügbar – Entwurf erhalten');if(loaded&&planningDirty&&prefixes.some(prefix=>ingredient(prefix)&&!productsCatalog.some(p=>p.ingredient_id===ingredient(prefix))))throw Error('Wirkstoff nicht verfügbar – Entwurf erhalten');catalog=productsCatalog;scopesCache=scopes;const oldIngredient=$('pl-opt-ingredient').value;options($('pl-scope'),[...(loaded&&!oldScope?[{value:'',label:'Testbereich auswählen'}]:[]),...scopes.map(s=>({value:s.id,label:s.label}))],oldScope);options($('pl-product'),catalog.map(p=>({value:p.id,label:`${p.name} · ${p.strength} ${p.unit}`})));options($('pl-opt-ingredient'),[...new Map(catalog.map(p=>[p.ingredient_id,{value:p.ingredient_id,label:p.ingredient}])).values()],oldIngredient);if(!loaded||oldIngredient!==$('pl-opt-ingredient').value){products();secondOptions();}if(!loaded){restoring=true;try{reset();setPlanningDirty(false);}finally{restoring=false;publishDraft();}}else if(oldScope!==$('pl-scope').value){if(planningDirty)throw Error('Lokaler Testbereich nicht verfügbar – Entwurf erhalten');restoring=true;try{reset();setPlanningDirty(false);}finally{restoring=false;publishDraft();}}lastScope=$('pl-scope').value;loaded=true; $('pl-model-controls').hidden=!$('sim-toggle').checked;await refreshWorkspace();});
 }

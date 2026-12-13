@@ -85,3 +85,14 @@ test('live draft projections are scoped, revision-labelled and isolated from edi
  assert.equal(draftNotice(null,5),'');assert.throws(()=>bus.publish('planning',{id:'a',revision:-1},p));
  bus.clear('planning');assert.equal(bus.read('planning','a'),null);assert.equal(calls,2);unsub();bus.publish('planning',{id:'b',revision:0},p);assert.equal(calls,2);
 });
+
+test('new event IDs are independent of timing and retained through manual edits and both projections',async()=>{
+ const {newPlanningEventId,variantEventProjection,editDraftEvent,timeVariantProjection}=await import('../turtlewatch/static/scenario_sync.js');
+ const id=newPlanningEventId(),second=newPlanningEventId();assert.match(id,/^evt-[a-f0-9]{32}$/);assert.notEqual(id,second);
+ const row={index:0,event_id:id,kind:'coffee',at:'2026-12-14T08:00:00+01:00',locked:false};
+ const synthetic={index:1,kind:'medication',at:row.at,locked:false};
+ const projected=variantEventProjection({events:[row,synthetic]},1);assert.equal(projected.events[0].event_id,id);assert.equal(projected.events[1].event_id,undefined);
+ const moved=editDraftEvent(projected.events,projected.generated,0,'move','2026-12-14T09:00:00+01:00');assert.equal(moved.events[0].event_id,id);
+ const promoted=editDraftEvent(moved.events,moved.generated,1,'move','2026-12-14T10:00:00+01:00');assert.match(promoted.events[1].event_id,/^evt-/);assert.notEqual(promoted.events[1].event_id,id);assert.equal(promoted.generated.size,0);
+ const time=timeVariantProjection({events:promoted.events.map((e,index)=>({...e,index}))},promoted.events,promoted.generated);assert.deepEqual(time.events.map(e=>e.event_id),promoted.events.map(e=>e.event_id));
+});

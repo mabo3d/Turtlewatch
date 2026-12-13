@@ -70,3 +70,50 @@ test('local backup rebase replaces only the exact inspected record; concurrent e
  b.discardOwned('simulator','a');assert.deepEqual(a.read('simulator','a').data,{x:3});
  assert.throws(()=>a.rebase('simulator',fresh,{id:'b',revision:4},{}),/Revisionsabgleich/);
 });
+
+test('identified planning events and independent ingredient edits merge without mixing event fields',async()=>{
+ const {mergeIdentifiedEvents}=await import('../turtlewatch/static/draft_merge.js');
+ const ev=(id,at,locked=false)=>({event_id:id,kind:'coffee',at,locked});
+ const a=ev('a','2026-12-14T08:00:00+01:00'),b=ev('b','2026-12-14T09:00:00+01:00');
+ const la={...a,at:'2026-12-14T10:00:00+01:00'},cb={...b,at:'2026-12-14T11:00:00+01:00'};
+ const t3={...req('20'),ingredient_id:'t3'},p=(events,optimizers)=>({scope_id:'s',selected:null,result:{},search:{events,optimizers,timezone:'Europe/Berlin'}});
+ const l={scope:'s',events:[la,b],requests:[req('110'),t3],generated:[],plan_id:null,fields:{'pl-zone':'Europe/Berlin'}};
+ const result=rebasePlanningDraft(base([],null,false,p([a,b],[req('100'),t3])),l,base([],null,false,p([a,cb],[req('100'),{...t3,target:'21'}])));
+ assert.deepEqual(result.conflicts,[]);assert.deepEqual(result.data.events.map(e=>e.at),[la.at,cb.at]);assert.deepEqual(result.data.requests.map(r=>r.target),['110','21']);
+ assert.equal(mergeIdentifiedEvents([a],[la],[{...a,at:cb.at}]).data,null);
+ assert.equal(mergeIdentifiedEvents([{...a,locked:true}],[la],[a]).data,null);
+ assert.throws(()=>mergeIdentifiedEvents([a,a],[la],[a]),/identitäten/);
+ assert.throws(()=>mergeIdentifiedEvents([{kind:'coffee'}],[],[]),/identitäten/);
+});
+test('event merge preserves independent insertions and refuses ambiguous identity collisions',async()=>{
+ const {mergeIdentifiedEvents}=await import('../turtlewatch/static/draft_merge.js');
+ const a={event_id:'a',kind:'coffee',at:'2026-12-14T08:00:00+01:00',locked:false},b={...a,event_id:'b'};
+ assert.deepEqual(mergeIdentifiedEvents([], [a],[b]).data.map(e=>e.event_id),['b','a']);
+ assert.equal(mergeIdentifiedEvents([], [a],[{...a,kind:'meal'}]).data,null);
+});
+
+test('identified conflicts require explicit resolution, locked event cannot be replaced even with a supplied choice',async()=>{
+ const {mergeIdentifiedEvents,indexPlanningEventIds}=await import('../turtlewatch/static/draft_merge.js');
+ const e={event_id:'med-a',kind:'medication',at:'2026-12-14T08:00:00+01:00',product_id:'p4',half_units:2,locked:false};
+ const local={...e,half_units:3},current={...e,at:'2026-12-14T09:00:00+01:00'};
+ const conflict=mergeIdentifiedEvents([e],[local],[current]);assert.equal(conflict.data,null);assert.equal(conflict.conflicts[0].localAllowed,true);
+ assert.deepEqual(mergeIdentifiedEvents([e],[local],[current],{'Ereignis med-a':'local'}).data,[local]);
+ assert.deepEqual(mergeIdentifiedEvents([e],[local],[current],{'Ereignis med-a':'current'}).data,[current]);
+ const locked={...current,locked:true};assert.equal(mergeIdentifiedEvents([e],[local],[locked],{'Ereignis med-a':'local'}).data,null);
+ assert.deepEqual(mergeIdentifiedEvents([e],[local],[locked],{'Ereignis med-a':'current'}).data,[locked]);
+ assert.equal(indexPlanningEventIds([{kind:'coffee'},{event_id:null},e]).size,1);
+ assert.throws(()=>indexPlanningEventIds([e,e]),/identitäten/);
+ assert.throws(()=>mergeIdentifiedEvents([e],[{...e,unrecognized:'preserve me'}],[current]),/nicht eindeutig/);
+});
+test('planning merge compares active weekly pattern group atomically and preserves inactive local controls',()=>{
+ const e={event_id:'a',kind:'coffee',at:'2026-12-14T08:00:00+01:00',locked:false};
+ const p=(hours,target='100')=>({scope_id:'s',selected:null,result:{},search:{events:[e],optimizers:[req(target)],timezone:'Europe/Berlin',monday:'2026-12-14',search_mode:'standard',automatic_hours:hours,schedules:[],automatic_day_hours:[]}});
+ const l={scope:'s',events:[e],requests:[req('110')],generated:[],plan_id:null,fields:{'pl-zone':'Europe/Berlin','pl-monday':'2026-12-14','pl-pattern-mode':'automatic','pl-search-mode':'standard','pl-schedules':'unused text'},hours:[8],daily:Array.from({length:7},()=>[7])};
+ const b=base([],null,false,p([8])),c=base([],null,false,p([9]));
+ let r=rebasePlanningDraft(b,l,c);assert.deepEqual(r.conflicts,[]);assert.deepEqual(r.data.hours,[9]);assert.deepEqual(r.data.daily,l.daily);assert.equal(r.data.fields['pl-schedules'],'unused text');assert.equal(r.data.requests[0].target,'110');
+ const conflicting={...l,hours:[10]};r=rebasePlanningDraft(b,conflicting,c);assert.deepEqual(r.conflicts,['Wochenzeitmuster']);assert.equal(r.data,null);
+ assert.deepEqual(rebasePlanningDraft(b,conflicting,c,{'Wochenzeitmuster':'local'}).data.hours,[10]);
+ assert.deepEqual(rebasePlanningDraft(b,conflicting,c,{'Wochenzeitmuster':'current'}).data.hours,[9]);
+ const selected=base([],null,false,{...p([9]),selected:0});assert.equal(rebasePlanningDraft(b,l,selected).data,null);
+ const foreign=base([],null,false,{...p([9]),scope_id:'other'});assert.equal(rebasePlanningDraft(b,l,foreign).data,null);
+});

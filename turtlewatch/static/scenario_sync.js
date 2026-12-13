@@ -31,13 +31,19 @@ export function medicationProjection(payload){
 export function compatiblePlanningRequest(req){
  return !req.hypothetical&&!req.allow_zero_days&&Number(req.target)>0&&req.choices.every(c=>[1,2].includes(c.denominator));
 }
+// getRandomValues is available on local HTTP as well as HTTPS. Never derive
+// identity from time, dose or row index (all may change during editing).
+export function newPlanningEventId(){
+ const bytes=globalThis.crypto.getRandomValues(new Uint8Array(16));
+ return 'evt-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+}
 // Generated rows in an optimizer result have original evaluation indices after
 // the explicit input events. Keep user events separate when recomputing amounts.
 export function variantEventProjection(variant,baseCount){
  const events=[],generated=[];
  for(const row of variant.events){
   const {kind,at,product_id,half_units,locked}=row;
-  const event={kind,at,product_id,half_units,locked};events.push(event);
+  const event={kind,at,product_id,half_units,locked,...(row.event_id?{event_id:row.event_id}:{})};events.push(event);
   if(row.index>=baseCount)generated.push(event);
  }
  return {events,generated:new Set(generated)};
@@ -53,14 +59,14 @@ export function editDraftEvent(events,generated,index,action,value){
  if(action==='move'&&(typeof value!=='string'||value.slice(0,10)!==event.at.slice(0,10)))throw Error('Lokalen Einnahmetag beibehalten');
  const next=events.slice(), nextGenerated=new Set(generated);nextGenerated.delete(event);
  if(action==='remove')next.splice(index,1);
- else next[index]={...event,...(action==='unlock'?{locked:false}:{at:value})};
+ else next[index]={...event,...(!event.event_id&&generated.has(event)?{event_id:newPlanningEventId()}:{}),...(action==='unlock'?{locked:false}:{at:value})};
  return {events:next,generated:nextGenerated};
 }
 export function timeVariantProjection(variant,previous,generated){
  const events=[],nextGenerated=new Set();
  for(const row of variant.events){
   const {kind,at,product_id,half_units,locked}=row;
-  const e={kind,at,product_id,half_units,locked};events.push(e);
+  const e={kind,at,product_id,half_units,locked,...(row.event_id?{event_id:row.event_id}:{})};events.push(e);
   if(generated.has(previous[row.index]))nextGenerated.add(e);
  }
  return {events,generated:nextGenerated};
