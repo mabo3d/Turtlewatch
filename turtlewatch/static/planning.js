@@ -1,7 +1,7 @@
 import {observeModelDependencies,modelContextCurrent} from './model_dependencies.js';
 import {draftBackup as defaultDraftBackup,backupStatus} from './draft_backup.js';
 import {revisionDecision,scenarioRevisions,scenarioContextGuard,scenarioDrafts,draftNotice,medicationProjection,compatiblePlanningRequest,variantEventProjection,editDraftEvent,timeVariantProjection} from './scenario_sync.js';
-import {renderCalendar,weekRows,modelCalendarTime,scheduleInput,variantSummary,variantExplanation,renderVariantComparison,reviewExplanation,searchSummary} from './planning_calendar.js';
+import {renderCalendar,weekRows,modelCalendarTime,scheduleInput,variantSummary,variantExplanation,renderVariantComparison,reviewExplanation,reviewComparison,reviewFindingEvents,conflictPresentation,searchSummary} from './planning_calendar.js';
 import {options} from './controls.js';
 import {sharedCursor,cursorNotice} from './cursor.js';
 import {advance,pointAt} from './timeline.js';
@@ -82,7 +82,20 @@ export function planningUI(api,draftBackup=defaultDraftBackup){
  }
  function reviewUrl(target){return target.kind==='workspace'?`planning/workspaces/${encodeURIComponent(target.id)}`:`planning/simulations/${encodeURIComponent(target.scope)}/plans/${encodeURIComponent(target.plan_id)}`;}
  function sameReviewTarget(a,b){return !!(a&&b&&a.kind===b.kind&&a.revision===b.revision&&reviewUrl(a)===reviewUrl(b));}
- function showReview(){const ready=reviewTarget();$('pl-review-panel').hidden=!ready;if(!ready)return;const level=Number($('level').value);$('pl-review-status').textContent=`${ready.kind==='workspace'?'Szenario':'Einzelplan'} · geladener Speicherstand ${ready.revision} · ${reviewExplanation(activeReview,level)}`;const root=$('pl-review-history-results');root.replaceChildren();if(reviewHistory!==null&&reviewHistory.length===0)root.textContent='Noch keine Test-Bewertungen in der geladenen Historie.';for(const row of reviewHistory||[]){const p=document.createElement('p');p.textContent=`Gespeichert in Revision ${row.revision}: ${reviewExplanation(row,level)}`;root.append(p);}}
+ function showReview(){
+  const ready=reviewTarget();$('pl-review-panel').hidden=!ready;if(!ready)return;
+  const level=Number($('level').value);$('pl-review-status').textContent=`${ready.kind==='workspace'?'Szenario':'Einzelplan'} · geladener Speicherstand ${ready.revision} · ${reviewExplanation(activeReview,level)}`;
+  const root=$('pl-review-history-results');root.replaceChildren();
+  const text=(tag,value,parent)=>{const p=document.createElement(tag);p.textContent=value;parent.append(p);};
+  function details(row,label){const d=document.createElement('details');text('summary',label,d);text('p',reviewComparison(row,level),d);
+   function findings(title,items,events){text('h4',title,d);if(!Array.isArray(items)){text('p','Nicht dokumentiert.',d);return;}if(!items.length)text('p','Keine Befunde in dieser Prüfung dokumentiert – keine Aussage zur medizinischen Sicherheit.',d);for(const c of items){const info=conflictPresentation(c,level);text('p',[info.finding,reviewFindingEvents(c,events),info.source,info.conditions].filter(Boolean).join(' · '),d);}}
+   findings('Frühere gespeicherte Prüfung',row.screening_comparison?.saved_conflicts,row.screening_comparison?.saved_events);findings('Regelprüfung zum Bewertungszeitpunkt',row.conflicts,row.screening_comparison?.current_events);root.append(d);
+  }
+  if(activeReview)details(activeReview,'Aktuelle gespeicherte Test-Bewertung: Prüfbelege');
+  if(reviewHistory!==null&&reviewHistory.length===0)text('p','Noch keine Test-Bewertungen in der geladenen Historie.',root);
+  for(const row of reviewHistory||[])details(row,`Gespeichert in Revision ${row.revision}: ${reviewExplanation(row,level)}`);
+ }
+
  function setStandaloneReview(scope,result){standaloneReviewTarget={kind:'plan',scope,plan_id:result.plan_id,revision:result.revision};activeReview=result.result?.planning_review||null;reviewHistory=null;showReview();}
  $('pl-review-save').onclick=()=>run(async()=>{const target=reviewTarget();if(!target)throw Error('Gespeicherten Testplan auswählen und aktuellen Stand laden');const r=await api(reviewUrl(target)+'/review',{synthetic:true,expected_revision:target.revision,decision:$('pl-review-decision').value,source_ref:$('pl-review-source').value,documented_on:$('pl-review-date').value,reason:$('pl-review-reason').value});if(target.kind==='workspace'){if(!adoptRevision(target.id,r))return;restoreWorkspace({id:target.id,current:r});}else{if(!sameReviewTarget(target,reviewTarget())||r.plan_id!==target.plan_id)return;revision=r.revision;clearReview();setStandaloneReview(target.scope,r);}$('pl-result').textContent='Test-Bewertung gespeichert. Medizinische Freigabe bleibt gesperrt.';});
  $('pl-review-history').onclick=()=>run(async()=>{const target=reviewTarget();if(!target)throw Error('Aktueller gespeicherter Testplan erforderlich');const rows=await api(reviewUrl(target)+'/reviews');if(!sameReviewTarget(target,reviewTarget()))return;reviewHistory=rows;showReview();});

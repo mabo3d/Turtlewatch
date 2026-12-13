@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.21 – AP-11 (Entwicklungsstand)
+# Turtlewatch V0.10.0-dev.22 – AP-11 (Entwicklungsstand)
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 ## Start (Linux / Raspberry Pi OS als noch ungetestetes Ziel)
@@ -192,3 +192,10 @@ Ausgangscommit `adfc442` (dev.12); SQLite-Schema V7 unverändert. Gesperrte expl
 - Planung: neue Kontextarten im Dropdown, Konflikt- und Quellenanzeige im Variantenvergleich mit drei sprachlich differenzierten Typ-/Statusbezeichnungen, konkreter Katalogversion und Bedingungen. Wissensansicht zeigt Quellen-/Faktrevision. Historische Ergebnisdaten werden nicht als neue Bewertung umgedeutet. Global vollständige drei Sprachstufen weiterhin offen.
 - Regression: 247/247 Python (sieben disjunkte Gruppen), 54/54 JavaScript, 4/4 Struktur = 305 bestandene automatisierte Einzelprüfungen. 31 neue Python- und 2 neue JS-Prüfungen. Zwei anfängliche Testfehler wegen alter statischer Kataloganzahl korrigiert: Referenzmengenvergleich statt bloßer Zählung ergänzt, Modellberechnungen unverändert; Wiederholung bestanden. Grenz-, DST-, Solververgleichs-, Revisions-/Migrations-, Freigabesperren- und Darstellungstests. Chromium-Navigation erneut `ERR_BLOCKED_BY_ADMINISTRATOR`, keine Browser-/Mobil-/ARM-Abnahme. Siehe `docs/Testprotokoll_AP11_dev21.txt`.
 - Offen: vollständige Wissensbasis, vollständige Fachinformationen/Leitlinien-/Studienprüfung, assay-/dosis-/zeitabhängiges Labormodell, medizinisch verifizierte Präparat- und Patientenregeln; reale ärztliche Verifikation; gemeinsame Bearbeitung und Neuberechnung weiterer geeigneter Modelle, uneingeschränkter Mehrzielsolver, alle Verständlichkeitsstufen, Geräteabnahme und sämtliche wissenschaftlichen Validierungsaufgaben AP-10.1–10.9. Ausschließlich künstliche Daten. Keine medizinische Validierung, kein finaler Tag v0.10.0. AP-11 bleibt offen.
+
+## V0.10.0-dev.22 – Klinische Interaktionshinweise und Bewertungsbelege
+- Sieben weitere Kontextarten, sechs präparatspezifische qualitative Regeln (31 aktive Regeln insgesamt). Keine erfundenen Zeitgrenzen, Wirkungsfaktoren oder Mechanismen; Quellenrevisionen mit offenem Dokumentstand. Drei Sprachstufen für den neuen Befundtyp.
+- Gespeicherte Testbewertungen dokumentieren vorherigen und aktuellen Regelprüfstand mit Ereigniszuordnung und Quellenbelegen. Historische Bewertungen bleiben unverändert. Keine medizinische Freigabe oder verifizierte ärztliche Bestätigung; ausschließlich künstliche Testdaten.
+- Unverändertes SQLite-Schema V7. Details in `docs/Einnahmeplanung_AP11.md`, `docs/Quellen_AP11_dev22.md` und `docs/Testprotokoll_AP11_dev22.txt`. AP-11 bleibt offen.
+
+- Finale automatisierte Regression dev.22: 270/270 Python, 57/57 JS, 4/4 Struktur = 331 bestandene Einzelprüfungen; 23 neue Python- und 3 neue JS-Prüfungen. Keine fehlgeschlagenen/fehlenden Tests der automatisierten Suite. Echte Browser-, Mobil- und ARM-Abnahme sowie klinische Validierung offen. Protokoll: `docs/Testprotokoll_AP11_dev22.txt`.

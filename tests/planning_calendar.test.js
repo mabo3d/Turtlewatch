@@ -69,3 +69,25 @@ test('numeric and historical conflict presentations do not invent absent values'
  for(const level of [1,2,3]){const x=conflictPresentation(c,level);assert.match(x.finding,/Ist-Abstand 0 min · Prüfgrenze 240 min/);assert.equal(x.source,'Quelle nicht hinterlegt');}
  assert.doesNotMatch(conflictPresentation({severity:'unknown',message:'TEST'},1).finding,/Prüfgrenze/);
 });
+
+test('dev22 review comparison preserves counts and labels historical records',async()=>{
+ const {reviewComparison}=await import('../turtlewatch/static/planning_calendar.js');
+ assert.match(reviewComparison({}),/nicht dokumentiert/);
+ const review={screening_comparison:{saved_rule_version:'old',current_rule_version:'new',saved_counts:{unknown:1},current_counts:{unknown:2},nominal_totals_changed:false}};
+ for(const level of [1,2,3]){const result=reviewComparison(review,level);assert.match(result,/old → new/);assert.match(result,/Ungeklärt: 1/);assert.match(result,/Ungeklärt: 2/);assert.match(result,/keine medizinische Freigabe/);}
+});
+
+test('dev22 review findings use stored indices, not chronological positions',async()=>{
+ const {reviewFindingEvents}=await import('../turtlewatch/static/planning_calendar.js');
+ const events=[{index:1,at:'08:00',kind:'sertraline'},{index:0,at:'09:00',product_id:'henning50'}];
+ assert.equal(reviewFindingEvents({events:[0,1]},events),'09:00 · henning50 / 08:00 · sertraline');
+ assert.match(reviewFindingEvents({events:[0]},undefined),/historisch nicht dokumentiert/);
+ assert.match(reviewFindingEvents({events:[3]},events),/nicht dokumentiert/);
+ assert.match(reviewFindingEvents({events:[]},events),/Planbezogener/);
+});
+
+test('dev22 clinical effect screening does not claim a molecular mechanism',async()=>{
+ const {conflictPresentation}=await import('../turtlewatch/static/planning_calendar.js');
+ const finding={code:'unresolved_context',severity:'unknown',interaction_type:'clinical_effect',message:'Mögliche Wirkungsänderung'};
+ for(const level of [1,2,3])assert.match(conflictPresentation(finding,level).finding,/Ursache offen|Mechanismus offen|ohne gesicherten Mechanismus/);
+});

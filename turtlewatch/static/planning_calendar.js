@@ -95,7 +95,7 @@ export function comparisonRows(variants,level=2){
 export function conflictPresentation(c,level=2){
  const l=[1,2,3].includes(level)?level-1:1;
  const severity={hard:['Verbindlicher Konflikt','Harte Nebenbedingung','Verletzte harte Nebenbedingung'],evidence:['Belegter Prüfhinweis','Quellenbezogener Konflikt','Evidenzbasierte Screening-Verletzung'],unknown:['Ungeklärter Einfluss','Nicht ausreichend bewertbar','Ungeklärter Regelbefund'],preference:['Rechenwunsch','Optimierungswunsch','Nachrangiges Optimierungsziel']};
- const types={pharmacokinetic:['Aufnahme/Verarbeitung','Pharmakokinetik','Pharmakokinetische Interaktion'],pharmacodynamic:['Wirkungsänderung','Pharmakodynamik','Pharmakodynamischer Prüfhinweis'],lab_analytical:['Messwertstörung','Laboranalytische Interferenz','Laboranalytische Interferenz (kein physiologischer Faktor)']};
+ const types={clinical_effect:['Mögliche Wirkungsänderung (Ursache offen)','Klinischer Wechselwirkungshinweis (Mechanismus offen)','Qualitativer klinischer Interaktionshinweis ohne gesicherten Mechanismus'],pharmacokinetic:['Aufnahme/Verarbeitung','Pharmakokinetik','Pharmakokinetische Interaktion'],pharmacodynamic:['Wirkungsänderung','Pharmakodynamik','Pharmakodynamischer Prüfhinweis'],lab_analytical:['Messwertstörung','Laboranalytische Interferenz','Laboranalytische Interferenz (kein physiologischer Faktor)']};
  const parts=[severity[c.severity]?.[l]||'Nicht klassifiziert'];
  if(c.interaction_type)parts.push(types[c.interaction_type]?.[l]||'Interaktionstyp nicht klassifiziert');
  parts.push(c.message||c.code||'Prüfbefund');
@@ -124,6 +124,20 @@ export function renderVariantComparison(root,variants,level=2){
 }
 
 // Separate factual assessment dimensions from a synthetic recorded decision.
+// Use original event indices, not chronological array positions.
+export function reviewFindingEvents(finding,events){
+ if(!Array.isArray(events))return 'Ereigniszuordnung historisch nicht dokumentiert.';
+ if(!finding.events?.length)return 'Planbezogener Befund.';
+ return finding.events.map(i=>{const e=events.find(row=>row.index===i);return e?`${e.at} · ${e.product_id||e.kind}`:`Ereignis ${i}: nicht dokumentiert`;}).join(' / ');
+}
+export function reviewComparison(review,level=2){
+ const c=review?.screening_comparison;
+ if(!c)return 'Historischer Bewertungsstand: Vergleich nicht dokumentiert.';
+ const l=[1,2,3].includes(level)?level-1:1;
+ const labels={hard:'Verbindlich',evidence:'Quellenbezogen',unknown:'Ungeklärt',preference:'Nachrangig'};
+ const counts=values=>Object.entries(labels).map(([k,v])=>`${v}: ${values[k]??0}`).join(' · ');
+ return `${['Frühere Prüfung / neue Prüfung','Gespeicherte / aktuelle Regelprüfung','Vergleich der Screening-Revisionen'][l]}: ${c.saved_rule_version} → ${c.current_rule_version} · ${counts(c.saved_counts)} → ${counts(c.current_counts)} · ${c.nominal_totals_changed?'Nominale Mengen verändert':'Nominale Mengen unverändert'} · keine medizinische Freigabe`;
+}
 export function reviewExplanation(review,level=2){
  const l=[1,2,3].includes(level)?level-1:1;
  const warning='Nur künstliche Dokumentation · keine medizinische Freigabe · keine verifizierte ärztliche Bestätigung';

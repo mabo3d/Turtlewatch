@@ -241,3 +241,8 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - OFFEN: direkte Find-Aufrufe der Herstellerinformationen technisch nicht verfügbar; Auszüge und Revisionshinweise im Suchindex verfügbar, Volltextabgleich/archivierte Originalfassung und unabhängige Fachprüfung fehlen.
 - BLOCKIERT: echter Chromium-AP11-Smoke-Test erneut `net::ERR_BLOCKED_BY_ADMINISTRATOR` bei Navigation. Keine Umgehung, keine bestandene Browser-/Mobil-/ARM-Abnahme.
 - OFFEN: vollständige Erfassung weiterer Wechselwirkungen/Medikamente, Labormessmodell und reale ärztliche Verifikation, alle offenen AP-10.1–10.9-Validierungen.
+
+## AP-11 dev.22
+- Der genaue Dokumentstand der neu ausgewerteten Herstellerseiten konnte wegen fehlgeschlagenem direktem Volltext-/Find-Abruf nicht bestätigt werden. Suchindex-Abschnitte separat versioniert, keine vollständige Quellenprüfung behauptet. Keine quantitative Regel aus diesen Auszügen abgeleitet.
+- Historische Testbewertungen enthielten bislang keine getrennte Kopie der vorherigen Befunde und Ereigniszuordnungen. Neue Bewertungsrevisionen ergänzen diese; historische Einträge bleiben unverändert und werden als nicht vollständig dokumentiert angezeigt.
+- Reale ärztliche Verifikation, Browser-/Mobil-/ARM-Abnahme sowie klinische und individuelle Validierung weiterhin offen.

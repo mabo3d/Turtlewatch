@@ -27,7 +27,7 @@ ETA='https://pmc.ncbi.nlm.nih.gov/articles/PMC12323320/'
 THYBON='https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning/'
 from turtlewatch.knowledge import RULE_VERSION, screening_rules
 class Event(Strict):
-    kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant']
+    kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant','sertraline','chloroquine_proguanil','rifampicin','carbamazepine','phenytoin','barbiturates','st_johns_wort']
     at: str = Field(max_length=40)
     product_id: str | None = None
     half_units: StrictInt | None = Field(default=None,ge=1,le=200)
@@ -120,7 +120,7 @@ def evaluate(db,sid,body):
                     conflict('unresolved_context',pair,f['summary']+' – '+f['uncertainty'],src['url'],'unknown',**provenance)
                     source_context=True
             # This is an unresolved-context screen, not an assumed drug action duration.
-            if not source_context and ((k in ('calcium','iron','antacid','magnesium','meal','other') and abs(minutes)<=1440) or k in ('ppi','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant') or (k=='coffee' and minutes<0 and a['ingredient']=='t4')):
+            if not source_context and ((k in ('calcium','iron','antacid','magnesium','meal','other') and abs(minutes)<=1440) or k in ('ppi','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant','sertraline','chloroquine_proguanil','rifampicin','carbamazepine','phenytoin','barbiturates','st_johns_wort') or (k=='coffee' and minutes<0 and a['ingredient']=='t4')):
                 conflict('unresolved_context',pair,'Konkrete Substanz, Bedingungen und vollständige Wechselwirkungsprüfung fehlen',ETA if a['ingredient']=='t4' else THYBON)
             if k=='biotin' and not source_context:
                 conflict('biotin',pair,'Messmethodenabhängige Laborinterferenz prüfen; kein physiologischer Faktor',ETA,interaction_type='lab_analytical')
@@ -482,6 +482,16 @@ def make_review(body, payload, original, current, subject_revision, variant=None
                 or original['nominal_totals_ug']!=current['nominal_totals_ug']):
             raise HTTPException(422,'Konflikte, ungeklärte Einflüsse oder geänderte Wirkstoffdaten; keine fiktive Bestätigung dokumentieren')
     snapshot=review_snapshot(payload,current,variant is not None)
+    def counts(result):
+        return dict(Counter(c['severity'] for c in result['conflicts']))
+    snapshot['screening_comparison']={
+        'saved_rule_version':original['rule_version'],
+        'current_rule_version':current['rule_version'],
+        'saved_counts':counts(original),'current_counts':counts(current),
+        'saved_conflicts':original['conflicts'],
+        'saved_events':original['events'],'current_events':current['events'],
+        'nominal_totals_changed':original['nominal_totals_ug']!=current['nominal_totals_ug'],
+    }
     if original['nominal_totals_ug']!=current['nominal_totals_ug']:
         snapshot['mathematical_status']='not_evaluable'
     if any(c['severity']=='hard' for c in original['conflicts']):

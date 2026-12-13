@@ -1,0 +1,243 @@
+{
+  "sources": [
+    {
+      "id": "pil-henning50",
+      "revision": 3,
+      "title": "Gebrauchsinformation L-Thyroxin Henning 50",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-50?schrift=1.0",
+      "document_version": "Nicht separat bestätigt (indexierter Abschnitt)",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-13",
+      "retrieval_scope": "Suchindex: Abschnitt 2, Sertralin/Chloroquin/Proguanil und Rifampicin/Carbamazepin/Phenytoin/Barbiturate/Johanniskraut. Direkter Volltext- und Revisionsabruf nicht verfügbar. Keine unabhängige medizinische Prüfung."
+    },
+    {
+      "id": "pil-henning100",
+      "revision": 3,
+      "title": "Gebrauchsinformation L-Thyroxin Henning 100",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-100?schrift=1.2",
+      "document_version": "Nicht separat bestätigt (indexierter Abschnitt)",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-13",
+      "retrieval_scope": "Suchindex: Abschnitt 2, Sertralin/Chloroquin/Proguanil und Rifampicin/Carbamazepin/Phenytoin/Barbiturate/Johanniskraut. Direkter Volltext- und Revisionsabruf nicht verfügbar. Keine unabhängige medizinische Prüfung."
+    },
+    {
+      "id": "pil-thybon20",
+      "revision": 3,
+      "title": "Gebrauchsinformation Thybon 20 Henning",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning?schrift=0.5",
+      "document_version": "Nicht separat bestätigt (indexierter Abschnitt)",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-13",
+      "retrieval_scope": "Suchindex: Abschnitt 2, Sertralin/Chloroquin/Proguanil und Rifampicin/Carbamazepin/Phenytoin/Barbiturate/Johanniskraut. Direkter Volltext- und Revisionsabruf nicht verfügbar. Keine unabhängige medizinische Prüfung."
+    }
+  ],
+  "facts": [
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 3,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "henning50-reduced-effect",
+      "category": "interaction",
+      "summary": "Mögliche Abschwächung der Schilddrüsenhormonwirkung",
+      "conditions": "Nur die konkret genannten Kontextsubstanzen; keine quantitative Übertragung auf andere Arzneimittel.",
+      "locator": "Abschnitt 2: Sertralin, Chloroquin/Proguanil",
+      "uncertainty": "Keine belastbare Wirkungsstärke, Dauer oder Abstandsregel hinterlegt. Mechanismus nicht aus dem vorliegenden Indexauszug ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "sertraline",
+          "chloroquine_proguanil"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 3,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "henning50-other-reduced-effect",
+      "category": "interaction",
+      "summary": "Mögliche Abschwächung der Schilddrüsenhormonwirkung durch die genannten Arzneimittel",
+      "conditions": "Nur die konkret genannten Kontextsubstanzen; keine quantitative Übertragung auf andere Arzneimittel.",
+      "locator": "Abschnitt 2: Rifampicin, Carbamazepin, Phenytoin, Barbiturate, Johanniskraut",
+      "uncertainty": "Keine belastbare Wirkungsstärke, Dauer oder Abstandsregel hinterlegt. Mechanismus nicht aus dem vorliegenden Indexauszug ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "rifampicin",
+          "carbamazepine",
+          "phenytoin",
+          "barbiturates",
+          "st_johns_wort"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 3,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "henning100-reduced-effect",
+      "category": "interaction",
+      "summary": "Mögliche Abschwächung der Schilddrüsenhormonwirkung",
+      "conditions": "Nur die konkret genannten Kontextsubstanzen; keine quantitative Übertragung auf andere Arzneimittel.",
+      "locator": "Abschnitt 2: Sertralin, Chloroquin/Proguanil",
+      "uncertainty": "Keine belastbare Wirkungsstärke, Dauer oder Abstandsregel hinterlegt. Mechanismus nicht aus dem vorliegenden Indexauszug ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "sertraline",
+          "chloroquine_proguanil"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 3,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "henning100-other-reduced-effect",
+      "category": "interaction",
+      "summary": "Mögliche Abschwächung der Schilddrüsenhormonwirkung durch die genannten Arzneimittel",
+      "conditions": "Nur die konkret genannten Kontextsubstanzen; keine quantitative Übertragung auf andere Arzneimittel.",
+      "locator": "Abschnitt 2: Rifampicin, Carbamazepin, Phenytoin, Barbiturate, Johanniskraut",
+      "uncertainty": "Keine belastbare Wirkungsstärke, Dauer oder Abstandsregel hinterlegt. Mechanismus nicht aus dem vorliegenden Indexauszug ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "rifampicin",
+          "carbamazepine",
+          "phenytoin",
+          "barbiturates",
+          "st_johns_wort"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 3,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "thybon20-reduced-effect",
+      "category": "interaction",
+      "summary": "Mögliche Abschwächung der Schilddrüsenhormonwirkung",
+      "conditions": "Nur die konkret genannten Kontextsubstanzen; keine quantitative Übertragung auf andere Arzneimittel.",
+      "locator": "Abschnitt 2: Sertralin, Chloroquin/Proguanil",
+      "uncertainty": "Keine belastbare Wirkungsstärke, Dauer oder Abstandsregel hinterlegt. Mechanismus nicht aus dem vorliegenden Indexauszug ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "sertraline",
+          "chloroquine_proguanil"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 3,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "thybon20-other-reduced-effect",
+      "category": "interaction",
+      "summary": "Mögliche Abschwächung der Schilddrüsenhormonwirkung durch die genannten Arzneimittel",
+      "conditions": "Nur die konkret genannten Kontextsubstanzen; keine quantitative Übertragung auf andere Arzneimittel.",
+      "locator": "Abschnitt 2: Rifampicin, Carbamazepin, Phenytoin, Barbiturate, Johanniskraut",
+      "uncertainty": "Keine belastbare Wirkungsstärke, Dauer oder Abstandsregel hinterlegt. Mechanismus nicht aus dem vorliegenden Indexauszug ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "rifampicin",
+          "carbamazepine",
+          "phenytoin",
+          "barbiturates",
+          "st_johns_wort"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    }
+  ]
+}

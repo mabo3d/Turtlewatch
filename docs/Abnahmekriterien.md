@@ -137,3 +137,11 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Numerische Grenzen 0, unmittelbar davor, genau an der Grenze, darüber; umgekehrte Reihenfolge bleibt ungeklärt, Zeitprüfung über DST und Mitternacht. Qualitative Befunde ohne Zahlen, differenzierte PK/PD/laboranalytische Typen und Quellenrevisionen; keine Übertragung PPI auf LT3. Bestanden in gezielten Tests.
 - Gemeinsamer Solver verwirft Varianten mit evidenzbezogenen Konflikten; Exhaustivvergleich der Rangfolge bei PPI-Kontext bestanden. Modellkopplung bei nicht bewertbaren Einflüssen gesperrt. Kein medizinischer Freigabestatus automatisch erteilt.
 - 247 Python, 54 JS, 4 Struktur vollständig bestanden. Browser-Navigation blockiert; Geräteabnahme, medizinische, individuelle und klinische Validierung nicht durchgeführt. AP-11 nicht vollständig abgenommen.
+
+## Ergänzende Abnahmekriterien AP-11 dev.22
+- Jede der sieben neuen Kontextarten muss für jedes der drei vorhandenen Präparate einen quellengebundenen ungeklärten Befund ohne Mindestabstand erzeugen. Kein klinischer Freigabestatus, keine quantitative Wirkung.
+- Vollständige Kandidatenprüfung und priorisierte Suche müssen im künstlichen Vergleichsfall dieselbe Rangfolge liefern; ungeklärte Befunde bleiben vollständig erhalten.
+- Neue Bewertungsrevisionen bewahren beide Regelstände, Befunde und Ereigniszuordnungen; historische Bewertungen ohne neue Vergleichsdaten bleiben unverändert. Unbekannte Zuordnungen werden nicht erfunden. Die drei Sprachstufen ändern nur die Darstellung, nicht den Bewertungsstatus.
+- Katalogerweiterung ohne Verlust alter Daten, idempotent in Schema V7. Technische Tests ersetzen keine vollständige wissenschaftliche, klinische oder Geräteabnahme.
+
+- Finale automatisierte Regression dev.22: 270/270 Python, 57/57 JS, 4/4 Struktur = 331 bestandene Einzelprüfungen; 23 neue Python- und 3 neue JS-Prüfungen. Keine fehlgeschlagenen/fehlenden Tests der automatisierten Suite. Echte Browser-, Mobil- und ARM-Abnahme sowie klinische Validierung offen. Protokoll: `docs/Testprotokoll_AP11_dev22.txt`.

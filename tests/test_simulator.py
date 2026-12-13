@@ -64,7 +64,7 @@ def test_migration(setup):
  migrate(p);migrate(p)
  with connection(p) as db:
   assert db.execute('PRAGMA user_version').fetchone()[0]==7
-  assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==51
+  assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==57
   assert not db.execute('PRAGMA foreign_key_check').fetchall()
 
 def test_medication_lock(setup):

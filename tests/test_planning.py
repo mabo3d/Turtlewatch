@@ -238,7 +238,7 @@ def test_selected_planning_absorption_absolute_dst(setup):
 def test_specific_rule_sources_and_boundaries(setup):
     c,p,r,s=setup
     rules=c.get('/api/v1/knowledge/planning-rules').json()
-    assert rules['rule_version']=='AP11-research-4' and len(rules['rules'])==25 and not rules['clinical_ready']
+    assert rules['rule_version']=='AP11-research-5' and len(rules['rules'])==31 and not rules['clinical_ready']
     for pid in ('henning50','henning100','thybon20'):
         for at,expected in [('2026-12-14T11:59:00+01:00',True),('2026-12-14T12:00:00+01:00',False)]:
             a=c.post(url(s),json=body(event(product_id=pid),event('colesevelam',at))).json()
@@ -714,3 +714,58 @@ def test_dev21_qualitative_types_and_no_automatic_clearance(setup,pid,kind,code,
         x=findings[0];assert x['code']==code and x['interaction_type']==typ and x['fact_id']==pid+'-'+suffix and x['source_revision']==2
         assert 'minimum_minutes' not in x and not result['clinical_ready'] and not result['forecast_ready']
     assert c.post(url(s,'model-run'),json=body(event(product_id=pid),event(kind),confirm_chemical_assumptions=True)).status_code==422
+
+@pytest.mark.parametrize('pid',['henning50','henning100','thybon20'])
+@pytest.mark.parametrize('kind',['sertraline','chloroquine_proguanil','rifampicin','carbamazepine','phenytoin','barbiturates','st_johns_wort'])
+def test_dev22_context_rules_are_qualitative(setup,pid,kind):
+    c,p,r,s=setup
+    result=c.post(url(s),json=body(event(product_id=pid),event(kind,'2026-12-16T08:00:00+01:00')))
+    assert result.status_code==200,result.text
+    findings=result.json()['conflicts']
+    matches=[f for f in findings if f.get('fact_id','').startswith(pid+'-')]
+    assert len(matches)==1 and matches[0]['severity']=='unknown'
+    assert matches[0]['source_revision']==3 and matches[0]['interaction_type']=='clinical_effect' and 'minimum_minutes' not in matches[0]
+    assert not result.json()['clinical_ready']
+
+
+def test_dev22_review_retains_saved_and_current_findings(setup):
+    from unittest.mock import patch
+    from turtlewatch.knowledge import RULE_IDS
+    c,p,r,s=setup
+    with patch('turtlewatch.knowledge.RULE_IDS',RULE_IDS[:-6]),patch('turtlewatch.planning.RULE_VERSION','AP11-research-4'):
+        saved=c.post(url(s,'save'),json=body(event(),event('sertraline','2026-12-16T08:00:00+01:00'))).json()
+    u=url(s,f"plans/{saved['plan_id']}/review")
+    request=dict(synthetic=True,expected_revision=1,decision='not_evaluable',source_ref='TEST-review',documented_on='2026-12-14',reason='TEST')
+    response=c.post(u,json=request); assert response.status_code==201,response.text
+    review=response.json()['result']['planning_review']; comparison=review['screening_comparison']
+    assert comparison['saved_rule_version']=='AP11-research-4' and comparison['current_rule_version']=='AP11-research-5'
+    assert comparison['saved_conflicts']==saved['result']['conflicts']
+    assert comparison['saved_events']==saved['result']['events']
+    assert len(comparison['current_events'])==2
+    assert all(any(e['index']==i for e in comparison['current_events']) for f in review['conflicts'] for i in f['events'])
+    assert comparison['current_counts']['unknown']==1 and not comparison['nominal_totals_changed']
+    assert any(f.get('fact_id')=='henning50-reduced-effect' for f in review['conflicts'])
+    assert not review['physician_verified'] and not review['clinical_ready']
+
+def test_dev22_solver_context_rank_matches_exhaustive(setup):
+    from itertools import product
+    from fractions import Fraction
+    from turtlewatch.planning import JointSearch,MultiSearch,Plan,Event,joint_variants,evaluate,multi_variants
+    c,p,r,s=setup
+    b=multi_body();b['search_mode']='extended';b['events']=[event('sertraline','2026-12-14T12:00:00+01:00'),event('rifampicin','2026-12-14T13:00:00+01:00')]
+    req=MultiSearch.model_validate(b)
+    with connection(p) as db:
+        ordered=sorted(req.optimizers,key=lambda o:o.ingredient_id,reverse=True)
+        groups=[joint_variants(db,s,JointSearch(synthetic=True,events=req.events,timezone=req.timezone,monday=req.monday,schedules=req.schedules,optimizer=o,search_mode='extended'),all_candidates=True)['variants'] for o in ordered]
+        expected=[]
+        for pair in product(*groups):
+            rows=[row for v in pair for row in v['events'] if row['index']>=len(req.events)]
+            ev=[*req.events,*[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in rows]]
+            checked=evaluate(db,s,Plan(synthetic=True,timezone=req.timezone,events=ev))
+            if any(x['severity'] in ('hard','evidence') for x in checked['conflicts']): continue
+            score=(sum(x['severity']=='unknown' for x in checked['conflicts']),sum(abs(Fraction(v['amount_variant']['deviation']))*100/Fraction(o.target) for v,o in zip(pair,ordered)),sum(v['amount_variant']['secondary_score'] for v in pair),len({r['utc'] for r in checked['events'] if r['kind']=='medication'}))
+            expected.append((score,checked['events']))
+        expected.sort(key=lambda x:x[0]);actual=multi_variants(db,s,req)
+    assert [v['events'] for v in actual['variants']]==[e for _,e in expected[:3]]
+    assert actual['variants'] and all(v['objectives']['unresolved_count']==28 for v in actual['variants'])
+    assert actual['combined_checked']+actual['combined_pruned']==actual['combined_candidates']
