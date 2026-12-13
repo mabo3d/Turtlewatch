@@ -436,8 +436,11 @@ class WorkspaceSelection(Synthetic):
     expected_revision: StrictInt = Field(ge=0)
     variant: StrictInt = Field(ge=0,le=2)
 
-class ReviewRequest(Synthetic):
+class ReviewPreviewRequest(Synthetic):
     expected_revision: StrictInt = Field(ge=0)
+
+
+class ReviewRequest(ReviewPreviewRequest):
     decision: Literal['medical_unreviewed','not_evaluable','rejected','simulated_physician_confirmation']
     source_ref: str = Field(pattern=r'^TEST-[A-Za-z0-9_-]{1,80}$')
     documented_on: date
@@ -473,14 +476,29 @@ def review_snapshot(payload, variant, optimized):
     }
 
 
+def review_preflight(original, current):
+    """One gate for preview and persistence; never grants clinical authority."""
+    blockers=[]
+    if not any(e['kind']=='medication' for e in current['events']):
+        blockers.append({'code':'no_medication','stage':'current'})
+    for stage,result in (('saved',original),('current',current)):
+        for conflict in result['conflicts']:
+            if conflict['severity'] in ('hard','evidence','unknown'):
+                blockers.append({'code':'screening_conflict','stage':stage,'finding':conflict})
+    if original['nominal_totals_ug']!=current['nominal_totals_ug']:
+        blockers.append({'code':'nominal_totals_changed','stage':'comparison'})
+    return {'stored':False,'clinical_ready':False,'forecast_ready':False,
+            'physician_verified':False,'approval':'not_evaluable',
+            'simulated_confirmation_allowed':not blockers,'blockers':blockers,
+            'saved_rule_version':original['rule_version'],'current_rule_version':current['rule_version'],
+            'saved_events':original['events'],'current_events':current['events'],
+            'required_documentation':['source_ref','documented_on','reason']}
+
+
 def make_review(body, payload, original, current, subject_revision, variant=None):
-    # Separate the user-documented hypothetical decision from all clinical
-    # authority. Both saved and current screening must permit the test case.
-    if body.decision=='simulated_physician_confirmation':
-        if (not any(e['kind']=='medication' for e in current['events'])
-                or any(c['severity'] in ('hard','evidence','unknown') for result in (original,current) for c in result['conflicts'])
-                or original['nominal_totals_ug']!=current['nominal_totals_ug']):
-            raise HTTPException(422,'Konflikte, ungeklärte Einflüsse oder geänderte Wirkstoffdaten; keine fiktive Bestätigung dokumentieren')
+    # Recheck at write time; a successful preview is never an authorization.
+    if body.decision=='simulated_physician_confirmation' and not review_preflight(original,current)['simulated_confirmation_allowed']:
+        raise HTTPException(422,'Konflikte, ungeklärte Einflüsse oder geänderte Wirkstoffdaten; keine fiktive Bestätigung dokumentieren')
     snapshot=review_snapshot(payload,current,variant is not None)
     def counts(result):
         return dict(Counter(c['severity'] for c in result['conflicts']))
@@ -565,16 +583,28 @@ def router(path):
         with connection(path) as db:
             scope(db,'simulations',sid)
             return [dict(x)|{'payload':json.loads(x['payload']),'result':json.loads(x['result'])} for x in db.execute('SELECT * FROM planning_revision WHERE scope_id=? ORDER BY created_at,revision',(sid,))]
+    def standalone_review_inputs(db,sid,pid,body):
+        scope(db,'simulations',sid)
+        row=db.execute('SELECT * FROM planning_revision WHERE scope_id=? AND plan_id=? ORDER BY revision DESC LIMIT 1',(sid,pid)).fetchone()
+        if not row: raise HTTPException(404,'Testplan nicht gefunden')
+        if row['revision']!=body.expected_revision: raise HTTPException(409,'Planrevision stimmt nicht')
+        payload=json.loads(row['payload']); original=json.loads(row['result'])
+        plan=Plan.model_validate(payload|{'plan_id':pid,'revision':row['revision']})
+        current=evaluate(db,sid,plan)
+        return row,payload,original,plan,current
+
+    @r.post('/simulations/{sid}/plans/{pid}/review-preview')
+    def preview_plan_review(sid:str,pid:str,body:ReviewPreviewRequest):
+        with connection(path) as db:
+            db.execute('BEGIN')
+            row,_,original,_,current=standalone_review_inputs(db,sid,pid,body)
+            return review_preflight(original,current)|{'subject_revision':row['revision'],'variant':None}
+
     @r.post('/simulations/{sid}/plans/{pid}/review',status_code=201)
     def review_plan(sid:str,pid:str,body:ReviewRequest):
         with connection(path) as db:
-            db.execute('BEGIN IMMEDIATE'); scope(db,'simulations',sid)
-            row=db.execute('SELECT * FROM planning_revision WHERE scope_id=? AND plan_id=? ORDER BY revision DESC LIMIT 1',(sid,pid)).fetchone()
-            if not row: raise HTTPException(404,'Testplan nicht gefunden')
-            if row['revision']!=body.expected_revision: raise HTTPException(409,'Planrevision stimmt nicht')
-            payload=json.loads(row['payload']); original=json.loads(row['result'])
-            plan=Plan.model_validate(payload|{'plan_id':pid,'revision':row['revision']})
-            current=evaluate(db,sid,plan)
+            db.execute('BEGIN IMMEDIATE')
+            row,payload,original,plan,current=standalone_review_inputs(db,sid,pid,body)
             record=make_review(body,payload,original,current,row['revision'])
             result=current|{'planning_review':record}
             eid=str(uuid4()); n=row['revision']+1
@@ -636,15 +666,26 @@ def router(path):
             # Preserve the original search result; selection is a separate revision, not a prescription.
             payload=old['payload']|{'planning':p|{'selected':body.variant}}
             return insert(db,wid,old['revision']+1,payload)
+    def workspace_review_inputs(db,wid,body):
+        from turtlewatch.simulator import check as check_workspace
+        _,old=check_workspace(db,wid,body)
+        p,v=selected_plan(db,wid,old['revision'])
+        current=evaluate(db,p['scope_id'],Plan(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:e[k] for k in Event.model_fields}) for e in v['events']]))
+        return old,p,v,current
+
+    @r.post('/workspaces/{wid}/review-preview')
+    def preview_workspace_review(wid:str,body:ReviewPreviewRequest):
+        with connection(path) as db:
+            db.execute('BEGIN')
+            old,p,v,current=workspace_review_inputs(db,wid,body)
+            return review_preflight(v,current)|{'subject_revision':old['revision'],'variant':p['selected']}
+
     @r.post('/workspaces/{wid}/review',status_code=201)
     def review(wid:str,body:ReviewRequest):
-        from turtlewatch.simulator import check as check_workspace, insert
+        from turtlewatch.simulator import insert
         with connection(path) as db:
-            db.execute('BEGIN IMMEDIATE'); _,old=check_workspace(db,wid,body)
-            p,v=selected_plan(db,wid,old['revision'])
-            # Recheck the selected events using the current rule catalogue.
-            # Keep both the original and the current rule provenance.
-            current=evaluate(db,p['scope_id'],Plan(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:e[k] for k in Event.model_fields}) for e in v['events']]))
+            db.execute('BEGIN IMMEDIATE')
+            old,p,v,current=workspace_review_inputs(db,wid,body)
             record=make_review(body,old['payload'],v,current,old['revision'],p['selected'])
             return insert(db,wid,old['revision']+1,old['payload']|{'planning_review':record},record_review=True)
     @r.get('/workspaces/{wid}/reviews')

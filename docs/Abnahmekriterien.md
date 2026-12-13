@@ -145,3 +145,6 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Katalogerweiterung ohne Verlust alter Daten, idempotent in Schema V7. Technische Tests ersetzen keine vollständige wissenschaftliche, klinische oder Geräteabnahme.
 
 - Finale automatisierte Regression dev.22: 270/270 Python, 57/57 JS, 4/4 Struktur = 331 bestandene Einzelprüfungen; 23 neue Python- und 3 neue JS-Prüfungen. Keine fehlgeschlagenen/fehlenden Tests der automatisierten Suite. Echte Browser-, Mobil- und ARM-Abnahme sowie klinische Validierung offen. Protokoll: `docs/Testprotokoll_AP11_dev22.txt`.
+
+### Ergänzende Prüfung dev.23
+Vorprüfung darf keine Planrevision erzeugen; künstliche positive Vorprüfung darf späteren neuen Sperrbefund nicht übergehen; alte Revision, nichtsynthetische Eingabe und fehlendes Medikament werden abgefangen. Frühere/aktuelle Befunde, Quellen und Sperrhinweise bleiben in drei Sprachstufen nachvollziehbar. API- und JS-Tests bestanden; echte Browserabnahme und klinische Validierung offen.

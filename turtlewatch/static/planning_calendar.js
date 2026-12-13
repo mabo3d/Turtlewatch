@@ -159,3 +159,19 @@ export function searchSummary(r){
  const tail=Number.isSafeInteger(r.combined_tail_pruned)&&r.combined_tail_pruned>=0&&r.combined_tail_pruned<=fields[2]?` (davon ${r.combined_tail_pruned} im verbleibenden Suchraum)`:'';
  return `${base} · ${fields[0]} Kombinationen · ${fields[1]} vollständig geprüft · ${fields[2]} rangbasiert ausgeschlossen${tail} · Begrenzter Suchraum, keine medizinische Freigabe`;
 }
+
+// A preview is an informational screening, never a medical approval.
+export function reviewPreflightLines(result,level=2){
+ const l=[1,2,3].includes(level)?level-1:1;
+ const labels={no_medication:['Kein Medikament eingetragen','Kein Medikamentenereignis','Fehlendes Medikationsereignis'],nominal_totals_changed:['Wirkstoffmengen haben sich verändert','Nominale Wirkstoffsummen verändert','Abweichende nominale Wirkstoffsummen']};
+ const lines=[`${['Frühere / neue Prüfung','Gespeicherte / aktuelle Regelprüfung','Screening-Revisionen'][l]}: ${result.saved_rule_version} → ${result.current_rule_version}`];
+ for(const b of result.blockers){
+  const stage={saved:'Frühere Prüfung',current:'Aktuelle Prüfung',comparison:'Vergleich'}[b.stage]||'Prüfung';
+  if(b.code==='screening_conflict'){const info=conflictPresentation(b.finding,level);lines.push([stage,info.finding,reviewFindingEvents(b.finding,b.stage==='saved'?result.saved_events:result.current_events),info.source,info.conditions].filter(Boolean).join(' · '));}
+  else lines.push(`${stage}: ${labels[b.code]?.[l]||'Unbekannte Sperrbedingung'}`);
+ }
+ lines.push(result.simulated_confirmation_allowed?'Keine Sperre für fiktive Testdokumentation in dieser Prüfung gefunden.':'Fiktive Bestätigung gesperrt; ungeprüfte oder abgelehnte Testbewertung weiterhin dokumentierbar.');
+ lines.push('Für Speicherung erforderlich: TEST-Quellenbeleg, Dokumentdatum und Begründung.');
+ lines.push('Keine medizinische Freigabe, keine verifizierte ärztliche Bestätigung, keine Prognosefreigabe.');
+ return lines;
+}

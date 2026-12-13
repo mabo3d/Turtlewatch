@@ -206,3 +206,6 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 ## AP-11 dev.22 – Qualitative Interaktionsklassifizierung und Prüfstandsvergleich (13.12.2026)
 - Neue Hinweise bleiben `clinical_effect` ohne behaupteten isolierten Mechanismus: die zugänglichen Quellenabschnitte belegen eine mögliche Wirkungsänderung, aber keinen belastbaren numerischen oder mechanistischen Modellparameter. Eigene unveränderliche interne Quellenrevisionen mit nicht separat bestätigtem Dokumentstand statt Übernahme einer älteren Dokumentversionsangabe.
 - Revisionsvergleich wird ausschließlich in neuen Bewertungsrevisionen gespeichert, nicht nachträglich in historischen Befunden. Befunde und Ereignisse beider Prüfstände werden zusammen festgehalten; Originalindizes dienen der Darstellung. Vorhandene API und SQLite V7 genügen, keine zusätzliche Tabelle oder Parallelrechnung. Medizinische Sperren bleiben unabhängig vom dokumentierten Testentscheid.
+
+## dev.23 – Bewertungsvorprüfung
+Vorprüfung explizit und nichtpersistent; dieselbe Sperrlogik beim Schreiben erneut ausführen. Kein Freigabetoken, keine neue Datenbankmigration. Vorschau ohne Dokumentationsdaten möglich. Medizinische Sperren unabhängig von der Testentscheidung.

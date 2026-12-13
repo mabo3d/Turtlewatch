@@ -246,3 +246,8 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Der genaue Dokumentstand der neu ausgewerteten Herstellerseiten konnte wegen fehlgeschlagenem direktem Volltext-/Find-Abruf nicht bestätigt werden. Suchindex-Abschnitte separat versioniert, keine vollständige Quellenprüfung behauptet. Keine quantitative Regel aus diesen Auszügen abgeleitet.
 - Historische Testbewertungen enthielten bislang keine getrennte Kopie der vorherigen Befunde und Ereigniszuordnungen. Neue Bewertungsrevisionen ergänzen diese; historische Einträge bleiben unverändert und werden als nicht vollständig dokumentiert angezeigt.
 - Reale ärztliche Verifikation, Browser-/Mobil-/ARM-Abnahme sowie klinische und individuelle Validierung weiterhin offen.
+
+## dev.23
+- Bisher fehlte die vorab sichtbare Aufschlüsselung der Sperrbedingungen; beide Bewertungswege verfügen nun über eine revisionsgebundene Vorschau.
+- Testaufbau mit alter Regelbasis und Sertralin blieb wegen der bereits vorhandenen generischen Unklarheitsregel gesperrt. Durch synthetischen Testdouble einer neuen Prüfrückgabe ersetzt; sechs neue API-Tests bestanden.
+- Ungruppierter Testlauf unterbrochen, disjunkte Gruppen vollständig bestanden. Browser-/Mobil-/ARM-Prüfung nicht erneut ausgeführt. Echte medizinische Freigabe, vollständige Sprachabdeckung und vollständige medizinische Regelbasis weiterhin offen.

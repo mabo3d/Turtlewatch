@@ -769,3 +769,55 @@ def test_dev22_solver_context_rank_matches_exhaustive(setup):
     assert [v['events'] for v in actual['variants']]==[e for _,e in expected[:3]]
     assert actual['variants'] and all(v['objectives']['unresolved_count']==28 for v in actual['variants'])
     assert actual['combined_checked']+actual['combined_pruned']==actual['combined_candidates']
+
+@pytest.mark.parametrize('events,allowed', [([event()],True),([event('meal','2026-12-14T08:30:00+01:00')],False),([event(),event('coffee','2026-12-14T08:30:00+01:00')],False),([event(),event('sertraline','2026-12-16T08:00:00+01:00')],False)])
+def test_dev23_review_preview_standalone(setup,events,allowed):
+    c,p,r,s=setup
+    saved=c.post(url(s,'save'),json=body(*events)).json();u=url(s,f"plans/{saved['plan_id']}")
+    req=dict(synthetic=True,expected_revision=1)
+    before=c.get(url(s,'history')).json()
+    response=c.post(u+'/review-preview',json=req);assert response.status_code==200,response.text
+    result=response.json();assert result['simulated_confirmation_allowed'] is allowed
+    assert result['stored'] is False and result['clinical_ready'] is False and result['forecast_ready'] is False and result['physician_verified'] is False
+    assert bool(result['blockers']) is not allowed
+    assert c.get(url(s,'history')).json()==before and c.get(u+'/reviews').json()==[]
+    assert c.post(u+'/review-preview',json=req|{'expected_revision':0}).status_code==409
+    assert c.post(u+'/review-preview',json=req|{'synthetic':False}).status_code==422
+    review=c.post(u+'/review',json=req|dict(decision='simulated_physician_confirmation',source_ref='TEST-preflight',documented_on='2026-12-14',reason='TEST'))
+    assert review.status_code==(201 if allowed else 422),review.text
+
+
+def test_dev23_review_preview_workspace(setup):
+    c,p,r,s=setup;wid,root=preview_workspace(c,r,s)
+    req=dict(synthetic=True,expected_revision=2)
+    before=c.get(f'/api/v1/simulator/workspaces/{wid}').json()
+    response=c.post(root+'/review-preview',json=req);assert response.status_code==200,response.text
+    result=response.json();assert result['variant']==0 and result['subject_revision']==2 and result['stored'] is False
+    assert not result['clinical_ready'] and not result['physician_verified']
+    assert c.get(f'/api/v1/simulator/workspaces/{wid}').json()==before
+    assert c.get(root+'/reviews').json()==[]
+    assert c.post(root+'/review-preview',json=req|{'expected_revision':1}).status_code==409
+
+
+def test_dev23_review_preview_never_authorizes_later_write(setup):
+    from unittest.mock import patch
+    from turtlewatch.planning import evaluate
+    c,p,r,s=setup
+    saved=c.post(url(s,'save'),json=body(event())).json()
+    u=url(s,f"plans/{saved['plan_id']}")
+    req=dict(synthetic=True,expected_revision=1)
+    preview=c.post(u+'/review-preview',json=req).json()
+    assert preview['simulated_confirmation_allowed'] is True
+    def changed(*args,**kwargs):
+        # Inject a synthetic changed screening result, not a medical rule.
+        result=evaluate(*args,**kwargs)
+        result['rule_version']='TEST-new-catalogue'
+        result['conflicts'].append(dict(code='TEST-new-finding',severity='unknown',events=[0],message='TEST',source=None))
+        return result
+    with patch('turtlewatch.planning.evaluate',side_effect=changed):
+        current=c.post(u+'/review-preview',json=req).json()
+        assert current['simulated_confirmation_allowed'] is False
+        assert any(b['stage']=='current' and b['finding']['code']=='TEST-new-finding' for b in current['blockers'])
+        denied=c.post(u+'/review',json=req|dict(decision='simulated_physician_confirmation',source_ref='TEST-preflight',documented_on='2026-12-14',reason='TEST'))
+        assert denied.status_code==422
+    assert c.get(u+'/reviews').json()==[]

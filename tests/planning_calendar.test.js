@@ -91,3 +91,10 @@ test('dev22 clinical effect screening does not claim a molecular mechanism',asyn
  const finding={code:'unresolved_context',severity:'unknown',interaction_type:'clinical_effect',message:'Mögliche Wirkungsänderung'};
  for(const level of [1,2,3])assert.match(conflictPresentation(finding,level).finding,/Ursache offen|Mechanismus offen|ohne gesicherten Mechanismus/);
 });
+
+test('dev23 preflight preserves blocking evidence and clinical lock in all language levels',async()=>{
+ const {reviewPreflightLines}=await import('../turtlewatch/static/planning_calendar.js');
+ const result={saved_rule_version:'old',current_rule_version:'new',simulated_confirmation_allowed:false,saved_events:[{index:0,at:'08:00',kind:'coffee'}],current_events:[],blockers:[{code:'screening_conflict',stage:'saved',finding:{severity:'unknown',message:'TEST',events:[0],source:'https://example.test/TEST'}},{code:'nominal_totals_changed',stage:'comparison'}]};
+ for(const level of [1,2,3]){const text=reviewPreflightLines(result,level).join('\n');assert.match(text,/old → new/);assert.match(text,/08:00 · coffee/);assert.match(text,/example.test/);assert.match(text,/Fiktive Bestätigung gesperrt/);assert.match(text,/Keine medizinische Freigabe/);}
+ assert.match(reviewPreflightLines({...result,blockers:[],simulated_confirmation_allowed:true},1).join('\n'),/Keine Sperre für fiktive Testdokumentation/);
+});
