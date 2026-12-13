@@ -1,0 +1,240 @@
+AP-11 dev.16 – tatsächlich ausgeführte Prüfungen
+Gruppe 1: tests/test_planning.py tests/test_optimizer.py tests/test_core.py tests/test_ui.py tests/test_timeline.py
+........................................................................ [ 75%]
+........................                                                 [100%]
+96 passed in 14.33s
+Gruppe 2: tests/test_health.py tests/test_knowledge.py tests/test_medication.py tests/test_simulator.py tests/test_absorption.py tests/test_systemic.py
+.......................................................................  [100%]
+71 passed in 12.10s
+npm test
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: calibration cursor picks the last available sample
+ok 1 - calibration cursor picks the last available sample
+  ---
+  duration_ms: 0.745986
+  type: 'test'
+  ...
+# Subtest: step and bounds
+ok 2 - step and bounds
+  ---
+  duration_ms: 0.913197
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 3 - decimal step
+  ---
+  duration_ms: 0.189176
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 4 - invalid inputs
+  ---
+  duration_ms: 0.25169
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 5 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 1.740786
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 6 - independent mode preserves old separate controls
+  ---
+  duration_ms: 2.844661
+  type: 'test'
+  ...
+# Subtest: absolute synchronization respects different UTC origins and excludes undated models
+ok 7 - absolute synchronization respects different UTC origins and excludes undated models
+  ---
+  duration_ms: 0.856042
+  type: 'test'
+  ...
+# Subtest: new undated views must use their participant position, not dated source hours
+ok 8 - new undated views must use their participant position, not dated source hours
+  ---
+  duration_ms: 0.268895
+  type: 'test'
+  ...
+# Subtest: range status distinguishes pre-start, post-end, mismatched and unavailable models
+ok 9 - range status distinguishes pre-start, post-end, mismatched and unavailable models
+  ---
+  duration_ms: 0.525893
+  type: 'test'
+  ...
+# Subtest: range notice explicitly labels boundary and incompatible clock values
+ok 10 - range notice explicitly labels boundary and incompatible clock values
+  ---
+  duration_ms: 0.666856
+  type: 'test'
+  ...
+# Subtest: local calendar groups and sorts without converting to browser timezone
+ok 11 - local calendar groups and sorts without converting to browser timezone
+  ---
+  duration_ms: 13.250569
+  type: 'test'
+  ...
+# Subtest: DST fold retains both entries
+ok 12 - DST fold retains both entries
+  ---
+  duration_ms: 0.3574
+  type: 'test'
+  ...
+# Subtest: seven days include empty days and year transition
+ok 13 - seven days include empty days and year transition
+  ---
+  duration_ms: 0.750633
+  type: 'test'
+  ...
+# Subtest: planning calendar time follows elapsed UTC through DST
+ok 14 - planning calendar time follows elapsed UTC through DST
+  ---
+  duration_ms: 9.602476
+  type: 'test'
+  ...
+# Subtest: automatic and explicit patterns remain mutually exclusive
+ok 15 - automatic and explicit patterns remain mutually exclusive
+  ---
+  duration_ms: 1.162704
+  type: 'test'
+  ...
+# Subtest: variant summary counts shared times only once
+ok 16 - variant summary counts shared times only once
+  ---
+  duration_ms: 0.562789
+  type: 'test'
+  ...
+# Subtest: all language levels retain counts and safety warning
+ok 17 - all language levels retain counts and safety warning
+  ---
+  duration_ms: 0.46366
+  type: 'test'
+  ...
+# Subtest: variant comparison preserves numeric values and distinguishes unknown from zero in all language levels
+ok 18 - variant comparison preserves numeric values and distinguishes unknown from zero in all language levels
+  ---
+  duration_ms: 1.334273
+  type: 'test'
+  ...
+# Subtest: synthetic review always preserves provenance and safety statement across language levels
+ok 19 - synthetic review always preserves provenance and safety statement across language levels
+  ---
+  duration_ms: 0.81536
+  type: 'test'
+  ...
+# Subtest: standalone review does not invent an optimized variant or claim clearance
+ok 20 - standalone review does not invent an optimized variant or claim clearance
+  ---
+  duration_ms: 0.560035
+  type: 'test'
+  ...
+# Subtest: daily time patterns are validated without truncation
+ok 21 - daily time patterns are validated without truncation
+  ---
+  duration_ms: 1.042913
+  type: 'test'
+  ...
+# Subtest: extended pattern mode supports exactly 128 weekly combinations without truncation
+ok 22 - extended pattern mode supports exactly 128 weekly combinations without truncation
+  ---
+  duration_ms: 0.217709
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 23 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 0.776782
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 24 - reject invalid target
+  ---
+  duration_ms: 0.373463
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 25 - initial state and notifications
+  ---
+  duration_ms: 1.106319
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 26 - independent stores and retained keys
+  ---
+  duration_ms: 1.483478
+  type: 'test'
+  ...
+# Subtest: scenario revision decisions preserve unsaved edits and reject stale responses
+ok 27 - scenario revision decisions preserve unsaved edits and reject stale responses
+  ---
+  duration_ms: 10.376774
+  type: 'test'
+  ...
+# Subtest: medication projection never aliases saved requests or drops second ingredient
+ok 28 - medication projection never aliases saved requests or drops second ingredient
+  ---
+  duration_ms: 0.683671
+  type: 'test'
+  ...
+# Subtest: variant projection distinguishes original inputs from generated events after sorting
+ok 29 - variant projection distinguishes original inputs from generated events after sorting
+  ---
+  duration_ms: 1.11398
+  type: 'test'
+  ...
+# Subtest: locked draft events require explicit unlock before removal or movement
+ok 30 - locked draft events require explicit unlock before removal or movement
+  ---
+  duration_ms: 0.542308
+  type: 'test'
+  ...
+# Subtest: manual editing promotes only the affected generated row and preserves local day
+ok 31 - manual editing promotes only the affected generated row and preserves local day
+  ---
+  duration_ms: 0.54996
+  type: 'test'
+  ...
+# Subtest: revision fence rejects delayed reads even after local context reset
+ok 32 - revision fence rejects delayed reads even after local context reset
+  ---
+  duration_ms: 0.429648
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 33 - speed affects cursor only
+  ---
+  duration_ms: 0.976313
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 34 - reverse selects existing samples
+  ---
+  duration_ms: 0.194764
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208.187168
+python tests/check_project.py
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+Gruppe 3: AP108/AP109/calibration/nonlinear/physiology/research/simthyr_equilibrium/simthyr_port: Ausführungszeitlimit, keine abgeschlossene Zusammenfassung; nicht gewertet.
+........
+Zwischenfehler: neuer Persistenztest zunächst falsche erwartete Startrevision 1 statt 0; korrigiert. UI-Versionstest erwartete dev.15; auf dev.16 aktualisiert. Beide in finaler Gruppe 1 bestanden. Keine Browser-/Mobil-/ARM-Prüfung, keine medizinische Validierung. Keine neuen medizinischen Quellen/Parameter.

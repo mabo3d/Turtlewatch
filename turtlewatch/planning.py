@@ -168,15 +168,23 @@ def time_variants(db,sid,body):
     candidates.sort(key=lambda x:x[:3])
     return {'clinical_ready':False,'status':'research_only' if candidates else 'no_candidate','searched':len(candidates)+rejected,'rejected':rejected,'variants':[x[3] for x in candidates[:3]],'coverage':'Nur explizite Zeitkandidaten; keine vollständige medizinische Prüfung.'}
 
+def pattern_limit(mode):
+    return 128 if mode=="extended" else 8
+
+def amount_limit(mode):
+    return 6 if mode=="extended" else 3
+
 class JointSearch(Plan):
     events: list[Event] = Field(max_length=200)
     optimizer: OptimizeRequest
     monday: date
-    schedules: list[list[str]] = Field(min_length=1,max_length=8)
+    search_mode: Literal["standard","extended"] = "standard"
+    schedules: list[list[str]] = Field(min_length=1,max_length=128)
 
 
 def joint_variants(db,sid,body, *, all_candidates=False):
     """Solve quantities conditional on each seven-day time pattern and recheck whole plans."""
+    if len(body.schedules)>pattern_limit(body.search_mode): raise HTTPException(422,"Suchmodus: zu viele Wochenzeitmuster")
     req=body.optimizer
     if req.hypothetical or req.allow_zero_days or not Fraction(req.target) or any(c.denominator not in (1,2) for c in req.choices):
         raise HTTPException(422,'Nur positive Sollmenge, bestätigte ganze/halbe Tabletten und keine Pausen')
@@ -224,7 +232,7 @@ def joint_variants(db,sid,body, *, all_candidates=False):
             penalties.append(tuple(row))
         matrix=tuple(penalties)
         if matrix not in cache:
-            try: cache[matrix]=solve(req,catalog,day_penalties=matrix)
+            try: cache[matrix]=solve(req,catalog,day_penalties=matrix,variant_limit=amount_limit(body.search_mode))
             except ValueError as e: raise HTTPException(422,str(e)) from e
         amounts=cache[matrix]
         if not amounts['variants']:
@@ -243,7 +251,7 @@ def joint_variants(db,sid,body, *, all_candidates=False):
             key=(sum(c['severity']=='unknown' for c in result['conflicts']),abs(Fraction(v['deviation'])),v['secondary_score'],len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
             ranked.append((key,dict(result,amount_variant=v)))
     ranked.sort(key=lambda x:x[0])
-    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':evaluated+infeasible_schedules,'rejected':rejected,'evaluated_plans':evaluated,'infeasible_schedules':infeasible_schedules,'distinct_constraint_matrices':len(cache),'distinct_context_probes':len(probe_cache),'variants':[r for _,r in (ranked if all_candidates else ranked[:3])],'coverage':'Kontextabhängige ganzzahlige Mengenoptimierung je vorgegebenem Wochenzeitmuster, bis zu drei Mengenpläne je Muster. Gesamtergebnis erneut geprüft. Begrenztes Zeit-/Modelluniversum; keine medizinische Freigabe.'}
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':evaluated+infeasible_schedules,'rejected':rejected,'evaluated_plans':evaluated,'infeasible_schedules':infeasible_schedules,'distinct_constraint_matrices':len(cache),'distinct_context_probes':len(probe_cache),'variants':[r for _,r in (ranked if all_candidates else ranked[:3])],'search_mode':body.search_mode,'amount_limit':amount_limit(body.search_mode),'coverage':'Kontextabhängige ganzzahlige Mengenoptimierung je vorgegebenem Wochenzeitmuster, begrenzte Zahl von Mengenplänen je Muster. Gesamtergebnis erneut geprüft. Begrenztes Zeit-/Modelluniversum; keine medizinische Freigabe.'}
 
 
 
@@ -251,24 +259,28 @@ class MultiSearch(Plan):
     events: list[Event] = Field(max_length=200)
     optimizers: list[OptimizeRequest] = Field(min_length=1,max_length=2)
     monday: date
-    schedules: list[list[str]] = Field(default_factory=list,max_length=8)
-    automatic_hours: list[StrictInt] = Field(default_factory=list,max_length=8)
+    search_mode: Literal["standard","extended"] = "standard"
+    schedules: list[list[str]] = Field(default_factory=list,max_length=128)
+    automatic_hours: list[StrictInt] = Field(default_factory=list,max_length=24)
     automatic_day_hours: list[list[StrictInt]] = Field(default_factory=list,max_length=7)
 
 
 def generated_schedules(body):
     if sum(bool(x) for x in (body.schedules,body.automatic_hours,body.automatic_day_hours))!=1:
         raise HTTPException(422,'Genau einen Zeitmuster-Modus wählen')
-    if body.schedules: return body.schedules
+    limit=pattern_limit(body.search_mode)
+    if body.schedules:
+        if len(body.schedules)>limit: raise HTTPException(422,"Suchmodus: zu viele Wochenzeitmuster")
+        return body.schedules
     daily=body.automatic_day_hours
     if daily:
-        if len(daily)!=7 or any(not row or len(row)>8 or any(not 0<=h<=23 for h in row) for row in daily):
+        if len(daily)!=7 or any(not row or len(row)>min(limit,24) or any(not 0<=h<=23 for h in row) for row in daily):
             raise HTTPException(422,'Sieben Tageslisten mit jeweils gültigen Stunden erforderlich')
         daily=[sorted(set(row)) for row in daily]
-        if prod(map(len,daily))>8: raise HTTPException(422,'Maximal acht Wochenkombinationen; Tagesauswahl einschränken')
+        if prod(map(len,daily))>limit: raise HTTPException(422,f'Maximal {limit} Wochenkombinationen; Tagesauswahl einschränken')
         patterns=combinations(*daily)
     else:
-        if any(not 0<=h<=23 for h in body.automatic_hours):
+        if len(body.automatic_hours)>limit or any(not 0<=h<=23 for h in body.automatic_hours):
             raise HTTPException(422,'Gültige hypothetische Stunden erforderlich')
         patterns=((h,)*7 for h in sorted(set(body.automatic_hours)))
     try: zone=ZoneInfo(body.timezone)
@@ -298,24 +310,48 @@ def multi_variants(db,sid,body):
     schedules=generated_schedules(body)
     groups=[]; searched=rejected=0
     for req in sorted(body.optimizers,key=lambda r:r.ingredient_id,reverse=True):
-        trial=JointSearch(synthetic=True,timezone=body.timezone,events=body.events,optimizer=req,monday=body.monday,schedules=schedules)
+        trial=JointSearch(synthetic=True,timezone=body.timezone,events=body.events,optimizer=req,monday=body.monday,schedules=schedules,search_mode=body.search_mode)
         result=joint_variants(db,sid,trial,all_candidates=True)
         searched+=result['searched']; rejected+=result['rejected']
         groups.append(result['variants'])
-    ranked=[]; combined=0
-    for candidates in combinations(*groups):
+    # All objectives except unresolved findings can be computed without a full
+    # recheck. Zero is a conservative lower bound on unresolved findings,
+    # even if future rules add medication-to-medication interactions.
+    targets={r.ingredient_id:Fraction(r.target)*(7 if r.period=='day' else 1) for r in body.optimizers}
+    prepared=[]
+    for group in groups:
+        rows=[]
+        for v in group:
+            added=[r for r in v['events'] if r['index']>=len(body.events)]
+            ing=next(r['ingredient'] for r in added)
+            amount=v['amount_variant']
+            error=abs(Fraction(amount['deviation']))*100/targets[ing]
+            rows.append((added,{'ingredient':ing,'variant':amount},error,amount['secondary_score'],frozenset(r['utc'] for r in v['events'] if r['kind']=='medication')))
+        prepared.append(rows)
+    ranked=[]; combined=pruned=checked_count=0
+    for candidates in combinations(*prepared):
         combined+=1
+        error=sum((c[2] for c in candidates),Fraction(0))
+        secondary=sum(c[3] for c in candidates)
+        times=len(set().union(*(c[4] for c in candidates)))
+        lower=(0,error,secondary,times)
+        # Stable tie order: later equal candidates cannot displace earlier ones.
+        if body.search_mode=='extended' and len(ranked)==3 and lower>=ranked[-1][0]:
+            pruned+=1; continue
+        if checked_count>=4096:
+            raise HTTPException(422,'Prüfbudget (4096 kombinierte Vollprüfungen) erreicht; Suchraum verkleinern. Kein abschließendes Optimum.')
+        checked_count+=1
         events=list(body.events); amounts=[]
-        for v in candidates:
-            events.extend(Event.model_validate({k:r[k] for k in Event.model_fields}) for r in v['events'] if r['index']>=len(body.events))
-            amounts.append({'ingredient':v['amount_variant'].get('ingredient_id') or next(r['ingredient'] for r in v['events'] if r['index']>=len(body.events)), 'variant':v['amount_variant']})
+        for added,amount,_,_,_ in candidates:
+            events.extend(Event.model_validate({k:r[k] for k in Event.model_fields}) for r in added)
+            amounts.append(amount)
         if len(events)>200: rejected+=1; continue
         result=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=events))
         if any(c['severity'] in ('hard','evidence') for c in result['conflicts']): rejected+=1; continue
-        key=(sum(c['severity']=='unknown' for c in result['conflicts']),sum(abs(a['variant']['relative_percent']) for a in amounts),sum(a['variant']['secondary_score'] for a in amounts),len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
-        ranked.append((key,dict(result,amount_variants=amounts, objectives={'unresolved_count':key[0],'sum_absolute_relative_percent':key[1],'secondary_score':key[2],'distinct_medication_times':key[3]})))
-    ranked.sort(key=lambda x:x[0])
-    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':searched+combined,'rejected':rejected,'combined_candidates':combined,'variants':[r for _,r in ranked[:3]],'coverage':'Mengenoptimierung mit zeitabhängigen Nebenbedingungen je Wochenmuster; vollständiges Kreuzprodukt der jeweils drei besten bedingten Pläne. Kein uneingeschränktes globales Optimum, keine medizinische Freigabe.'}
+        key=(sum(c['severity']=='unknown' for c in result['conflicts']),error,secondary,times)
+        ranked.append((key,dict(result,amount_variants=amounts, objectives={'unresolved_count':key[0],'sum_absolute_relative_percent':float(key[1]),'secondary_score':key[2],'distinct_medication_times':key[3]})))
+        ranked.sort(key=lambda x:x[0]); del ranked[3:]
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':searched+checked_count,'rejected':rejected,'combined_candidates':combined,'combined_checked':checked_count,'combined_pruned':pruned,'search_mode':body.search_mode,'pattern_count':len(schedules),'amount_limit':amount_limit(body.search_mode),'variants':[r for _,r in ranked],'coverage':'Kontextabhängige Mengenpläne je Wochenmuster; begrenzter Suchraum. Schranken kürzen nur die kombinierte Rangliste. Kein uneingeschränktes globales Optimum, keine medizinische Freigabe.'}
 
 
 class WorkspacePlan(Synthetic):

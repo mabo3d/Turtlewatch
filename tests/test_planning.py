@@ -425,3 +425,67 @@ def test_shared_context_probes_preserve_candidate_ranking(setup):
     assert result['variants'] and not result['clinical_ready']
     single=c.post(url(s,'joint-variants'),json=b|{'schedules':[b['schedules'][0]]}).json()
     assert result['variants'][0]['amount_variant']==single['variants'][0]['amount_variant']
+
+
+def test_extended_128_patterns_and_safe_pruning(setup):
+    c,p,r,s=setup
+    b=multi_body(); b.pop('schedules'); b['automatic_day_hours']=[[7,8]]*7
+    for o in b['optimizers']: o['max_parts_per_day']=1
+    assert c.post(url(s,'multi-variants'),json=b).status_code==422
+    b['search_mode']='extended'
+    response=c.post(url(s,'multi-variants'),json=b)
+    assert response.status_code==200,response.text
+    result=response.json()
+    assert result['pattern_count']==128 and result['amount_limit']==6
+    assert result['combined_candidates']==128**2
+    assert result['combined_checked']+result['combined_pruned']==128**2
+    assert result['combined_pruned']>0
+    assert len(result['variants'])==3 and not result['clinical_ready']
+    # Independent combinatorial result: identical weekly time patterns give
+    # exactly 7 distinct instants, different patterns give at least 8.
+    # One half-tablet per day is forced by the synthetic constraints.
+    assert all(v['objectives']=={'unresolved_count':0,'sum_absolute_relative_percent':0.0,'secondary_score':v['objectives']['secondary_score'],'distinct_medication_times':7} for v in result['variants'])
+    assert all(not v['clinical_ready'] and not v['forecast_ready'] for v in result['variants'])
+    b['automatic_day_hours']=[[7,8,9]]+[[7,8]]*6
+    assert c.post(url(s,'multi-variants'),json=b).status_code==422
+
+
+def test_extended_ranking_matches_exhaustive_candidate_recheck(setup):
+    from itertools import product
+    from fractions import Fraction
+    from turtlewatch.planning import JointSearch,MultiSearch,Plan,Event,joint_variants,evaluate,multi_variants
+    c,p,r,s=setup
+    b=multi_body(); b['search_mode']='extended'
+    b['optimizers'][0]['target']='176'; b['optimizers'][1]['target']='71'
+    req=MultiSearch.model_validate(b)
+    with connection(p) as db:
+        groups=[]
+        for o in sorted(req.optimizers,key=lambda o:o.ingredient_id,reverse=True):
+            j=JointSearch(synthetic=True,events=req.events,timezone=req.timezone,monday=req.monday,schedules=req.schedules,optimizer=o,search_mode='extended')
+            groups.append(joint_variants(db,s,j,all_candidates=True)['variants'])
+        expected=[]
+        for pair in product(*groups):
+            rows=[row for v in pair for row in v['events'] if row['index']>=len(req.events)]
+            events=[*req.events,*[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in rows]]
+            result=evaluate(db,s,Plan(synthetic=True,timezone=req.timezone,events=events))
+            if any(x['severity'] in ('hard','evidence') for x in result['conflicts']): continue
+            error=sum(abs(Fraction(v['amount_variant']['deviation']))*100/Fraction(o.target) for v,o in zip(pair,sorted(req.optimizers,key=lambda o:o.ingredient_id,reverse=True)))
+            score=sum(v['amount_variant']['secondary_score'] for v in pair)
+            key=(sum(x['severity']=='unknown' for x in result['conflicts']),error,score,len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
+            expected.append((key,result['events']))
+        expected.sort(key=lambda x:x[0])
+        actual=multi_variants(db,s,req)
+    assert [v['events'] for v in actual['variants']]==[events for _,events in expected[:3]]
+    assert [v['objectives']['sum_absolute_relative_percent'] for v in actual['variants']]==[float(key[1]) for key,_ in expected[:3]]
+    assert actual['combined_pruned']>0
+
+
+def test_extended_search_mode_persisted(setup):
+    c,p,r,s=setup
+    b=multi_body(); b['search_mode']='extended'
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-extended','baseline_id':r}).json()['id']
+    u=f'/api/v1/planning/workspaces/{w}/save-search'
+    a=c.post(u,json={'synthetic':True,'scope_id':s,'expected_revision':0,'search':b})
+    assert a.status_code in (200,201),a.text
+    saved=c.get(f'/api/v1/simulator/workspaces/{w}').json()['current']['payload']['planning']
+    assert saved['search']['search_mode']=='extended' and saved['result']['search_mode']=='extended'

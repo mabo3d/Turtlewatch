@@ -37,14 +37,15 @@ export function modelCalendarTime(startUtc,hour,zone){
 }
 
 // Do not infer clinical schedules; the user explicitly selects candidate hours.
-export function scheduleInput(mode, hours, text, daily=[]){
+export function scheduleInput(mode, hours, text, daily=[], searchMode="standard"){
+ const limit=searchMode==='extended'?128:8;
  if(mode==='daily'){
-  if(daily.length!==7||daily.some(row=>!row.length||row.length>8||row.some(h=>!Number.isInteger(h)||h<0||h>23)))throw Error('Für jeden Wochentag gültige Stunden auswählen');
+  if(daily.length!==7||daily.some(row=>!row.length||row.length>Math.min(limit,24)||row.some(h=>!Number.isInteger(h)||h<0||h>23)))throw Error('Für jeden Wochentag gültige Stunden auswählen');
   const rows=daily.map(row=>[...new Set(row)].sort((a,b)=>a-b));
-  if(rows.reduce((n,row)=>n*row.length,1)>8)throw Error('Maximal acht Wochenkombinationen');
+  if(rows.reduce((n,row)=>n*row.length,1)>limit)throw Error(`Maximal ${limit} Wochenkombinationen`);
   return {schedules:[],automatic_hours:[],automatic_day_hours:rows};
  }
- if(mode==='automatic'){const values=[...new Set(hours)].sort((a,b)=>a-b);if(values.length>8||values.some(h=>!Number.isInteger(h)||h<0||h>23))throw Error('Maximal acht gültige Stunden');return {schedules:[],automatic_hours:values};}
+ if(mode==='automatic'){const values=[...new Set(hours)].sort((a,b)=>a-b);if(values.length>Math.min(limit,24)||values.some(h=>!Number.isInteger(h)||h<0||h>23))throw Error(`Maximal ${Math.min(limit,24)} gültige Stunden`);return {schedules:[],automatic_hours:values};}
  return {schedules:text.trim().split(/\n/).filter(Boolean).map(s=>s.trim().split(/\s+/)),automatic_hours:[]};
 }
 export function variantSummary(v){return {amounts:v.nominal_totals_ug||{},events:(v.events||[]).filter(e=>e.kind==='medication').length,times:new Set((v.events||[]).filter(e=>e.kind==='medication').map(e=>e.utc)).size,conflicts:(v.conflicts||[]).length,consumption:v.consumption_half_units||{}};}

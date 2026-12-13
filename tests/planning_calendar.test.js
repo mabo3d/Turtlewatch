@@ -46,3 +46,4 @@ test('standalone review does not invent an optimized variant or claim clearance'
 });
 
 test('daily time patterns are validated without truncation',()=>{const days=[[7],[8],[7],[8],[7],[8],[9,10]];assert.deepEqual(scheduleInput('daily',[1],'ignored',days),{schedules:[],automatic_hours:[],automatic_day_hours:days});assert.throws(()=>scheduleInput('daily',[],'',Array.from({length:7},()=>[7,8])));assert.throws(()=>scheduleInput('daily',[],'',[[7]]));});
+test('extended pattern mode supports exactly 128 weekly combinations without truncation',()=>{const days=Array.from({length:7},()=>[7,8]);assert.deepEqual(scheduleInput('daily',[],'',days,'extended').automatic_day_hours,days);assert.throws(()=>scheduleInput('daily',[],'',[[7,8,9],...days.slice(1)],'extended'));assert.equal(scheduleInput('automatic',Array.from({length:24},(_,i)=>i),'',[],'extended').automatic_hours.length,24);});

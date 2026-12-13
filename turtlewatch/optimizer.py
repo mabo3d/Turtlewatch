@@ -31,13 +31,14 @@ class Request(Strict):
         if not self.synthetic: raise ValueError("Nur Testdaten")
         return self
 
-def solve(req, catalog, *, day_penalties=None):
+def solve(req, catalog, *, day_penalties=None, variant_limit=3):
     """Existing integer DP; optional per-day/product feasibility and hint count.
 
     None excludes that product on that day. A nonnegative integer counts
     unresolved findings for one medication event, independent of piece count.
     With no context the existing mathematical ranking is unchanged.
     """
+    if type(variant_limit) is not int or not 1<=variant_limit<=8: raise ValueError("Ungültige Variantenanzahl")
     if len({c.product_id for c in req.choices})!=len(req.choices): raise ValueError('Doppelte Präparate')
     cs=req.choices; strengths=[]; unsupported=False
     for c in cs:
@@ -58,7 +59,7 @@ def solve(req, catalog, *, day_penalties=None):
         if sum(q)>req.max_parts_per_day or (not any(q) and not req.allow_zero_days and target!=0) or (target==0 and any(q)): continue
         dose=sum((a*b for a,b in zip(q,strengths)),Fraction(0))
         options.append((q,dose,abs(dose-ideal)))
-    # DP retains three best distinct paths per aggregate consumption; daily deviation, pauses and actual split actions additive.
+    # DP retains the requested number of best distinct paths per aggregate consumption; daily deviation, pauses and actual split actions additive.
     states={zero:[(0,Fraction(0),())]}; transitions=0
     for day in range(7):
         nxt={}
@@ -78,8 +79,8 @@ def solve(req, catalog, *, day_penalties=None):
                     splits+=int(max(0,amount-loose)%k!=0)
                 for unknown,score,path in paths:
                     item=(unknown+unresolved,score+w[0]*dev+w[4]*int(dose==0 and target!=0)+w[5]*splits,path+(q,))
-                    if len(bucket)<3 or item<bucket[-1]:
-                        bucket.append(item);bucket.sort();del bucket[3:]
+                    if len(bucket)<variant_limit or item<bucket[-1]:
+                        bucket.append(item);bucket.sort();del bucket[variant_limit:]
         states=nxt
     def inventory(t):
         result=[]
@@ -97,7 +98,7 @@ def solve(req, catalog, *, day_penalties=None):
             ranked.append((unknown,abs(dose-target),score+extra,path,dose,inv))
     ranked.sort(key=lambda r:r[:4]); out=[]
     def s(x): return str(x.numerator) if x.denominator==1 else str(float(x))
-    for unknown,err,score,path,dose,inv in ranked[:3]:
+    for unknown,err,score,path,dose,inv in ranked[:variant_limit]:
         physical=[]
         for j,(r,c) in enumerate(zip(inv,cs)):
             loose=c.loose_stock; whole=c.whole_stock; steps=[]; splits=0

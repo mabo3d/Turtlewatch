@@ -13,4 +13,4 @@ def test_ui_assets(tmp_path):
         assert 'keine tatsächliche ärztliche bestätigung' in html.lower()
         for name in ['app.js','controls.js','state.js','style.css']:
             assert c.get('/static/'+name).status_code==200
-        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.15'
+        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.16'
