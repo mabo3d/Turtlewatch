@@ -118,3 +118,15 @@ export function reviewExplanation(review,level=2){
  const science=['Nur teilweise geprüft','Wissenschaftliche Konfliktprüfung unvollständig','Partielle evidenzbasierte Regelprüfung'][l];
  return `${decisions[review.decision]||'Nicht ausreichend bewertbar'} · ${math} · ${science} · Revision ${review.subject_revision}${review.variant==null?' · Einzelplan':' · Variante '+(Number(review.variant)+1)} · ${review.source_ref} · ${review.documented_on} · ${review.reason} · ${warning}`;
 }
+
+// Older saved results may not contain the new counters. Do not infer zero.
+export function searchSummary(r){
+ const count=r.variants.length;
+ const base=`${count} Varianten`;
+ const fields=[r.combined_candidates,r.combined_checked,r.combined_pruned];
+ if(!fields.every(x=>Number.isSafeInteger(x)&&x>=0)||fields[1]+fields[2]!==fields[0]){
+  return Number.isSafeInteger(r.searched)?`${base} · ${r.searched} Kandidatenprüfungen (historischer Stand)`:`${base} · Suchumfang nicht dokumentiert`;
+ }
+ const tail=Number.isSafeInteger(r.combined_tail_pruned)&&r.combined_tail_pruned>=0&&r.combined_tail_pruned<=fields[2]?` (davon ${r.combined_tail_pruned} im verbleibenden Suchraum)`:'';
+ return `${base} · ${fields[0]} Kombinationen · ${fields[1]} vollständig geprüft · ${fields[2]} rangbasiert ausgeschlossen${tail} · Begrenzter Suchraum, keine medizinische Freigabe`;
+}

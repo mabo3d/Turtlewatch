@@ -47,3 +47,12 @@ test('standalone review does not invent an optimized variant or claim clearance'
 
 test('daily time patterns are validated without truncation',()=>{const days=[[7],[8],[7],[8],[7],[8],[9,10]];assert.deepEqual(scheduleInput('daily',[1],'ignored',days),{schedules:[],automatic_hours:[],automatic_day_hours:days});assert.throws(()=>scheduleInput('daily',[],'',Array.from({length:7},()=>[7,8])));assert.throws(()=>scheduleInput('daily',[],'',[[7]]));});
 test('extended pattern mode supports exactly 128 weekly combinations without truncation',()=>{const days=Array.from({length:7},()=>[7,8]);assert.deepEqual(scheduleInput('daily',[],'',days,'extended').automatic_day_hours,days);assert.throws(()=>scheduleInput('daily',[],'',[[7,8,9],...days.slice(1)],'extended'));assert.equal(scheduleInput('automatic',Array.from({length:24},(_,i)=>i),'',[],'extended').automatic_hours.length,24);});
+
+import {searchSummary} from '../turtlewatch/static/planning_calendar.js';
+test('search summary separates checked from ranked-out candidates and handles old revisions',()=>{
+ const s=searchSummary({variants:[{},{}],combined_candidates:100,combined_checked:3,combined_pruned:97,combined_tail_pruned:90});
+ assert.match(s,/100 Kombinationen · 3 vollständig geprüft · 97 rangbasiert ausgeschlossen/);assert.match(s,/davon 90/);assert.match(s,/keine medizinische Freigabe/);
+ assert.match(searchSummary({variants:[{}],searched:15}),/15 Kandidatenprüfungen \(historischer Stand\)/);
+ assert.doesNotMatch(searchSummary({variants:[],combined_candidates:10,combined_checked:1,combined_pruned:2}),/vollständig geprüft/);
+ assert.doesNotMatch(searchSummary({variants:[],combined_candidates:10,combined_checked:1,combined_pruned:9}),/davon/);
+});

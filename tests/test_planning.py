@@ -489,3 +489,75 @@ def test_extended_search_mode_persisted(setup):
     assert a.status_code in (200,201),a.text
     saved=c.get(f'/api/v1/simulator/workspaces/{w}').json()['current']['payload']['planning']
     assert saved['search']['search_mode']=='extended' and saved['result']['search_mode']=='extended'
+
+
+def test_extended_unresolved_large_search(setup):
+    """Unknown context used to defeat the zero bound and exhaust 4096 checks."""
+    c,p,r,s=setup
+    b=multi_body(); b.pop('schedules'); b['automatic_day_hours']=[[7,8]]*7
+    b['events']=[event('biotin')]
+    for o in b['optimizers']: o['max_parts_per_day']=1
+    b['search_mode']='extended'
+    response=c.post(url(s,'multi-variants'),json=b)
+    assert response.status_code==200,response.text
+    result=response.json()
+    assert result['combined_candidates']==128**2
+    assert result['combined_checked']<100
+    assert result['combined_checked']+result['combined_pruned']==128**2
+    assert len(result['variants'])==3
+    for v in result['variants']:
+        assert v['objectives']['unresolved_count']==14
+        assert v['objectives']['distinct_medication_times']==7
+        assert not v['clinical_ready'] and not v['forecast_ready']
+        assert len([c for c in v['conflicts'] if c['code']=='biotin'])==14
+    # Stable original pattern ordering even though the search now uses a heap.
+    hours=[[e['at'][11:13] for e in v['events'] if e.get('ingredient')=='t4'] for v in result['variants']]
+    assert hours==[['07']*7,['07']*6+['08'],['07']*5+['08','07']]
+
+
+def test_bounded_order_matches_full_sort_and_keeps_all_ties():
+    from itertools import product
+    from fractions import Fraction
+    from turtlewatch.planning import bounded_candidate_order
+    import random
+    random.seed(17)
+    def group(n):
+        return [(None,None,Fraction(random.randrange(5),7),random.randrange(5),frozenset(),random.randrange(3),i) for i in range(n)]
+    for groups in ([group(9)],[group(9),group(13)],[group(4),[]]):
+        actual=list(bounded_candidate_order(groups)); expected=list(product(*groups))
+        def prefix(rows): return tuple(sum(r[i] for r in rows) for i in (5,2,3))
+        assert list(map(prefix,actual))==sorted(map(prefix,expected))
+        assert sorted(tuple(r[6] for r in rows) for rows in actual)==sorted(tuple(r[6] for r in rows) for rows in expected)
+
+
+def test_extended_tail_pruning_matches_exhaustive_with_unknown_context(setup):
+    from itertools import product
+    from fractions import Fraction
+    from turtlewatch.planning import JointSearch,MultiSearch,Plan,Event,joint_variants,evaluate,multi_variants
+    c,p,r,s=setup
+    # Existing medication outside target week provides a nonzero baseline;
+    # multiple context events exercise additive per-pair findings.
+    b=multi_body(); b['search_mode']='extended'
+    b['events']=[event(at='2026-12-13T07:00:00+01:00'),event('biotin'),event('lab','2026-12-14T09:00:00+01:00')]
+    b['optimizers'][0]['target']='176';b['optimizers'][1]['target']='71'
+    req=MultiSearch.model_validate(b)
+    with connection(p) as db:
+        groups=[]; ordered=sorted(req.optimizers,key=lambda o:o.ingredient_id,reverse=True)
+        for o in ordered:
+            j=JointSearch(synthetic=True,events=req.events,timezone=req.timezone,monday=req.monday,schedules=req.schedules,optimizer=o,search_mode='extended')
+            groups.append(joint_variants(db,s,j,all_candidates=True)['variants'])
+        expected=[]
+        for pair in product(*groups):
+            rows=[row for v in pair for row in v['events'] if row['index']>=len(req.events)]
+            events=[*req.events,*[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in rows]]
+            result=evaluate(db,s,Plan(synthetic=True,timezone=req.timezone,events=events))
+            if any(x['severity'] in ('hard','evidence') for x in result['conflicts']): continue
+            error=sum(abs(Fraction(v['amount_variant']['deviation']))*100/Fraction(o.target) for v,o in zip(pair,ordered))
+            score=sum(v['amount_variant']['secondary_score'] for v in pair)
+            key=(sum(x['severity']=='unknown' for x in result['conflicts']),error,score,len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
+            expected.append((key,result['events']))
+        expected.sort(key=lambda x:x[0]);actual=multi_variants(db,s,req)
+    assert [v['events'] for v in actual['variants']]==[e for _,e in expected[:3]]
+    assert all(v['objectives']['unresolved_count']==30 for v in actual['variants'])
+    assert actual['combined_tail_pruned']>0
+    assert actual['combined_checked']+actual['combined_pruned']==actual['combined_candidates']

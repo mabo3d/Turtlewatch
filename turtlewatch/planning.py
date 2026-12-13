@@ -3,6 +3,7 @@ from datetime import datetime, timezone, timedelta, date
 from collections import Counter
 from itertools import product as combinations
 from math import prod
+from heapq import heapify, heappop, heappush
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fractions import Fraction
 from typing import Literal
@@ -303,6 +304,45 @@ def generated_schedules(body):
     return schedules
 
 
+# Only these existing evaluate() codes are emitted monotonically per event
+# pair. New unknown findings default to a zero lower-bound contribution until
+# their semantics are explicitly reviewed. Do not deduplicate these codes
+# across pairs without revising the optimization contract and tests.
+PAIRWISE_UNKNOWN_CODES=frozenset({'unresolved_context','biotin','lab_context'})
+
+
+def pairwise_unknown_count(result):
+    return sum(c['severity']=='unknown' and c['code'] in PAIRWISE_UNKNOWN_CODES
+               for c in result['conflicts'])
+
+
+def bounded_candidate_order(groups):
+    """Merge additive lower-bound prefixes in ascending order, O(n) heap.
+
+    Rows carry their original ordinal. The union of medication times is not
+    additive, so it is deliberately excluded from the heap key. The caller
+    must check the full lower bound, including the original stable tie order.
+    Only one or two groups are supported by MultiSearch.
+    """
+    if not groups or any(not group for group in groups):
+        return
+    ordered=[sorted(group,key=lambda row:(row[5],row[2],row[3],row[6])) for group in groups]
+    if len(ordered)==1:
+        for row in ordered[0]:
+            yield (row,)
+        return
+    left,right=ordered
+    def entry(i,j):
+        a,b=left[i],right[j]
+        return (a[5]+b[5],a[2]+b[2],a[3]+b[3],i,j)
+    heap=[entry(i,0) for i in range(len(left))]
+    heapify(heap)
+    while heap:
+        _,_,_,i,j=heappop(heap)
+        yield left[i],right[j]
+        if j+1<len(right): heappush(heap,entry(i,j+1))
+
+
 def multi_variants(db,sid,body):
     """Joint ranking of context-conditioned amount plans across all supplied patterns."""
     if len({r.ingredient_id for r in body.optimizers})!=len(body.optimizers):
@@ -314,44 +354,65 @@ def multi_variants(db,sid,body):
         result=joint_variants(db,sid,trial,all_candidates=True)
         searched+=result['searched']; rejected+=result['rejected']
         groups.append(result['variants'])
-    # All objectives except unresolved findings can be computed without a full
-    # recheck. Zero is a conservative lower bound on unresolved findings,
-    # even if future rules add medication-to-medication interactions.
+    # evaluate() emits unknown findings per medication/context pair, without
+    # suppressing existing findings when more rows are added. Thus the sum of
+    # per-group increments plus baseline is a lower bound for the joint plan.
+    # Any future non-monotone/deduplicating unknown rule requires revisiting
+    # this bound (or using zero instead). Whole-plan checks remain mandatory.
+    baseline=evaluate(db,sid,body)
+    baseline_unknown=pairwise_unknown_count(baseline)
     targets={r.ingredient_id:Fraction(r.target)*(7 if r.period=='day' else 1) for r in body.optimizers}
     prepared=[]
     for group in groups:
         rows=[]
-        for v in group:
+        for ordinal,v in enumerate(group):
             added=[r for r in v['events'] if r['index']>=len(body.events)]
             ing=next(r['ingredient'] for r in added)
             amount=v['amount_variant']
             error=abs(Fraction(amount['deviation']))*100/targets[ing]
-            rows.append((added,{'ingredient':ing,'variant':amount},error,amount['secondary_score'],frozenset(r['utc'] for r in v['events'] if r['kind']=='medication')))
+            unknown_increment=pairwise_unknown_count(v)-baseline_unknown
+            if unknown_increment<0:
+                raise RuntimeError('Verletzte monotone Konfliktschranke; Solver nicht verwendbar')
+            rows.append((added,{'ingredient':ing,'variant':amount},error,amount['secondary_score'],frozenset(r['utc'] for r in v['events'] if r['kind']=='medication'),unknown_increment,ordinal))
         prepared.append(rows)
-    ranked=[]; combined=pruned=checked_count=0
-    for candidates in combinations(*prepared):
-        combined+=1
+    ranked=[]; visited=pruned=checked_count=0; tail_pruned=0
+    combined=prod(map(len,prepared))
+    extended=body.search_mode=='extended'
+    candidates_iter=bounded_candidate_order(prepared) if extended else combinations(*prepared)
+    for candidates in candidates_iter:
+        visited+=1
         error=sum((c[2] for c in candidates),Fraction(0))
         secondary=sum(c[3] for c in candidates)
+        unknown_bound=baseline_unknown+sum(c[5] for c in candidates)
         times=len(set().union(*(c[4] for c in candidates)))
-        lower=(0,error,secondary,times)
-        # Stable tie order: later equal candidates cannot displace earlier ones.
-        if body.search_mode=='extended' and len(ranked)==3 and lower>=ranked[-1][0]:
-            pruned+=1; continue
+        ordinal=tuple(c[6] for c in candidates)
+        lower=(unknown_bound,error,secondary,times,ordinal)
+        # Prefix order is monotone. Strict comparison preserves ties whose
+        # time-union or original ordinal might still improve the ranking.
+        if extended and len(ranked)==3:
+            if lower[:3]>ranked[-1][0][:3]:
+                tail_pruned=combined-visited+1
+                pruned+=tail_pruned
+                break
+            if lower>=ranked[-1][0]:
+                pruned+=1; continue
         if checked_count>=4096:
             raise HTTPException(422,'Prüfbudget (4096 kombinierte Vollprüfungen) erreicht; Suchraum verkleinern. Kein abschließendes Optimum.')
         checked_count+=1
         events=list(body.events); amounts=[]
-        for added,amount,_,_,_ in candidates:
+        for added,amount,_,_,_,_,_ in candidates:
             events.extend(Event.model_validate({k:r[k] for k in Event.model_fields}) for r in added)
             amounts.append(amount)
         if len(events)>200: rejected+=1; continue
         result=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=events))
         if any(c['severity'] in ('hard','evidence') for c in result['conflicts']): rejected+=1; continue
-        key=(sum(c['severity']=='unknown' for c in result['conflicts']),error,secondary,times)
+        key=(sum(c['severity']=='unknown' for c in result['conflicts']),error,secondary,times,ordinal)
+        if pairwise_unknown_count(result)<unknown_bound:
+            raise RuntimeError('Verletzte monotone Konfliktschranke; Solver nicht verwendbar')
         ranked.append((key,dict(result,amount_variants=amounts, objectives={'unresolved_count':key[0],'sum_absolute_relative_percent':float(key[1]),'secondary_score':key[2],'distinct_medication_times':key[3]})))
         ranked.sort(key=lambda x:x[0]); del ranked[3:]
-    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':searched+checked_count,'rejected':rejected,'combined_candidates':combined,'combined_checked':checked_count,'combined_pruned':pruned,'search_mode':body.search_mode,'pattern_count':len(schedules),'amount_limit':amount_limit(body.search_mode),'variants':[r for _,r in ranked],'coverage':'Kontextabhängige Mengenpläne je Wochenmuster; begrenzter Suchraum. Schranken kürzen nur die kombinierte Rangliste. Kein uneingeschränktes globales Optimum, keine medizinische Freigabe.'}
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':searched+checked_count,'rejected':rejected,'combined_candidates':combined,'combined_checked':checked_count,'combined_pruned':pruned,'combined_tail_pruned':tail_pruned,'search_mode':body.search_mode,'pattern_count':len(schedules),'amount_limit':amount_limit(body.search_mode),'variants':[r for _,r in ranked],'coverage':'Kontextabhängige Mengenpläne je Wochenmuster; begrenzter Suchraum. Schranken kürzen nur die kombinierte Rangliste. Kein uneingeschränktes globales Optimum, keine medizinische Freigabe.'}
+
 
 
 class WorkspacePlan(Synthetic):
