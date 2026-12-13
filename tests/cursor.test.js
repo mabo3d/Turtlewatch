@@ -31,3 +31,28 @@ test('new undated views must use their participant position, not dated source ho
  for(const id of ['sys','st','tl','cal','ref','chem'])assert.equal(c.position(id),0);
  c.seek('tl',7);for(const id of ['sys','st','tl','cal','ref','chem'])assert.equal(c.position(id),7);
 });
+test('range status distinguishes pre-start, post-end, mismatched and unavailable models',()=>{
+ const c=createCursor(),seen={};let end=10;
+ c.register('a',{end:()=>100,pause(){},seek(){}});
+ c.register('b',{end:()=>end,pause(){},seek(){},status:s=>seen.b=s});
+ c.register('u',{end:()=>20,pause(){},seek(){}});
+ c.setAnchor('a','2026-03-29T00:00:00Z');c.setAnchor('b','2026-03-29T02:00:00Z');
+ c.seek('a',1);assert.deepEqual(seen.b,{state:'before',requested:-1,shown:0,end:10});
+ assert.equal(c.status('u').state,'different-clock');
+ c.seek('a',12);assert.equal(seen.b.state,'in-range');
+ c.seek('a',13);assert.deepEqual(seen.b,{state:'after',requested:11,shown:10,end:10});
+ end=undefined;c.refresh();assert.equal(seen.b.state,'unavailable');
+ end=20;c.refresh();assert.equal(seen.b.state,'in-range');
+ c.setEnabled(false);assert.equal(seen.b.state,'independent');
+});
+test('range notice explicitly labels boundary and incompatible clock values',async()=>{
+ const {cursorNotice}=await import('../turtlewatch/static/cursor.js');
+ const prior=globalThis.document;let inserted;const out={};
+ globalThis.document={getElementById:()=>({insertAdjacentElement:(where,node)=>{assert.equal(where,'afterend');inserted=node;}}),createElement:()=>out};
+ try{const show=cursorNotice('pk');assert.equal(inserted,out);assert.equal(out.hidden,true);
+ show({state:'before',requested:-1,shown:0});assert.equal(out.hidden,false);assert.match(out.textContent,/vor Modellbeginn.*Randwert: 0.00 h/);
+ show({state:'after',requested:11,shown:10});assert.match(out.textContent,/nach Modellende.*Randwert: 10.00 h/);
+ show({state:'different-clock'});assert.match(out.textContent,/Nicht synchronisiert/);
+ show({state:'in-range'});assert.equal(out.hidden,true);assert.equal(out.textContent,'');
+ }finally{if(prior===undefined)delete globalThis.document;else globalThis.document=prior;}
+});

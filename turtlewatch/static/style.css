@@ -7,3 +7,4 @@
 #pl-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.5rem}#pl-week section{min-width:0;margin:0;padding:.6rem;overflow-wrap:anywhere}#pl-week h4{margin:.2rem 0}#pl-week input,#pl-schedules{width:100%;font:inherit}#pl-schedules{min-height:6rem}#pl-opt-products label{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}#pl-model-chart{max-width:100%}
 
 .pl-comparison-scroll{max-width:100%;overflow-x:auto}#pl-comparison table{border-collapse:collapse;width:100%;font-size:.875rem}#pl-comparison th,#pl-comparison td{padding:.35rem;text-align:left;border-bottom:1px solid #888;vertical-align:top}#pl-comparison details{margin:.5rem 0}#pl-comparison .pl-source{font-size:.85rem;overflow-wrap:anywhere}#pl-comparison li{overflow-wrap:anywhere}
+.cursor-notice { border-inline-start: 3px solid #b7791f; padding-inline-start: .65rem; font-size: .9rem; }

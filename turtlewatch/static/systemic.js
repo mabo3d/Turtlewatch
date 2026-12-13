@@ -1,9 +1,9 @@
-import {sharedCursor} from "./cursor.js";
+import {sharedCursor,cursorNotice} from "./cursor.js";
 import {advance,pointAt} from './timeline.js';
 export function systemicUI(api){
  const $=id=>document.getElementById(id);let data=null,t=0,frame=null,last=null,seq=0;
  function stop(){if(frame!==null)cancelAnimationFrame(frame);frame=null;last=null;}
- function clear(){stop();seq++;data=null;for(const id of ['sys-chart','sys-distribution','sys-pools','sys-values','sys-network','sys-balance','sys-saved','sys-status'])$(id).replaceChildren();}
+ function clear(){stop();seq++;data=null;sharedCursor.refresh();for(const id of ['sys-chart','sys-distribution','sys-pools','sys-values','sys-network','sys-balance','sys-saved','sys-status'])$(id).replaceChildren();}
  function render(){if(!data)return;const p=pointAt(data.points,t),end=data.points.at(-1).hour,svg=$('sys-chart');$('sys-time').value=t;const v=p.states,l=p.ledger_umol;
  $('sys-values').textContent=`Modellzeit ${t.toFixed(2)} h · Raster ${p.hour} h · TSH ${p.tsh_model_output_mIU_L.toFixed(3)} mIU/L · fT4 ${p.free_t4_model_pmol_L.toFixed(3)} pmol/L · fT3 ${p.free_t3_model_pmol_L.toFixed(3)} pmol/L (Modellgrößen, keine Prognose)`;
  $('sys-network').textContent=`LT4 Tablette → Darm → Plasma (${v.t4_plasma.toFixed(6)} µmol) ↔ Gewebe (${(v.t4_fast+v.t4_slow).toFixed(6)} µmol) → T3 Gewebe → Plasma (${v.t3_plasma.toFixed(6)} µmol). Kumulative Dejodierung ${l.converted_t4_to_t3.toFixed(6)} µmol. Gehirn-Modellzustand ${v.brain_model.toFixed(4)} → TSH-Rückkopplung.`;
@@ -17,9 +17,9 @@ export function systemicUI(api){
 
  }
  function tick(now){if(frame===null)return;if(last!==null)t=advance(t,(now-last)/1000,Number($('sys-speed').value),Number($('sys-dir').value),data.points.at(-1).hour);last=now;render();sharedCursor.seek("sys",t);if((t===0&&$('sys-dir').value==='-1')||(t===data.points.at(-1).hour&&$('sys-dir').value==='1')){stop();return;}frame=requestAnimationFrame(tick);}
- sharedCursor.register("sys",{pause:stop,seek:hour=>{if(data){t=Math.min(data.points.at(-1).hour,hour);render();}}});
+ sharedCursor.register("sys",{end:()=>data?.points.at(-1).hour,status:cursorNotice("sys"),pause:stop,seek:hour=>{if(data){t=Math.min(data.points.at(-1).hour,hour);render();}}});
  async function context(){if(!$('sim-toggle').checked)throw Error('Simulator einschalten');const sid=$('sim-workspace').value;if(!sid)throw Error('Gespeichertes Testszenario auswählen');const w=await api(`simulator/workspaces/${sid}`);return {workspace_id:sid,revision:w.current.revision};}
- function adopt(r){data=r;t=Math.min(r.points.at(-1).hour,sharedCursor.position('sys'));$('sys-time').max=r.points.at(-1).hour;render();$('sys-status').textContent=`Forschungsrekonstruktion · Revision ${r.assumptions.revision} · maximale molare Bilanzabweichung ${r.diagnostics.max_balance_error_umol.toExponential(3)} µmol`;}
+ function adopt(r){data=r;t=Math.min(r.points.at(-1).hour,sharedCursor.position('sys'));$('sys-time').max=r.points.at(-1).hour;render();sharedCursor.refresh();$('sys-status').textContent=`Forschungsrekonstruktion · Revision ${r.assumptions.revision} · maximale molare Bilanzabweichung ${r.diagnostics.max_balance_error_umol.toExponential(3)} µmol`;}
  async function list(g=seq){try{const c=await context(),rows=await api(`research/systemic-runs/${c.workspace_id}/${c.revision}`);if(g!==seq)return;$('sys-saved').replaceChildren(...rows.map(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.created_at+' · '+r.id.slice(0,8);return o;}));}catch(e){if(g===seq)$('sys-status').textContent=e.message;}}
  async function compute(save){clear();const g=seq;try{const b={...await context(),synthetic:true,scenario:$('sys-case').value,duration:Number($('sys-duration').value)};if(g!==seq)return;const r=await api(save?'research/systemic-runs':'research/systemic-fixture',b);const result=save?(await api(`research/learning-runs/${r.id}`)).payload.result:r;if(g!==seq)return;adopt(result);await list(g);}catch(e){if(g===seq)$('sys-status').textContent=e.message;}}
  $('sys-calc').onclick=()=>compute(false);$('sys-save').onclick=()=>compute(true);$('sys-list').onclick=()=>list();$('sys-load').onclick=async()=>{stop();const g=++seq;try{const c=await context();const r=await api(`research/learning-runs/${$('sys-saved').value}`);if(g!==seq)return;const d=r.payload.result;if(d.model!=='thyrosim-unscaled-flux-research/1'||d.assumptions.workspace_id!==c.workspace_id||d.assumptions.revision!==c.revision)throw Error('Abweichender Kontext');$('sys-case').value=d.assumptions.scenario;$('sys-duration').value=d.assumptions.duration;adopt(d);}catch(e){if(g===seq)$('sys-status').textContent=e.message;}};
