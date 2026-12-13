@@ -284,3 +284,6 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 
 ## dev.30 – Sicherungsfehler
 Identischer Inhalt einer Neusicherung konnte mit altem Besitz verwechselt werden; Schreib-ID und gezielte Regression ergänzen den Schutz. Nicht atomarer tabübergreifender Zugriff bleibt offen.
+
+### dev.31 – Berechtigung bei fehlgeschlagener Wiederherstellung
+Vorher konnte restore() bereits vor der fachlichen Entwurfsvalidierung Schreib-/Löschberechtigung erwerben. Behoben durch Validierungs-Callback vor Erwerb und erneuten Rohwertvergleich. Zwei gezielte Regressionstests bestanden. Kein Ersatz für atomare Speichertransaktionen.

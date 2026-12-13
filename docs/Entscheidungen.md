@@ -234,3 +234,6 @@ Berechnete Varianten bei konkurrierender Planungsbasis nur nach ausdrücklicher 
 
 ## dev.30 – Entscheidung
 Schreibidentität pro Sicherung statt Vergleich ausschließlich nach Nutzdaten. Bewusst keine Behauptung atomarer localStorage-Transaktionen.
+
+### dev.31 – Validierung vor Sicherungsübernahme
+Bestehende synchrone Sicherungs-API bleibt erhalten; Kompatibilitätsprüfung wird vor Besitzübernahme ausgeführt. Keine neue Datenbank oder medizinische Regel. Atomare tabübergreifende Speicherung bleibt separat offen.

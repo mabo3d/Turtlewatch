@@ -42,9 +42,13 @@ export function createDraftBackup(storage,events=null,matchesArea=()=>true){
    if(raw!==null&&owned.get(k)!==raw)throw Error('Vorhandene lokale Sicherung zuerst wiederherstellen oder ausdrücklich verwerfen.');
    const next=encode(editor,context,data);storage.setItem(k,next);owned.set(k,next);observed.set(k,next);
   },
-  restore(editor,context){
+  restore(editor,context,validate=()=>{}){
    const k=key(editor,context.id),raw=storage.getItem(k),record=parse(raw,editor,context.id);
-   if(!record)return null;if(record.context.revision!==context.revision)throw Error('Basisrevision abweichend – lokale Sicherung nicht übernommen.');owned.set(k,raw);observed.set(k,raw);return record.data;
+   if(!record)return null;if(record.context.revision!==context.revision)throw Error('Basisrevision abweichend – lokale Sicherung nicht übernommen.');
+   // A rejected recovery must never confer write/delete ownership.
+   validate(record.data);
+   if(storage.getItem(k)!==raw)throw Error('Lokale Sicherung wurde zwischenzeitlich geändert.');
+   owned.set(k,raw);observed.set(k,raw);return record.data;
   },
   // Explicit rebase of the exact previously inspected record. This is not a
   // cross-tab transaction; the server still checks the expected revision.

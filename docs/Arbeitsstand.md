@@ -402,3 +402,7 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Jede lokale Entwurfsschreiboperation erhält eine neue zufällige 128-Bit-Schreibidentität, auch bei unverändertem Inhalt. Besitzprüfung, verzögertes Verwerfen und Rebase unterscheiden dadurch identische Neusicherungen und ABA-Fälle. Historische V1-Sicherungen ohne Schreib-ID bleiben lesbar.
 - Direktes Verwerfen verlangt die zuletzt gelesene oder eigene Sicherung; eine unbekannte oder inzwischen geänderte Sicherung bleibt erhalten. Keine Änderung der Serverrevision oder medizinischen Freigaben.
 - Tests: 99/99 JavaScript (2 neu), 4/4 Struktur, 2/2 Python UI. Gesamtregression dev.30 nicht ausgeführt. Die im Chat berichteten 382/383 Prüfungen von dev.29 sind historische Ergebnisse und werden nicht auf dev.30 übertragen. Kalibrierung, atomare tabübergreifende Speicherung (weiterhin nicht atomarer Read-Compare-Write), übrige funktionale Abnahme und Browser-/Mobil-/ARM-Prüfung bleiben offen. Kein finaler Tag v0.10.0.
+
+## V0.10.0-dev.31 – Wiederherstellungsvalidierung
+- Beide Editoren validieren die Sicherung vor Erwerb der Schreib-/Löschberechtigung; erneuter Rohwertvergleich nach Validierung.
+- 101 JavaScript-, 66 Python- und 4 Strukturprüfungen bestanden. Vollständige Python-Regression, atomare tabübergreifende Speicherung und Browser-/Mobil-/ARM-Abnahme offen. Medizinische Freigabesperren unverändert.

@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.30 – AP-11 (Entwicklungsstand)
+# Turtlewatch V0.10.0-dev.31 – AP-11 (Entwicklungsstand)
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 ## Start (Linux / Raspberry Pi OS als noch ungetestetes Ziel)
@@ -246,3 +246,6 @@ Die Einnahmeplanung erlaubt denselben Revisionsabgleich bei unveränderter Medik
 
 ## V0.10.0-dev.30 – Sicherungsschutz
 Lokale Testsicherungen erhalten pro Schreibvorgang eine eindeutige Schreib-ID. Identische Neusicherungen anderer Tabs werden dadurch nicht mit älteren Besitzinformationen verwechselt. Alte Sicherungen bleiben lesbar. Keine atomare Cross-Tab-Transaktion; ausschließlich künstliche Daten. AP-11 bleibt offen.
+
+## V0.10.0-dev.31 – Wiederherstellungsvalidierung
+Lokale Sicherungen werden vor Erwerb der Schreib-/Löschberechtigung auf Kompatibilität geprüft. Eine zwischenzeitlich geänderte Sicherung wird nicht übernommen. Keine atomare tabübergreifende Transaktion; nur künstliche Testdaten. AP-11 bleibt offen.

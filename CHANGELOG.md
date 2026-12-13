@@ -283,3 +283,7 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 ## V0.10.0-dev.30
 - Schutz lokaler Entwürfe gegen identische Neusicherungen und veraltete direkte Löschoperationen; V1-Lesekompatibilität erhalten.
 - 99 JavaScript-, 4 Struktur- und 2 Python-UI-Prüfungen bestanden. Gesamtregression und praktische Abnahme offen.
+
+## V0.10.0-dev.31
+- Wiederherstellungsvalidierung vor Erwerb lokaler Sicherungsberechtigung in beiden Editoren; erneuter Vergleich des gespeicherten Rohwerts.
+- Zwei zusätzliche JavaScript-Regressionstests. 101 JavaScript-, 66 Python- und 4 Strukturprüfungen bestanden; keine vollständige Python- oder Geräteabnahme.

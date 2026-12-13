@@ -71,3 +71,19 @@ test('legacy backups remain readable and explicit discard requires a previously 
  assert.throws(()=>a.discard('planning',context.id),/zwischenzeitlich/);
  a.read('planning',context.id);a.discard('planning',context.id);assert.equal(b.read('planning',context.id),null);
 });
+
+test('failed recovery validation never acquires ownership of an incompatible backup',()=>{
+ const store=memoryStorage(),a=createDraftBackup(store),b=createDraftBackup(store);
+ a.save('planning',context,{invalid:true});
+ assert.throws(()=>b.restore('planning',context,()=>{throw Error('Incompatible catalogue');}),/Incompatible catalogue/);
+ assert.throws(()=>b.save('planning',context,{valid:true}),/wiederherstellen/);
+ b.discardOwned('planning',context.id);
+ assert.deepEqual(a.read('planning',context.id).data,{invalid:true});
+});
+test('recovery cannot acquire ownership if validation observes a concurrent write',()=>{
+ const store=memoryStorage(),a=createDraftBackup(store),b=createDraftBackup(store);
+ a.save('simulator',context,{x:1});
+ assert.throws(()=>b.restore('simulator',context,()=>a.save('simulator',context,{x:2})),/zwischenzeitlich/);
+ b.discardOwned('simulator',context.id);
+ assert.deepEqual(a.read('simulator',context.id).data,{x:2});
+});
