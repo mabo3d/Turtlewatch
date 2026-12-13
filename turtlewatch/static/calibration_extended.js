@@ -71,14 +71,13 @@ export function calibrationUI(api){
   $(`${id}-load`).onclick=async()=>{if(busy)return;const selected=$(`${id}-runs`).value;if(!selected)return;clear(false);const g=generation;setBusy(true);try{const c=await context();const r=await api(`research/learning-runs/${selected}`),d=r.payload.result;if(g!==generation)return;if(d.model!==spec.model||d.assumptions.workspace_id!==c.workspace_id||d.assumptions.revision!==c.revision)throw Error('Abweichender Kontext');spec.restore(d);adopt(d);}catch(e){if(g===generation)$(`${id}-info`).textContent=e.message;}finally{setBusy(false);}};
   $(`${id}-time`).oninput=()=>{if(!data)return;const h=Number($(`${id}-time`).value);sharedCursor.pause(id);update(h);sharedCursor.seek(id,h);};
   for(const control of spec.controls||[])$(control).addEventListener('change',()=>clear(false));
-  for(const control of ['sim-workspace','sim-toggle'])$(control).addEventListener('change',()=>clear());
-  for(const control of ['sim-save','sim-restore','sim-create'])$(control).addEventListener('click',()=>clear());
+  for(const evt of ['tw-scenario-context','tw-scenario-mode'])document.addEventListener(evt,()=>clear());
   for(const evt of ['tw-planning-revision','tw-simulator-revision'])document.addEventListener(evt,e=>{if(e.detail.wid===$('sim-workspace').value)clear();});
  }
  let auditGeneration=0;
  function invalidateAudit(){auditGeneration++;$('chem-audit-info').textContent='';$('chem-confirm').checked=false;}
- for(const id of ['chem-variant','sim-workspace','sim-toggle'])$(id).addEventListener('change',invalidateAudit);
- for(const id of ['sim-save','sim-restore','sim-create'])$(id).addEventListener('click',invalidateAudit);
+ $('chem-variant').addEventListener('change',invalidateAudit);
+ for(const evt of ['tw-scenario-context','tw-scenario-mode'])document.addEventListener(evt,invalidateAudit);
  for(const evt of ['tw-planning-revision','tw-simulator-revision'])document.addEventListener(evt,e=>{if(e.detail.wid===$('sim-workspace').value)invalidateAudit();});
  $('chem-audit').onclick=async()=>{const g=++auditGeneration;try{const c=await context(),a=await api(`research/equivalence-audit/${c.workspace_id}/${c.revision}`,{synthetic:true,variant:Number($('chem-variant').value)});if(g===auditGeneration)$('chem-audit-info').textContent=describeAudit(a);}catch(e){if(g===auditGeneration)$('chem-audit-info').textContent=e.message;}};
 }

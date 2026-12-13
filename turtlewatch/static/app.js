@@ -35,8 +35,8 @@ absorptionUI(api);
 systemicUI(api);
 calibrationUI(api);
 $('shared-clock').onchange=()=>sharedCursor.setEnabled($('shared-clock').checked);
-for(const id of ['sim-workspace','sim-toggle'])$(id).addEventListener('change',()=>sharedCursor.reset());
-for(const id of ['sim-save','sim-restore','sim-create'])$(id).addEventListener('click',()=>sharedCursor.reset());
+for(const evt of ['tw-scenario-context','tw-scenario-mode'])document.addEventListener(evt,()=>sharedCursor.reset());
+for(const evt of ['tw-planning-revision','tw-simulator-revision'])document.addEventListener(evt,e=>{if(e.detail.wid===$('sim-workspace').value)sharedCursor.reset();});
 function navigate(p){generation++;page=p;$('lab-prev').value='';if(p==='planning')loadPlanning();if(p==='medications')loadMedication();if(p==='optimizer')loadOptimizer();if(p==='knowledge')loadKnowledge();if(p==='sandbox')loadSimulator();for(const e of document.querySelectorAll('.page'))e.hidden=e.id!==(isHealth()?'health':p);for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}if(isHealth()){ $('health-title').textContent=p==='records'?'Test-Gesundheitsakte · Ausgangsdaten':'Test-Simulation · getrennte Kopie';$('baseline-box').hidden=p!=='simulations';$('events').replaceChildren();$('scope-info').textContent='';options($('scope'),[]);refresh();}}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>navigate(b.dataset.page);
 function field(parent,name,value){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value??'Nicht hinterlegt';parent.append(dt,dd);}

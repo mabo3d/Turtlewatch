@@ -65,3 +65,57 @@ export function timeVariantProjection(variant,previous,generated){
  }
  return {events,generated:nextGenerated};
 }
+
+// One shared guard for operations that replace the active scenario context.
+// A dirty planning draft belongs to its original context; never silently
+// transfer it into a different scenario. Turning simulation off is not a switch.
+export function createContextGuard(){
+ const editors=new Map();let transition=null;
+ function reason(operation){
+  if(transition)return 'Szenariowechsel läuft – Vorgang zuerst abschließen.';
+  for(const [name,read] of editors){
+   const {dirty,busy}=read();
+   if(busy)return `${name}: laufende Bearbeitung – Vorgang zuerst abschließen.`;
+   if(dirty&&operation!=='toggle')return `${name}: ungespeicherter Entwurf – zuerst speichern oder ausdrücklich neu laden.`;
+  }
+  return null;
+ }
+ return {
+  register(name,read){editors.set(name,read);return ()=>editors.delete(name);},
+  reason,
+  transitioning:()=>transition!==null,
+  begin(operation){
+   const error=reason(operation);if(error)return {error};
+   const token=Symbol(operation);transition=token;
+   return {release(){if(transition===token)transition=null;}};
+  }
+ };
+}
+export const scenarioContextGuard=createContextGuard();
+
+// Read-only live projections, not a second persisted medication store.
+// Each editor remains the author of its own draft; only the backend can commit.
+export function createDraftProjections(){
+ const drafts=new Map(),listeners=new Set();
+ const notify=()=>{for(const listener of listeners)listener();};
+ return {
+  publish(editor,context,projection){
+   if(!context||typeof context.id!=='string'||!context.id||!Number.isInteger(context.revision)||context.revision<0)throw Error('Eindeutiger Entwurfskontext erforderlich');
+   drafts.set(editor,structuredClone({context,projection}));notify();
+  },
+  clear(editor){if(drafts.delete(editor))notify();},
+  read(editor,id){const entry=drafts.get(editor);return entry?.context.id===id?structuredClone(entry):null;},
+  subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);}
+ };
+}
+export const scenarioDrafts=createDraftProjections();
+export function draftNotice(entry,latestRevision){
+ if(!entry)return '';
+ const {context,projection}=entry;
+ const requests=projection.requests.map(r=>`${r.ingredient_id.toUpperCase()} · ${r.target||'Menge offen'}${r.target?' µg/'+(r.period==='day'?'Tag':'Woche'):''} · ${r.choices.map(c=>c.product_id+' 1/'+c.denominator).join(', ')||'Präparat offen'}${r.hypothetical?' · hypothetische Teilbarkeit':''}${r.allow_zero_days?' · rein mathematische Nulltage':''}`);
+ const detail=[...requests];
+ if(Number.isInteger(projection.events))detail.push(`${projection.events} Entwurfsereignisse`);
+ if(Number.isInteger(projection.labs))detail.push(`${projection.labs} Laborwertbearbeitungen`);
+ if(projection.medication_locked)detail.push('Medikamenteneingabe gesperrt');
+ return `Ungespeicherter Testentwurf · Basisrevision ${context.revision}${latestRevision>context.revision?' (neuerer gespeicherter Stand vorhanden)':''}: ${detail.join(' | ')||'keine Wirkstoffvorgabe'} · Nur Vorschau, keine Übernahme oder medizinische Freigabe.`;
+}

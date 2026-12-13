@@ -55,3 +55,33 @@ test('revision fence rejects delayed reads even after local context reset',async
  assert.equal(revisionDecision(null,false,w('a',7),'a'),'restore');
  assert.equal(revisionDecision(null,false,{id:'a',current:{revision:7,workspace_id:'b'}},'a'),'ignore');
 });
+
+test('scenario context guard protects dirty drafts but permits a buffered mode toggle',async()=>{
+ const {createContextGuard}=await import('../turtlewatch/static/scenario_sync.js');
+ const guard=createContextGuard();let dirty=true,busy=false;
+ const unregister=guard.register('Planung',()=>({dirty,busy}));
+ for(const operation of ['switch','create','restore'])assert.match(guard.begin(operation).error,/ungespeicherter Entwurf/);
+ const off=guard.begin('toggle');assert.equal(guard.transitioning(),true);
+ assert.match(guard.begin('switch').error,/Szenariowechsel läuft/);off.release();assert.equal(guard.transitioning(),false);
+ busy=true;assert.match(guard.begin('toggle').error,/laufende Bearbeitung/);busy=false;dirty=false;
+ const first=guard.begin('switch');assert.equal(guard.transitioning(),true);first.release();
+ const second=guard.begin('create');first.release();assert.equal(guard.transitioning(),true,'alte Freigabe darf neueren Wechsel nicht öffnen');second.release();
+ dirty=true;unregister();const third=guard.begin('restore');assert.ok(third.release);third.release();
+});
+test('a rejected scenario operation cannot acquire the transition lock',async()=>{
+ const {createContextGuard}=await import('../turtlewatch/static/scenario_sync.js');const guard=createContextGuard();
+ guard.register('Planung',()=>({dirty:true,busy:false}));guard.register('Forschung',()=>({dirty:false,busy:true}));
+ assert.ok(guard.begin('switch').error);assert.ok(guard.begin('toggle').error);assert.equal(guard.transitioning(),false);
+});
+
+test('live draft projections are scoped, revision-labelled and isolated from editor mutation',async()=>{
+ const {createDraftProjections,draftNotice}=await import('../turtlewatch/static/scenario_sync.js');
+ const bus=createDraftProjections();let calls=0;const unsub=bus.subscribe(()=>calls++);
+ const context={id:'a',revision:4},p={requests:[{ingredient_id:'t4',target:'123.456',period:'day',choices:[{product_id:'p',denominator:2}]}],events:7};
+ bus.publish('planning',context,p);p.requests[0].target='1';context.revision=9;
+ assert.equal(bus.read('planning','b'),null);assert.equal(bus.read('simulator','a'),null);
+ const view=bus.read('planning','a');assert.equal(view.context.revision,4);assert.equal(view.projection.requests[0].target,'123.456');view.projection.requests[0].target='0';
+ const text=draftNotice(bus.read('planning','a'),5);assert.match(text,/123\.456 µg\/Tag/);assert.match(text,/neuerer gespeicherter Stand/);assert.match(text,/keine Übernahme oder medizinische Freigabe/);
+ assert.equal(draftNotice(null,5),'');assert.throws(()=>bus.publish('planning',{id:'a',revision:-1},p));
+ bus.clear('planning');assert.equal(bus.read('planning','a'),null);assert.equal(calls,2);unsub();bus.publish('planning',{id:'b',revision:0},p);assert.equal(calls,2);
+});
