@@ -1,0 +1,516 @@
+{
+  "sources": [
+    {
+      "id": "pil-henning50",
+      "revision": 2,
+      "title": "Gebrauchsinformation L-Thyroxin Henning 50",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-50",
+      "document_version": "2026-09",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-13",
+      "retrieval_scope": "Indexierte HTML-Abschnitte und separat bestätigter Revisionshinweis; keine vollständige archivierte Fassung."
+    },
+    {
+      "id": "pil-henning100",
+      "revision": 2,
+      "title": "Gebrauchsinformation L-Thyroxin Henning 100",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-100",
+      "document_version": "2026-09",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-13",
+      "retrieval_scope": "Indexierte HTML-Abschnitte und separat bestätigter Revisionshinweis; keine vollständige archivierte Fassung."
+    },
+    {
+      "id": "pil-thybon20",
+      "revision": 2,
+      "title": "Gebrauchsinformation Thybon 20 Henning",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning",
+      "document_version": "2026-09",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-13",
+      "retrieval_scope": "Indexierte HTML-Abschnitte und separat bestätigter Revisionshinweis; keine vollständige archivierte Fassung."
+    }
+  ],
+  "facts": [
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning50",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "id": "henning50-ion-exchanger",
+      "summary": "Aufnahmeinteraktion mit Ionenaustauschern und Phosphatbindern",
+      "conditions": "Hersteller nennt nachfolgende Einnahme nach 4–5 h. Nur Unterschreitung der unteren Grenze wird quantitativ geprüft.",
+      "locator": "Abschnitt 2: Ionenaustauscherharze",
+      "lower": "4",
+      "upper": "5",
+      "unit": "h",
+      "uncertainty": "Keine Aussage über Sicherheit oberhalb der Prüfgrenze; umgekehrte Reihenfolge und weitere Bedingungen ungeklärt.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "colestyramine",
+          "colestipol",
+          "sevelamer",
+          "calcium_polystyrene_sulfonate",
+          "sodium_polystyrene_sulfonate"
+        ],
+        "possible_kinds": [],
+        "code": "ion_exchanger_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false,
+        "retain_unresolved_context": true
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning50",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "id": "henning50-sucralfate",
+      "summary": "Aufnahmeinteraktion mit Sucralfat",
+      "conditions": "Schilddrüsenpräparat vor Sucralfat; Mindestabstand 2 h.",
+      "locator": "Abschnitt 2: Aluminiumhaltige magensäurebindende Arzneimittel",
+      "lower": "2",
+      "upper": "2",
+      "unit": "h",
+      "uncertainty": "Nur Forschungsprüfung; keine Freigabe und kein quantitativer Resorptionsfaktor.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "sucralfate"
+        ],
+        "possible_kinds": [],
+        "code": "sucralfate_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false,
+        "retain_unresolved_context": true
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning50",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "id": "henning50-ppi",
+      "summary": "Begleitbehandlung mit Protonenpumpenhemmern",
+      "conditions": "Mögliche Aufnahmebeeinträchtigung; ärztliche Kontrolle der Schilddrüsenfunktion erforderlich.",
+      "locator": "Abschnitt 2: Protonenpumpenhemmer",
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "uncertainty": "Kein gesicherter Mindestabstand oder Wirkungsfaktor aus dieser Quelle; Zeitverschiebung hebt Befund nicht auf.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "ppi"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "type": "pharmacokinetic",
+        "priority": "unknown",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning100",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "id": "henning100-ion-exchanger",
+      "summary": "Aufnahmeinteraktion mit Ionenaustauschern und Phosphatbindern",
+      "conditions": "Hersteller nennt nachfolgende Einnahme nach 4–5 h. Nur Unterschreitung der unteren Grenze wird quantitativ geprüft.",
+      "locator": "Abschnitt 2: Ionenaustauscherharze",
+      "lower": "4",
+      "upper": "5",
+      "unit": "h",
+      "uncertainty": "Keine Aussage über Sicherheit oberhalb der Prüfgrenze; umgekehrte Reihenfolge und weitere Bedingungen ungeklärt.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "colestyramine",
+          "colestipol",
+          "sevelamer",
+          "calcium_polystyrene_sulfonate",
+          "sodium_polystyrene_sulfonate"
+        ],
+        "possible_kinds": [],
+        "code": "ion_exchanger_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false,
+        "retain_unresolved_context": true
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning100",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "id": "henning100-sucralfate",
+      "summary": "Aufnahmeinteraktion mit Sucralfat",
+      "conditions": "Schilddrüsenpräparat vor Sucralfat; Mindestabstand 2 h.",
+      "locator": "Abschnitt 2: Aluminiumhaltige magensäurebindende Arzneimittel",
+      "lower": "2",
+      "upper": "2",
+      "unit": "h",
+      "uncertainty": "Nur Forschungsprüfung; keine Freigabe und kein quantitativer Resorptionsfaktor.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "sucralfate"
+        ],
+        "possible_kinds": [],
+        "code": "sucralfate_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false,
+        "retain_unresolved_context": true
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "category": "administration",
+      "source_id": "pil-henning100",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "id": "henning100-ppi",
+      "summary": "Begleitbehandlung mit Protonenpumpenhemmern",
+      "conditions": "Mögliche Aufnahmebeeinträchtigung; ärztliche Kontrolle der Schilddrüsenfunktion erforderlich.",
+      "locator": "Abschnitt 2: Protonenpumpenhemmer",
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "uncertainty": "Kein gesicherter Mindestabstand oder Wirkungsfaktor aus dieser Quelle; Zeitverschiebung hebt Befund nicht auf.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "ppi"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "type": "pharmacokinetic",
+        "priority": "unknown",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT3",
+      "category": "administration",
+      "source_id": "pil-thybon20",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "id": "thybon20-ion-exchanger",
+      "summary": "Aufnahmeinteraktion mit Ionenaustauschern und Phosphatbindern",
+      "conditions": "Hersteller nennt nachfolgende Einnahme nach 4–5 h. Nur Unterschreitung der unteren Grenze wird quantitativ geprüft.",
+      "locator": "Abschnitt 2: Ionenaustauscherharze",
+      "lower": "4",
+      "upper": "5",
+      "unit": "h",
+      "uncertainty": "Keine Aussage über Sicherheit oberhalb der Prüfgrenze; umgekehrte Reihenfolge und weitere Bedingungen ungeklärt. Aufnahmehemmung bei Kalium-/Phosphatbindern als möglich beschrieben.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "colestyramine",
+          "colestipol",
+          "sevelamer",
+          "calcium_polystyrene_sulfonate",
+          "sodium_polystyrene_sulfonate"
+        ],
+        "possible_kinds": [],
+        "code": "ion_exchanger_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false,
+        "retain_unresolved_context": true
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT3",
+      "category": "administration",
+      "source_id": "pil-thybon20",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "id": "thybon20-sucralfate",
+      "summary": "Aufnahmeinteraktion mit Sucralfat",
+      "conditions": "Schilddrüsenpräparat vor Sucralfat; Mindestabstand 2 h.",
+      "locator": "Abschnitt 2: Aluminiumhaltige magensäurebindende Arzneimittel",
+      "lower": "2",
+      "upper": "2",
+      "unit": "h",
+      "uncertainty": "Nur Forschungsprüfung; keine Freigabe und kein quantitativer Resorptionsfaktor.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "sucralfate"
+        ],
+        "possible_kinds": [],
+        "code": "sucralfate_spacing",
+        "direction": "after_medication",
+        "type": "pharmacokinetic",
+        "priority": "evidence",
+        "generic_identity_unconfirmed": false,
+        "retain_unresolved_context": true
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "henning50-biotin",
+      "category": "assay",
+      "summary": "Biotin: mögliche Störung von Labormessungen",
+      "conditions": "Bei Schilddrüsen-Laborkontrollen aktuelle oder kürzlich erfolgte Biotineinnahme dem Arzt und Labor mitteilen.",
+      "locator": "Abschnitt 2: Warnhinweise und Vorsichtsmaßnahmen / Biotin",
+      "uncertainty": "Messverfahren, Dosis und Zeitverlauf unbekannt. Kein pauschaler Absetzabstand, keine Korrektur von Messwerten, kein physiologischer Wirkungsfaktor.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "biotin"
+        ],
+        "possible_kinds": [],
+        "code": "biotin",
+        "direction": "context_only",
+        "type": "lab_analytical",
+        "priority": "unknown",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "henning50-coumarin",
+      "category": "interaction",
+      "summary": "Cumarinderivate: mögliche Verstärkung der Gerinnungshemmung",
+      "conditions": "Begleitbehandlung erfordert ärztliche Kontrolle der Gerinnung. Keine selbstständige Dosisänderung.",
+      "locator": "Abschnitt 2: Gerinnungshemmende Arzneimittel (Cumarinderivate)",
+      "uncertainty": "Klinische Interaktion; pharmakodynamische Wirkungsänderung als Prüfhinweis, kein belastbarer Mindestabstand oder quantitativer Faktor. Konkretes Präparat und Verlauf ungeklärt.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "coumarin_anticoagulant"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "type": "pharmacodynamic",
+        "priority": "unknown",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "henning100-biotin",
+      "category": "assay",
+      "summary": "Biotin: mögliche Störung von Labormessungen",
+      "conditions": "Bei Schilddrüsen-Laborkontrollen aktuelle oder kürzlich erfolgte Biotineinnahme dem Arzt und Labor mitteilen.",
+      "locator": "Abschnitt 2: Warnhinweise und Vorsichtsmaßnahmen / Biotin",
+      "uncertainty": "Messverfahren, Dosis und Zeitverlauf unbekannt. Kein pauschaler Absetzabstand, keine Korrektur von Messwerten, kein physiologischer Wirkungsfaktor.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "biotin"
+        ],
+        "possible_kinds": [],
+        "code": "biotin",
+        "direction": "context_only",
+        "type": "lab_analytical",
+        "priority": "unknown",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "henning100-coumarin",
+      "category": "interaction",
+      "summary": "Cumarinderivate: mögliche Verstärkung der Gerinnungshemmung",
+      "conditions": "Begleitbehandlung erfordert ärztliche Kontrolle der Gerinnung. Keine selbstständige Dosisänderung.",
+      "locator": "Abschnitt 2: Gerinnungshemmende Arzneimittel (Cumarinderivate)",
+      "uncertainty": "Klinische Interaktion; pharmakodynamische Wirkungsänderung als Prüfhinweis, kein belastbarer Mindestabstand oder quantitativer Faktor. Konkretes Präparat und Verlauf ungeklärt.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "coumarin_anticoagulant"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "type": "pharmacodynamic",
+        "priority": "unknown",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "thybon20-biotin",
+      "category": "assay",
+      "summary": "Biotin: mögliche Störung von Labormessungen",
+      "conditions": "Bei Schilddrüsen-Laborkontrollen aktuelle oder kürzlich erfolgte Biotineinnahme dem Arzt und Labor mitteilen.",
+      "locator": "Abschnitt 2: Warnhinweise und Vorsichtsmaßnahmen / Biotin",
+      "uncertainty": "Messverfahren, Dosis und Zeitverlauf unbekannt. Kein pauschaler Absetzabstand, keine Korrektur von Messwerten, kein physiologischer Wirkungsfaktor.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "biotin"
+        ],
+        "possible_kinds": [],
+        "code": "biotin",
+        "direction": "context_only",
+        "type": "lab_analytical",
+        "priority": "unknown",
+        "generic_identity_unconfirmed": false
+      }
+    },
+    {
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 2,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "id": "thybon20-coumarin",
+      "category": "interaction",
+      "summary": "Cumarinderivate: mögliche Verstärkung der Gerinnungshemmung",
+      "conditions": "Begleitbehandlung erfordert ärztliche Kontrolle der Gerinnung. Keine selbstständige Dosisänderung.",
+      "locator": "Abschnitt 2: Gerinnungshemmende Arzneimittel (Cumarinderivate)",
+      "uncertainty": "Klinische Interaktion; pharmakodynamische Wirkungsänderung als Prüfhinweis, kein belastbarer Mindestabstand oder quantitativer Faktor. Konkretes Präparat und Verlauf ungeklärt.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "coumarin_anticoagulant"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "type": "pharmacodynamic",
+        "priority": "unknown",
+        "generic_identity_unconfirmed": false
+      }
+    }
+  ]
+}

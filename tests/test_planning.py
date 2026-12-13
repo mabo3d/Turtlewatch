@@ -238,7 +238,7 @@ def test_selected_planning_absorption_absolute_dst(setup):
 def test_specific_rule_sources_and_boundaries(setup):
     c,p,r,s=setup
     rules=c.get('/api/v1/knowledge/planning-rules').json()
-    assert rules['rule_version']=='AP11-research-3' and len(rules['rules'])==11 and not rules['clinical_ready']
+    assert rules['rule_version']=='AP11-research-4' and len(rules['rules'])==25 and not rules['clinical_ready']
     for pid in ('henning50','henning100','thybon20'):
         for at,expected in [('2026-12-14T11:59:00+01:00',True),('2026-12-14T12:00:00+01:00',False)]:
             a=c.post(url(s),json=body(event(product_id=pid),event('colesevelam',at))).json()
@@ -618,3 +618,99 @@ def test_model_preview_rejects_revision_changed_during_calculation(setup,monkeyp
     r=c.post(root+'/2/model-preview',json={'synthetic':True,'confirm_chemical_assumptions':True,'duration':168})
     assert r.status_code==409 and 'während Berechnung' in r.text
     with connection(path) as db:assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+
+
+@pytest.mark.parametrize('pid',['henning50','henning100','thybon20'])
+@pytest.mark.parametrize('kind,limit,code',[('colestyramine',240,'ion_exchanger_spacing'),('colestipol',240,'ion_exchanger_spacing'),('sevelamer',240,'ion_exchanger_spacing'),('calcium_polystyrene_sulfonate',240,'ion_exchanger_spacing'),('sodium_polystyrene_sulfonate',240,'ion_exchanger_spacing'),('sucralfate',120,'sucralfate_spacing')])
+def test_dev21_new_spacing_rules(setup,pid,kind,limit,code):
+    from datetime import datetime,timedelta
+    c,p,r,s=setup
+    start=datetime.fromisoformat('2026-12-14T08:00:00+01:00')
+    for minutes in (-1,0,limit-1,limit,limit+61):
+        at=(start+timedelta(minutes=minutes)).isoformat()
+        result=c.post(url(s),json=body(event(product_id=pid),event(kind,at)))
+        assert result.status_code==200,result.text
+        a=result.json(); matches=[x for x in a['conflicts'] if x['code']==code]
+        assert bool(matches)==(0<=minutes<limit)
+        assert not a['clinical_ready'] and not a['forecast_ready']
+        residual=[x for x in a['conflicts'] if x['code']=='unresolved_context']
+        assert len(residual)==1 and residual[0]['source_revision']==2
+        assert residual[0]['interaction_type']=='pharmacokinetic' and 'minimum_minutes' not in residual[0]
+        if matches:
+            x=matches[0]; assert x['severity']=='evidence' and x['minimum_minutes']==limit and x['actual_minutes']==minutes
+            assert x['source_revision']==2 and x['document_version']=='2026-09' and x['interaction_type']=='pharmacokinetic'
+            assert x['fact_id']==pid+('-sucralfate' if kind=='sucralfate' else '-ion-exchanger')
+
+
+@pytest.mark.parametrize('pid',['henning50','henning100','thybon20'])
+def test_dev21_ppi_no_invented_spacing(setup,pid):
+    c,p,r,s=setup
+    for at in ('2026-12-13T04:00:00+01:00','2026-12-14T08:00:00+01:00','2026-12-16T20:00:00+01:00'):
+        a=c.post(url(s),json=body(event(product_id=pid),event('ppi',at))).json()
+        matches=[x for x in a['conflicts'] if x['severity']=='unknown']
+        assert len(matches)==1 and matches[0]['code']=='unresolved_context'
+        x=matches[0];assert 'minimum_minutes' not in x and not a['clinical_ready']
+        if pid!='thybon20':
+            assert x['fact_id']==pid+'-ppi' and x['source_revision']==2 and x['interaction_type']=='pharmacokinetic'
+        else: assert 'fact_id' not in x
+        assert c.post(url(s,'model-run'),json=body(event(product_id=pid),event('ppi',at),confirm_chemical_assumptions=True)).status_code==422
+
+
+def test_dev21_spacing_crosses_dst_and_midnight(setup):
+    c,p,r,s=setup
+    a=c.post(url(s),json=body(event(at='2026-03-29T01:00:00+01:00'),event('sevelamer','2026-03-29T05:00:00+02:00'))).json()
+    assert next(x for x in a['conflicts'] if x['code']=='ion_exchanger_spacing')['actual_minutes']==180
+    a=c.post(url(s),json=body(event(at='2026-12-13T23:00:00+01:00'),event('colestyramine','2026-12-14T03:00:00+01:00'))).json()
+    assert not any(x['code']=='ion_exchanger_spacing' for x in a['conflicts'])
+    assert any(x['code']=='unresolved_context' for x in a['conflicts'])
+
+
+def test_dev21_joint_optimizer_and_model_gate(setup):
+    c,p,r,s=setup
+    b=joint_body(event('sevelamer','2026-12-14T11:00:00+01:00'))
+    a=c.post(url(s,'joint-variants'),json=b);assert a.status_code==200,a.text
+    result=a.json(); assert result['rejected']>0 and result['variants']
+    for v in result['variants']:
+        assert not any(x['severity']=='evidence' for x in v['conflicts'])
+        assert any(x['code']=='unresolved_context' for x in v['conflicts']) and not v['clinical_ready']
+        assert next(e for e in v['events'] if e['kind']=='medication')['at']=='2026-12-14T07:00:00+01:00'
+    a=c.post(url(s,'model-run'),json=body(event(),event('sevelamer','2026-12-14T13:00:00+01:00'),confirm_chemical_assumptions=True))
+    assert a.status_code==422
+
+
+def test_dev21_ppi_solver_pruning_matches_exhaustive(setup):
+    from itertools import product
+    from fractions import Fraction
+    from turtlewatch.planning import JointSearch,MultiSearch,Plan,Event,joint_variants,evaluate,multi_variants
+    c,p,r,s=setup
+    b=multi_body();b['search_mode']='extended';b['events']=[event('ppi','2026-12-14T12:00:00+01:00')]
+    req=MultiSearch.model_validate(b)
+    with connection(p) as db:
+        ordered=sorted(req.optimizers,key=lambda o:o.ingredient_id,reverse=True)
+        groups=[joint_variants(db,s,JointSearch(synthetic=True,events=req.events,timezone=req.timezone,monday=req.monday,schedules=req.schedules,optimizer=o,search_mode='extended'),all_candidates=True)['variants'] for o in ordered]
+        expected=[]
+        for pair in product(*groups):
+            rows=[row for v in pair for row in v['events'] if row['index']>=len(req.events)]
+            ev=[*req.events,*[Event.model_validate({k:r[k] for k in Event.model_fields}) for r in rows]]
+            checked=evaluate(db,s,Plan(synthetic=True,timezone=req.timezone,events=ev))
+            if any(x['severity'] in ('hard','evidence') for x in checked['conflicts']): continue
+            score=(sum(x['severity']=='unknown' for x in checked['conflicts']),sum(abs(Fraction(v['amount_variant']['deviation']))*100/Fraction(o.target) for v,o in zip(pair,ordered)),sum(v['amount_variant']['secondary_score'] for v in pair),len({r['utc'] for r in checked['events'] if r['kind']=='medication'}))
+            expected.append((score,checked['events']))
+        expected.sort(key=lambda x:x[0]);actual=multi_variants(db,s,req)
+    assert [v['events'] for v in actual['variants']]==[e for _,e in expected[:3]]
+    assert actual['variants'] and all(v['objectives']['unresolved_count']==14 for v in actual['variants'])
+    assert actual['combined_checked']+actual['combined_pruned']==actual['combined_candidates']
+
+
+@pytest.mark.parametrize('pid',['henning50','henning100','thybon20'])
+@pytest.mark.parametrize('kind,code,typ,suffix',[('biotin','biotin','lab_analytical','biotin'),('coumarin_anticoagulant','unresolved_context','pharmacodynamic','coumarin')])
+def test_dev21_qualitative_types_and_no_automatic_clearance(setup,pid,kind,code,typ,suffix):
+    c,p,r,s=setup
+    for at in ('2026-12-13T04:00:00+01:00','2026-12-14T08:00:00+01:00','2026-12-16T20:00:00+01:00'):
+        a=c.post(url(s),json=body(event(product_id=pid),event(kind,at)))
+        assert a.status_code==200,a.text
+        result=a.json(); findings=[x for x in result['conflicts'] if x['severity']=='unknown']
+        assert len(findings)==1
+        x=findings[0];assert x['code']==code and x['interaction_type']==typ and x['fact_id']==pid+'-'+suffix and x['source_revision']==2
+        assert 'minimum_minutes' not in x and not result['clinical_ready'] and not result['forecast_ready']
+    assert c.post(url(s,'model-run'),json=body(event(product_id=pid),event(kind),confirm_chemical_assumptions=True)).status_code==422

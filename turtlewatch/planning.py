@@ -27,7 +27,7 @@ ETA='https://pmc.ncbi.nlm.nih.gov/articles/PMC12323320/'
 THYBON='https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning/'
 from turtlewatch.knowledge import RULE_VERSION, screening_rules
 class Event(Strict):
-    kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam']
+    kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant']
     at: str = Field(max_length=40)
     product_id: str | None = None
     half_units: StrictInt | None = Field(default=None,ge=1,le=200)
@@ -99,20 +99,31 @@ def evaluate(db,sid,body):
         for u,b in events:
             if a['index']==b['index']: continue
             minutes=(u-t).total_seconds()/60; k=b['kind']; pair=[a['index'],b['index']]
+            source_context=False
             for entry in rules:
                 f,src=entry['fact'],entry['source']; rule=f['screening_rule']
                 if rule.get('ingredient_id',a['ingredient'])!=a['ingredient'] or a['product_id'] not in rule.get('product_ids',[a['product_id']]): continue
                 if k not in rule['kinds'] and k not in rule['possible_kinds']: continue
+                provenance=dict(fact_id=f['id'],fact_revision=f['revision'],source_revision=src['revision'],document_version=src['document_version'],locator=f['locator'],source_kind=src['evidence_type'],conditions=f['conditions'],interaction_type=rule['type'])
+                if rule['direction']=='context_only':
+                    conflict(rule['code'],pair,f['summary']+' – '+f['uncertainty'],src['url'],'unknown',**provenance)
+                    source_context=True
+                    continue
                 threshold=float(Fraction(f['lower'])*60)
                 if 0<=minutes<threshold:
                     possible=k in rule['possible_kinds']
                     message=('Leitlinienabstand' if src['evidence_type']=='guideline' else 'Präparatspezifischer Abstand')+' im Forschungscheck unterschritten'+('; konkrete Substanz bestätigen' if possible else '')
-                    conflict(rule['code'],pair,message,src['url'],'evidence',fact_id=f['id'],fact_revision=f['revision'],source_revision=src['revision'],document_version=src['document_version'],locator=f['locator'],source_kind=src['evidence_type'],minimum_minutes=threshold,actual_minutes=minutes,conditions=f['conditions'],context_identity_unconfirmed=possible)
+                    conflict(rule['code'],pair,message,src['url'],'evidence',minimum_minutes=threshold,actual_minutes=minutes,context_identity_unconfirmed=possible,**provenance)
+                if rule.get('retain_unresolved_context'):
+                    # Even a satisfied numerical screen cannot establish safety.
+                    # Exactly one unknown finding per pair preserves the solver bound.
+                    conflict('unresolved_context',pair,f['summary']+' – '+f['uncertainty'],src['url'],'unknown',**provenance)
+                    source_context=True
             # This is an unresolved-context screen, not an assumed drug action duration.
-            if (k in ('calcium','iron','antacid','magnesium','meal','other') and abs(minutes)<=1440) or k in ('ppi','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam') or (k=='coffee' and minutes<0 and a['ingredient']=='t4'):
+            if not source_context and ((k in ('calcium','iron','antacid','magnesium','meal','other') and abs(minutes)<=1440) or k in ('ppi','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant') or (k=='coffee' and minutes<0 and a['ingredient']=='t4')):
                 conflict('unresolved_context',pair,'Konkrete Substanz, Bedingungen und vollständige Wechselwirkungsprüfung fehlen',ETA if a['ingredient']=='t4' else THYBON)
-            if k=='biotin':
-                conflict('biotin',pair,'Messmethodenabhängige Laborinterferenz prüfen; kein physiologischer Faktor',ETA)
+            if k=='biotin' and not source_context:
+                conflict('biotin',pair,'Messmethodenabhängige Laborinterferenz prüfen; kein physiologischer Faktor',ETA,interaction_type='lab_analytical')
             if k=='lab': conflict('lab_context',pair,'Probenzeitpunkt und Messverfahren prüfen')
     daily={}
     for t,row in events:

@@ -1,5 +1,6 @@
 """Read-only evidence catalogue. No clinical or model authorization."""
 import json
+from fractions import Fraction
 from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from turtlewatch.db import connection
@@ -32,11 +33,13 @@ def seed_ap11(db):
 # Rule revisions are pinned to this release; importing newer unreviewed facts
 # does not silently activate them. The existing immutable knowledge tables own
 # both source metadata and numerical rule thresholds.
-RULE_VERSION='AP11-research-3'
+RULE_VERSION='AP11-research-4'
 RULE_IDS=tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100','thybon20') for suffix in ('spacing','colesevelam'))+tuple((f'{pid}-breakfast',1) for pid in ('henning50','henning100'))+(('eta-coffee',2),('eta-calcium',2),('eta-iron',2))
 
-def seed_ap11_dev10(db):
-    data=json.loads((Path(__file__).parent/'knowledge_seed_ap11_dev10.json').read_text(encoding='utf-8'))
+RULE_IDS+=tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100','thybon20') for suffix in ('ion-exchanger','sucralfate'))+tuple((f'{pid}-ppi',1) for pid in ('henning50','henning100'))+tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100','thybon20') for suffix in ('biotin','coumarin'))
+
+def seed_versioned(db, filename):
+    data=json.loads((Path(__file__).parent/filename).read_text(encoding='utf-8'))
     for table,rows in (('knowledge_source',data['sources']),('knowledge_fact',data['facts'])):
         for item in rows:
             old=db.execute(f'SELECT payload FROM {table} WHERE id=? AND revision=?',(item['id'],item['revision'])).fetchone()
@@ -47,13 +50,27 @@ def seed_ap11_dev10(db):
             if table=='knowledge_source': db.execute('INSERT INTO knowledge_source VALUES (?,?,?)',(item['id'],item['revision'],payload))
             else: db.execute('INSERT INTO knowledge_fact VALUES (?,?,?,?,?)',(item['id'],item['revision'],item['source_id'],item['source_revision'],payload))
 
+def seed_ap11_dev10(db):
+    seed_versioned(db,'knowledge_seed_ap11_dev10.json')
+
+def seed_ap11_dev21(db):
+    seed_versioned(db,'knowledge_seed_ap11_dev21.json')
+
 def screening_rules(db):
     out=[]
     for fid,rev in RULE_IDS:
         row=db.execute('SELECT f.payload,s.payload FROM knowledge_fact f JOIN knowledge_source s ON s.id=f.source_id AND s.revision=f.source_revision WHERE f.id=? AND f.revision=?',(fid,rev)).fetchone()
         if row is None: raise RuntimeError('Verbindliche Forschungsregel fehlt: '+fid)
         fact,source=map(json.loads,row)
-        if fact['clinical_release'] or fact['model_release'] or fact['unit']!='h': raise RuntimeError('Unzulässige Forschungsregel: '+fid)
+        rule=fact['screening_rule']
+        if fact['clinical_release'] or fact['model_release']:
+            raise RuntimeError('Unzulässige Forschungsregel: '+fid)
+        if rule['direction']=='after_medication':
+            valid=fact['unit']=='h' and rule['priority']=='evidence' and 0<Fraction(fact['lower'])<=Fraction(fact['upper'])
+        elif rule['direction']=='context_only':
+            valid=all(fact[k] is None for k in ('unit','lower','upper')) and rule['priority']=='unknown'
+        else: valid=False
+        if not valid: raise RuntimeError('Unzulässige Forschungsregel: '+fid)
         out.append({'fact':fact,'source':source})
     return out
 
@@ -80,5 +97,5 @@ def router(path):
         with connection(path) as db: return {'rule_version':RULE_VERSION,'rules':screening_rules(db),'clinical_ready':False,'model_ready':False}
     @r.get('/release')
     def release():
-        return {'catalog_version':3,'model_ready':False,'clinical_ready':False,'approved_pause_rules':[], 'model_parameters':[], 'reason':'Unabhängige fachliche Prüfung und Modellvalidierung fehlen.'}
+        return {'catalog_version':4,'model_ready':False,'clinical_ready':False,'approved_pause_rules':[], 'model_parameters':[], 'reason':'Unabhängige fachliche Prüfung und Modellvalidierung fehlen.'}
     return r

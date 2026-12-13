@@ -56,3 +56,16 @@ test('search summary separates checked from ranked-out candidates and handles ol
  assert.doesNotMatch(searchSummary({variants:[],combined_candidates:10,combined_checked:1,combined_pruned:2}),/vollständig geprüft/);
  assert.doesNotMatch(searchSummary({variants:[],combined_candidates:10,combined_checked:1,combined_pruned:9}),/davon/);
 });
+
+import {conflictPresentation} from '../turtlewatch/static/planning_calendar.js';
+test('classified context findings preserve evidence provenance across all language levels',()=>{
+ const c={severity:'unknown',interaction_type:'lab_analytical',message:'Biotin – Messverfahren unbekannt',source:'https://example.test/TEST',document_version:'2026-09',source_revision:2,fact_id:'TEST-biotin',fact_revision:1,conditions:'TEST-Bedingung'};
+ const out=[1,2,3].map(l=>conflictPresentation(c,l));assert.equal(new Set(out.map(x=>x.finding)).size,3);
+ for(const row of out){assert.match(row.source,/2026-09.*Quellenrevision 2.*TEST-biotin.*Faktrevision 1/);assert.equal(row.conditions,'TEST-Bedingung');assert.doesNotMatch(row.finding,/Prüfgrenze/);assert.match(row.finding,/Biotin/);}
+ assert.match(out[2].finding,/kein physiologischer Faktor/);
+});
+test('numeric and historical conflict presentations do not invent absent values',()=>{
+ const c={severity:'evidence',interaction_type:'pharmacokinetic',message:'TEST',actual_minutes:0,minimum_minutes:240};
+ for(const level of [1,2,3]){const x=conflictPresentation(c,level);assert.match(x.finding,/Ist-Abstand 0 min · Prüfgrenze 240 min/);assert.equal(x.source,'Quelle nicht hinterlegt');}
+ assert.doesNotMatch(conflictPresentation({severity:'unknown',message:'TEST'},1).finding,/Prüfgrenze/);
+});

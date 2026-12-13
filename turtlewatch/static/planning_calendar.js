@@ -91,6 +91,20 @@ export function comparisonRows(variants,level=2){
  return rows;
 }
 
+// Only the wording changes with the global language level, never the source or measured threshold.
+export function conflictPresentation(c,level=2){
+ const l=[1,2,3].includes(level)?level-1:1;
+ const severity={hard:['Verbindlicher Konflikt','Harte Nebenbedingung','Verletzte harte Nebenbedingung'],evidence:['Belegter Prüfhinweis','Quellenbezogener Konflikt','Evidenzbasierte Screening-Verletzung'],unknown:['Ungeklärter Einfluss','Nicht ausreichend bewertbar','Ungeklärter Regelbefund'],preference:['Rechenwunsch','Optimierungswunsch','Nachrangiges Optimierungsziel']};
+ const types={pharmacokinetic:['Aufnahme/Verarbeitung','Pharmakokinetik','Pharmakokinetische Interaktion'],pharmacodynamic:['Wirkungsänderung','Pharmakodynamik','Pharmakodynamischer Prüfhinweis'],lab_analytical:['Messwertstörung','Laboranalytische Interferenz','Laboranalytische Interferenz (kein physiologischer Faktor)']};
+ const parts=[severity[c.severity]?.[l]||'Nicht klassifiziert'];
+ if(c.interaction_type)parts.push(types[c.interaction_type]?.[l]||'Interaktionstyp nicht klassifiziert');
+ parts.push(c.message||c.code||'Prüfbefund');
+ if(c.actual_minutes!=null)parts.push('Ist-Abstand '+c.actual_minutes+' min');
+ if(c.minimum_minutes!=null)parts.push('Prüfgrenze '+c.minimum_minutes+' min');
+ const sources=c.source?['Quelle: '+c.source,c.document_version,c.locator,c.source_revision!=null?'Quellenrevision '+c.source_revision:null,c.fact_id?'Fakt '+c.fact_id:null,c.fact_revision!=null?'Faktrevision '+c.fact_revision:null].filter(Boolean).join(' · '):'Quelle nicht hinterlegt';
+ return {finding:parts.join(' · '),source:sources,conditions:c.conditions||null};
+}
+
 export function renderVariantComparison(root,variants,level=2){
  root.replaceChildren();if(!variants.length)return;
  const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
@@ -103,7 +117,8 @@ export function renderVariantComparison(root,variants,level=2){
   const detail=el('details');detail.append(el('summary',`Variante ${i+1} – Zeitplan und Prüfbelege`),el('p',variantExplanation(v,level)));
   const calendar=el('div');renderCalendar(calendar,v.events||[],(v.conflicts||[]).map(c=>({...c,events:c.events.map(index=>(v.events||[]).findIndex(e=>e.index===index)).filter(index=>index>=0)})));detail.append(calendar);
   const events=el('ul');for(const e of v.events||[])events.append(el('li',`${e.at} · ${e.kind}${e.product_id?' · '+e.product_id:''}${e.half_units!=null?' · '+e.half_units+' Halb-Einheiten':''}${e.nominal_ug!=null?' · '+e.nominal_ug+' µg nominal':''}${e.locked?' · gesperrt':''}`));detail.append(events);
-  for(const c of v.conflicts||[]){const info=el('p',`${c.severity||'unbekannt'} · ${c.message||c.code||'Prüfbefund'}${c.actual_minutes!=null?' · Ist-Abstand '+c.actual_minutes+' min':''}${c.minimum_minutes!=null?' · Prüfgrenze '+c.minimum_minutes+' min':''}`);detail.append(info);const source=el('p',c.source?`Quelle: ${c.source}${c.document_version?' · '+c.document_version:''}${c.locator?' · '+c.locator:''}${c.fact_revision!=null?' · Faktrevision '+c.fact_revision:''}`:'Quelle nicht hinterlegt');source.className='pl-source';detail.append(source);}
+  if(v.rule_version)detail.append(el('p','Prüfkatalog des Ergebnisses: '+v.rule_version+' · erneute Prüfung mit aktuellem Katalog erforderlich.'));
+  for(const c of v.conflicts||[]){const presentation=conflictPresentation(c,level);detail.append(el('p',presentation.finding));if(presentation.conditions)detail.append(el('p',presentation.conditions));const source=el('p',presentation.source);source.className='pl-source';detail.append(source);}
   root.append(detail);
  }
 }

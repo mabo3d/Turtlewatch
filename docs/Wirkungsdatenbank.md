@@ -6,3 +6,6 @@ Migration V3→V4 fügt knowledge_source, knowledge_fact, knowledge_model_assump
 
 ## Grenzen
 Numerische Literaturwerte sind keine individuellen Vorhersagen. Gleiche Unter-/Obergrenze steht für einen publizierten Punktwert, nicht Nullunsicherheit. Unterschiede zwischen Absorption, Bioverfügbarkeit, Verteilung, Elimination und klinischer Wirkung nicht zusammenrechnen. Cmax, Freisetzung, individuelle Zeitkonstanten, Anreicherung und weitere Interaktionen offen. Keine Regeln zur Freigabe von Einnahmepausen. Keine klinische Freigabe. Ausschließlich künstliche Patientendaten verwenden.
+
+## Erweiterung AP-11 dev.21
+Der historische AP-07-Ausgangsstand oben bleibt als Dokumentation erhalten. Aktueller Katalog: 16 Quellenrevisionen, 51 Faktenrevisionen (48 aktuelle Fakten); 25 aktive Screening-Regeln, `AP11-research-4`. Versionierte Einfügung über `knowledge_seed_ap11_dev21.json` in bestehende V7-Tabellen; keine veränderlichen Evidenzrevisionen. Die regelbasierte Planung ist mit Optimierung und Modellfreigabesperren gekoppelt, aber nicht mit quantitativen Wechselwirkungsfaktoren. Quellenart, Revisionshinweise und begrenzte Recherche siehe `Quellen_AP11_dev21.md`. Die Freigabe-API liefert weiterhin keine freigegebenen Modellparameter oder Pausenregeln.
