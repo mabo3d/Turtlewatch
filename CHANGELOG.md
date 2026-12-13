@@ -326,3 +326,7 @@ Erweiterte nichtpersistente Testsuche für bis zu acht Wirkstoffgruppen; bestehe
 - Modell-RHS: Skalar-Schnellpfad für float64-Arrays, unveränderliche Transferkoeffizienten vorberechnet, doppelte Potenz- und Absorptionsberechnung entfernt. Gleichungen, Ledger, Modellparameter, Solver, Toleranzen und Zeiten unverändert. Kein Cache über unterschiedliche Integrationen, keine zusätzlichen Abhängigkeiten.
 - Vergleich gegen dev.37: 500 künstliche Ableitungsvergleiche und alle gemessenen 30-h-Trajektorien bitgleich. Median-Laufzeitreduktion im Einzelbenchmark: DOP853 36.2 %, LSODA 57.8 %, Radau 17.8 %. Ein neuer automatisierter Schnellpfad-Regressionsfall.
 - Der bisher unterbrochene unveränderte Kalibrierungs-/Persistenztest wurde vollständig bestanden. 20 gezielte Python-, 110 JavaScript- und vier Strukturprüfungen bestanden. Messmethodik, Grenzen und Testprotokoll siehe docs/Laufzeit_AP11_dev38.md und docs/Testprotokoll_AP11_dev38.txt. Keine vollständige Gesamtregression oder Geräteabnahme; keine klinische Freigabe, AP-11 bleibt offen.
+
+## V0.10.0-dev.39 – Versionsregression
+- UI-Test und drei Browserprüfungen von veralteten Versionsliteralen befreit; API, OpenAPI und Browseranzeige werden konsistent geprüft.
+- 2 UI-Tests und 4 Strukturprüfungen bestanden; drei Browserskripte syntaktisch geprüft, nicht im Browser ausgeführt. Keine medizinischen Änderungen.

@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from turtlewatch.main import create_app
+from turtlewatch.main import create_app, VERSION
 
 def test_ui_assets(tmp_path):
     with TestClient(create_app(tmp_path/'synthetic.sqlite3')) as c:
@@ -19,7 +19,8 @@ def test_ui_assets(tmp_path):
         assert 'keine tatsächliche ärztliche bestätigung' in html.lower()
         for name in ['app.js','controls.js','state.js','style.css','draft_backup.js','draft_merge.js','model_dependencies.js','language.js']:
             assert c.get('/static/'+name).status_code==200
-        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.36'
+        assert c.get('/api/v1/status').json()['version'] == VERSION
+        assert c.get('/api/v1/schema').json()['info']['version'] == VERSION
 
 
 def test_global_language_bindings(tmp_path):
