@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.29 – AP-11 (Entwicklungsstand)
+# Turtlewatch V0.10.0-dev.30 – AP-11 (Entwicklungsstand)
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 ## Start (Linux / Raspberry Pi OS als noch ungetestetes Ziel)
@@ -243,3 +243,6 @@ Die Einnahmeplanung erlaubt denselben Revisionsabgleich bei unveränderter Medik
 - Konkurrierende ausgewählte oder generierte Varianten werden nicht als Ergebnisdaten gemergt. Bei geänderter Planungsbasis wird eine ausdrückliche Bestätigung zur Verwerfung berechneter Varianten verlangt; danach werden nur explizite Ereignisse, Wirkstoffvorgaben und Zeitmuster zusammengeführt. Alle Konfliktentscheidungen werden gemeinsam angezeigt und bleiben an die exakt geprüften drei Stände gebunden. Gesperrte bzw. unklar gesperrte abgeleitete Ereignisse und ungültige Zuordnungsindizes blockieren die Übernahme. Historische und aktuelle Serverrevisionen bleiben unverändert. Bestehende automatische Konfliktprüfung und konfigurierbare Standardsuche werden nach erfolgreichem Abgleich verwendet; erweiterte Suche bleibt manuell.
 - Tests: 97 JavaScript (2 neu), 4 Struktur, 19 gezielte Python-Prüfungen mit vollständiger pytest-Zusammenfassung im Log. Gesamtregression noch offen; unterbrochene Testläufe nicht mitgezählt. Keine neue Browser-, Mobil- oder ARM-Abnahme.
 - Technische Entscheidung: keine Vermischung von abgeleiteten Dosierungsereignissen oder Bewertungen, sondern Wiederberechnung aus abgeglichenen Eingaben. SQLite V7, medizinische Regeln, Modellgleichungen und Freigabesperren unverändert; ausschließlich künstliche Daten. Offene Abschlusskriterien aus dev.28 bleiben erhalten, soweit nicht vorstehend umgesetzt. Insbesondere atomare tabübergreifende Speicherung, weitere Solver-/Modellintegration, vollständige Regelbasis und Verifikation, Gesamtregression und praktische Abnahme sind offen. Kein finaler Tag v0.10.0.
+
+## V0.10.0-dev.30 – Sicherungsschutz
+Lokale Testsicherungen erhalten pro Schreibvorgang eine eindeutige Schreib-ID. Identische Neusicherungen anderer Tabs werden dadurch nicht mit älteren Besitzinformationen verwechselt. Alte Sicherungen bleiben lesbar. Keine atomare Cross-Tab-Transaktion; ausschließlich künstliche Daten. AP-11 bleibt offen.

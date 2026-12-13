@@ -2,14 +2,20 @@
 // Storage errors are visible; no automatic adoption of stale or foreign data.
 export function createDraftBackup(storage,events=null,matchesArea=()=>true){
  const key=(editor,id)=>`turtlewatch:test-draft:v1:${editor}:${encodeURIComponent(id)}`;
- const owned=new Map();
+ const owned=new Map(),observed=new Map();
+ // A fresh write identity also distinguishes identical content and ABA changes.
+ function encode(editor,context,data){
+  const bytes=globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const write_id=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  return JSON.stringify({version:1,synthetic:true,editor,context,data,write_id});
+ }
  function parse(raw,editor,id){
   if(raw===null)return null;
   const record=JSON.parse(raw);
   if(record?.version!==1||record.synthetic!==true||record.editor!==editor||record.context?.id!==id||!Number.isInteger(record.context.revision)||record.context.revision<0||!record.data||typeof record.data!=='object'||Array.isArray(record.data))throw Error('Lokale Sicherung beschädigt oder inkompatibel.');
   return record;
  }
- function read(editor,id){return parse(storage.getItem(key(editor,id)),editor,id);}
+ function read(editor,id){const k=key(editor,id),raw=storage.getItem(k),record=parse(raw,editor,id);observed.set(k,raw);return record;}
  return {
   read,
   // Capture before an asynchronous reload. A different tab may save while
@@ -19,7 +25,7 @@ export function createDraftBackup(storage,events=null,matchesArea=()=>true){
    try{expected=storage.getItem(k);}catch(e){return ()=>{throw e;};}
    return ()=>{
     if(storage.getItem(k)!==expected)throw Error('Lokale Sicherung wurde zwischenzeitlich geändert und bleibt erhalten.');
-    if(expected!==null)storage.removeItem(k);owned.delete(k);
+    if(expected!==null)storage.removeItem(k);owned.delete(k);observed.set(k,null);
    };
   },
   // Notifications only: do not acquire ownership, adopt data or write on a
@@ -34,11 +40,11 @@ export function createDraftBackup(storage,events=null,matchesArea=()=>true){
    const k=key(editor,context.id),raw=storage.getItem(k),old=parse(raw,editor,context.id);
    if(old&&old.context.revision!==context.revision)throw Error('Ältere lokale Sicherung zuerst ausdrücklich verwerfen.');
    if(raw!==null&&owned.get(k)!==raw)throw Error('Vorhandene lokale Sicherung zuerst wiederherstellen oder ausdrücklich verwerfen.');
-   const next=JSON.stringify({version:1,synthetic:true,editor,context,data});storage.setItem(k,next);owned.set(k,next);
+   const next=encode(editor,context,data);storage.setItem(k,next);owned.set(k,next);observed.set(k,next);
   },
   restore(editor,context){
    const k=key(editor,context.id),raw=storage.getItem(k),record=parse(raw,editor,context.id);
-   if(!record)return null;if(record.context.revision!==context.revision)throw Error('Basisrevision abweichend – lokale Sicherung nicht übernommen.');owned.set(k,raw);return record.data;
+   if(!record)return null;if(record.context.revision!==context.revision)throw Error('Basisrevision abweichend – lokale Sicherung nicht übernommen.');owned.set(k,raw);observed.set(k,raw);return record.data;
   },
   // Explicit rebase of the exact previously inspected record. This is not a
   // cross-tab transaction; the server still checks the expected revision.
@@ -46,12 +52,12 @@ export function createDraftBackup(storage,events=null,matchesArea=()=>true){
    if(record?.editor!==editor||record.context?.id!==context?.id||!context?.id||!Number.isInteger(context.revision)||context.revision<=record.context.revision||!data||typeof data!=='object'||Array.isArray(data))throw Error('Ungültiger Revisionsabgleich.');
    const k=key(editor,context.id),raw=storage.getItem(k),old=parse(raw,editor,context.id);
    if(!old||JSON.stringify(old)!==JSON.stringify(record))throw Error('Lokale Sicherung wurde zwischenzeitlich geändert.');
-   const next=JSON.stringify({version:1,synthetic:true,editor,context,data});storage.setItem(k,next);owned.set(k,next);
+   const next=encode(editor,context,data);storage.setItem(k,next);owned.set(k,next);observed.set(k,next);
   },
-  discard(editor,id){const k=key(editor,id);storage.removeItem(k);owned.delete(k);},
+  discard(editor,id){const k=key(editor,id),raw=storage.getItem(k);if(raw!==null&&raw!==observed.get(k)&&raw!==owned.get(k))throw Error('Lokale Sicherung wurde zwischenzeitlich geändert – zuerst prüfen.');if(raw!==null)storage.removeItem(k);owned.delete(k);observed.set(k,null);},
   // A successful explicit server save may remove only the backup last written
   // or recovered by this editor, never another tab's newer backup.
-  discardOwned(editor,id){const k=key(editor,id),raw=storage.getItem(k);if(raw!==null&&owned.get(k)===raw)storage.removeItem(k);owned.delete(k);}
+  discardOwned(editor,id){const k=key(editor,id),raw=storage.getItem(k);if(raw!==null&&owned.get(k)===raw){storage.removeItem(k);observed.set(k,null);}owned.delete(k);}
  };
 }
 const browserStorage={getItem:k=>globalThis.localStorage.getItem(k),setItem:(k,v)=>globalThis.localStorage.setItem(k,v),removeItem:k=>globalThis.localStorage.removeItem(k)};

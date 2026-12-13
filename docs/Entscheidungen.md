@@ -231,3 +231,6 @@ Vorprüfung explizit und nichtpersistent; dieselbe Sperrlogik beim Schreiben ern
 
 ## dev.29 – Abgeleitete Planungsvarianten
 Berechnete Varianten bei konkurrierender Planungsbasis nur nach ausdrücklicher Bestätigung verwerfen und auf Grundlage der abgeglichenen Eingaben neu berechnen. Keine Änderung gespeicherter Revisionen durch Rebase. Keine Lockerung medizinischer oder technischer Sperren.
+
+## dev.30 – Entscheidung
+Schreibidentität pro Sicherung statt Vergleich ausschließlich nach Nutzdaten. Bewusst keine Behauptung atomarer localStorage-Transaktionen.

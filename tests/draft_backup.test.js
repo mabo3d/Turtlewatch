@@ -52,3 +52,22 @@ test('external storage notifications are scoped to active editor and context, wi
  emit(key);emit(null);assert.equal(notices,2);assert.equal(backup.read('planning',id),null);
  id='other';emit(key);assert.equal(notices,2);stop();emit(null);assert.equal(notices,2);
 });
+
+test('identical content saved in another tab cannot be discarded by old ownership or pending reload',()=>{
+ const store=memoryStorage(),a=createDraftBackup(store),b=createDraftBackup(store);
+ a.save('planning',context,{x:1});const pending=a.prepareDiscard('planning',context.id);
+ b.restore('planning',context);b.save('planning',context,{x:1});
+ assert.throws(pending,/zwischenzeitlich/);
+ assert.throws(()=>a.discard('planning',context.id),/zwischenzeitlich/);
+ a.discardOwned('planning',context.id);assert.deepEqual(b.read('planning',context.id).data,{x:1});
+ assert.throws(()=>a.save('planning',context,{x:2}),/wiederherstellen/);
+});
+test('legacy backups remain readable and explicit discard requires a previously inspected record',()=>{
+ const store=memoryStorage(),a=createDraftBackup(store),b=createDraftBackup(store);
+ store.setItem('turtlewatch:test-draft:v1:planning:test-scenario',JSON.stringify({version:1,synthetic:true,editor:'planning',context,data:{old:true}}));
+ assert.throws(()=>a.discard('planning',context.id),/zuerst prüfen/);
+ assert.deepEqual(a.read('planning',context.id).data,{old:true});
+ b.restore('planning',context);b.save('planning',context,{old:true});
+ assert.throws(()=>a.discard('planning',context.id),/zwischenzeitlich/);
+ a.read('planning',context.id);a.discard('planning',context.id);assert.equal(b.read('planning',context.id),null);
+});

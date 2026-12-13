@@ -19,7 +19,7 @@ def test_ui_assets(tmp_path):
         assert 'keine tatsächliche ärztliche bestätigung' in html.lower()
         for name in ['app.js','controls.js','state.js','style.css','draft_backup.js','draft_merge.js','model_dependencies.js','language.js']:
             assert c.get('/static/'+name).status_code==200
-        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.29'
+        assert c.get('/api/v1/status').json()['version']=='0.10.0-dev.30'
 
 
 def test_global_language_bindings(tmp_path):

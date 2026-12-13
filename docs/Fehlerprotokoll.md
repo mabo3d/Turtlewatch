@@ -281,3 +281,6 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Bisherige pauschale Abweisung konkurrierender ausgewählter/generierter Varianten durch einen expliziten Eingabeabgleich ersetzt.
 - Gemeinsame Anzeige von Variantenbestätigung und weiteren Konflikten verhindert wiederholte unvollständige Auflösungen.
 - Python-Testaufrufe teilweise mit Zeitlimit beendet; nur die Gruppe mit vollständiger pytest-Zusammenfassung (19 passed, 101 deselected) wird gezählt. Keine vollständige Regression oder praktische Abnahme behauptet.
+
+## dev.30 – Sicherungsfehler
+Identischer Inhalt einer Neusicherung konnte mit altem Besitz verwechselt werden; Schreib-ID und gezielte Regression ergänzen den Schutz. Nicht atomarer tabübergreifender Zugriff bleibt offen.
