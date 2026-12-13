@@ -84,3 +84,24 @@ def test_assets(setup):
  assert 'id="sim-toggle"' in c.get('/').text
  assert c.get('/static/simulator.js').status_code==200
  assert c.get('/api/v1/status').json()['forecast_ready'] is False
+
+def test_rebased_client_keeps_server_revision_fence_and_immutable_original(setup):
+ c,p,r,e,w,event=setup
+ # Two independent artificial inputs: the server changes the existing laboratory
+ # edit and the rebase client changes another input in the medication group.
+ assert c.post(url(w)+'/save',json=body(e,locked=True,value='3.125')).status_code==200
+ history=c.get(url(w)+'/revisions').json()
+ assert [x['revision'] for x in history]==[1,0]
+ assert history[1]['payload']['labs']==[]
+ rebased=body(e,rev=1,locked=True,value='3.125')
+ rebased['optimizer']={'synthetic':True,'ingredient_id':'t4','choices':[{'product_id':'henning50','denominator':2}], 'target':'175.125','period':'week'}
+ bad=body(e,rev=1,locked=False,value='3.126')|{'optimizer':rebased['optimizer']}
+ assert c.post(url(w)+'/save',json=bad).status_code==409
+ result=c.post(url(w)+'/save',json=rebased)
+ assert result.status_code==200,result.text
+ assert result.json()['payload']['labs']==rebased['labs']
+ assert result.json()['payload']['optimizer']['target']=='175.125'
+ assert result.json()['payload']['result']['clinical_ready'] is False
+ assert c.post(url(w)+'/save',json=rebased).status_code==409
+ assert c.get(url(w)).json()['snapshot']['labs'][0]['payload']['quantity']['value']=='2.5'
+ assert c.get(url(w)+'/revisions').json()[1]['payload']==history[0]['payload']

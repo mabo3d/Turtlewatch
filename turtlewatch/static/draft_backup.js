@@ -23,6 +23,14 @@ export function createDraftBackup(storage){
    const k=key(editor,context.id),raw=storage.getItem(k),record=parse(raw,editor,context.id);
    if(!record)return null;if(record.context.revision!==context.revision)throw Error('Basisrevision abweichend – lokale Sicherung nicht übernommen.');owned.set(k,raw);return record.data;
   },
+  // Explicit rebase of the exact previously inspected record. This is not a
+  // cross-tab transaction; the server still checks the expected revision.
+  rebase(editor,record,context,data){
+   if(record?.editor!==editor||record.context?.id!==context?.id||!context?.id||!Number.isInteger(context.revision)||context.revision<=record.context.revision||!data||typeof data!=='object'||Array.isArray(data))throw Error('Ungültiger Revisionsabgleich.');
+   const k=key(editor,context.id),raw=storage.getItem(k),old=parse(raw,editor,context.id);
+   if(!old||JSON.stringify(old)!==JSON.stringify(record))throw Error('Lokale Sicherung wurde zwischenzeitlich geändert.');
+   const next=JSON.stringify({version:1,synthetic:true,editor,context,data});storage.setItem(k,next);owned.set(k,next);
+  },
   discard(editor,id){const k=key(editor,id);storage.removeItem(k);owned.delete(k);},
   // A successful explicit server save may remove only the backup last written
   // or recovered by this editor, never another tab's newer backup.

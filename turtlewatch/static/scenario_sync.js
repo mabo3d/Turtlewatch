@@ -76,7 +76,7 @@ export function createContextGuard(){
   for(const [name,read] of editors){
    const {dirty,busy}=read();
    if(busy)return `${name}: laufende Bearbeitung – Vorgang zuerst abschließen.`;
-   if(dirty&&operation!=='toggle')return `${name}: ungespeicherter Entwurf – zuerst speichern oder ausdrücklich neu laden.`;
+   if(dirty&&!['toggle','rebase'].includes(operation))return `${name}: ungespeicherter Entwurf – zuerst speichern oder ausdrücklich neu laden.`;
   }
   return null;
  }
