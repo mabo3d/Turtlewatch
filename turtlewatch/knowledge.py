@@ -33,12 +33,18 @@ def seed_ap11(db):
 # Rule revisions are pinned to this release; importing newer unreviewed facts
 # does not silently activate them. The existing immutable knowledge tables own
 # both source metadata and numerical rule thresholds.
-RULE_VERSION='AP11-research-5'
+RULE_VERSION='AP11-research-6'
 RULE_IDS=tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100','thybon20') for suffix in ('spacing','colesevelam'))+tuple((f'{pid}-breakfast',1) for pid in ('henning50','henning100'))+(('eta-coffee',2),('eta-calcium',2),('eta-iron',2))
 
 RULE_IDS+=tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100','thybon20') for suffix in ('ion-exchanger','sucralfate'))+tuple((f'{pid}-ppi',1) for pid in ('henning50','henning100'))+tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100','thybon20') for suffix in ('biotin','coumarin'))
 
 RULE_IDS+=tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100','thybon20') for suffix in ('reduced-effect','other-reduced-effect'))
+
+# Preserve explicit historical rule sets for tests and migration audits.
+RULE_IDS_V5=RULE_IDS
+RULE_IDS_V4=RULE_IDS_V5[:-6]
+RULE_IDS+=tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100','thybon20') for suffix in ('antidiabetic','iodine-thyroid','kinase-inhibitors','dose-dependent','estrogen','protease-inhibitors','soy'))
+RULE_IDS+=tuple((f'{pid}-{suffix}',1) for pid in ('henning50','henning100') for suffix in ('conversion-inhibitors','semaglutide','orlistat'))
 
 def seed_versioned(db, filename):
     data=json.loads((Path(__file__).parent/filename).read_text(encoding='utf-8'))
@@ -60,6 +66,9 @@ def seed_ap11_dev21(db):
 
 def seed_ap11_dev22(db):
     seed_versioned(db,'knowledge_seed_ap11_dev22.json')
+
+def seed_ap11_dev33(db):
+    seed_versioned(db,'knowledge_seed_ap11_dev33.json')
 
 def screening_rules(db):
     out=[]
@@ -102,5 +111,5 @@ def router(path):
         with connection(path) as db: return {'rule_version':RULE_VERSION,'rules':screening_rules(db),'clinical_ready':False,'model_ready':False}
     @r.get('/release')
     def release():
-        return {'catalog_version':5,'model_ready':False,'clinical_ready':False,'approved_pause_rules':[], 'model_parameters':[], 'reason':'Unabhängige fachliche Prüfung und Modellvalidierung fehlen.'}
+        return {'catalog_version':6,'model_ready':False,'clinical_ready':False,'approved_pause_rules':[], 'model_parameters':[], 'reason':'Unabhängige fachliche Prüfung und Modellvalidierung fehlen.'}
     return r

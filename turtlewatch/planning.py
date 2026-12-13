@@ -1,6 +1,7 @@
 """AP11 synthetic-only scheduling foundation; no clinical clearance."""
 from datetime import datetime, timezone, timedelta, date
 from collections import Counter
+from dataclasses import dataclass
 from itertools import product as combinations
 from math import prod
 from heapq import heapify, heappop, heappush
@@ -27,7 +28,7 @@ ETA='https://pmc.ncbi.nlm.nih.gov/articles/PMC12323320/'
 THYBON='https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning/'
 from turtlewatch.knowledge import RULE_VERSION, screening_rules
 class Event(Strict):
-    kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant','sertraline','chloroquine_proguanil','rifampicin','carbamazepine','phenytoin','barbiturates','st_johns_wort']
+    kind: Literal['medication','meal','coffee','calcium','iron','magnesium','antacid','ppi','biotin','lab','sleep','other','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant','sertraline','chloroquine_proguanil','rifampicin','carbamazepine','phenytoin','barbiturates','st_johns_wort','antidiabetic','amiodarone','iodinated_contrast','tyrosine_kinase_inhibitor','salicylate','furosemide','clofibrate','estrogen_therapy','lopinavir_ritonavir','soy','propylthiouracil','glucocorticoid','beta_blocker','semaglutide','orlistat']
     event_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,80}$")
     at: str = Field(max_length=40)
     product_id: str | None = None
@@ -89,10 +90,46 @@ def protect_locked_events(previous, incoming):
         raise HTTPException(409, 'Gesperrtes Ereignis zuerst unverändert entsperren und speichern')
 
 
-def evaluate(db,sid,body):
+def stock_findings(events,used,stock, *, ingredients=None):
+    """Inventory screening; enforce only ingredients selected as mandatory.
+
+    Keep preference findings for all shortages in the plan result. When a
+    caller requires stock for a subset, the same deficits become blockers.
+    """
+    product_ingredients={r['product_id']:r['ingredient'] for r in events if r['kind']=='medication'}
+    return [dict(code='stock',events=[],message=f'Rechnerische Fehlmenge {pid}: {n-stock.get(pid,0)} Halb-Einheiten',source=None,severity='preference',product_id=pid,ingredient=product_ingredients[pid],required_half_units=n,available_half_units=stock.get(pid,0))
+            for pid,n in used.items() if n>stock.get(pid,0) and (ingredients is None or product_ingredients[pid] in ingredients)]
+
+
+def mandatory_stock_findings(result,ingredients):
+    if not ingredients: return []
+    return stock_findings(result['events'],result['consumption_half_units'],result['stock_half_units'],ingredients=ingredients)
+
+
+@dataclass(frozen=True)
+class ScreeningSnapshot:
+    """Request-local inputs, never a global cache or a clinical release."""
+    scope_id: str
+    rule_version: str
+    by_kind: dict
+    stock: dict
+
+
+def screening_snapshot(db, sid):
+    by_kind = {}
+    for entry in screening_rules(db):
+        rule = entry['fact']['screening_rule']
+        for kind in dict.fromkeys(rule['kinds'] + rule['possible_kinds']):
+            by_kind.setdefault(kind, []).append(entry)
+    return ScreeningSnapshot(sid, RULE_VERSION, by_kind, balances(db,sid))
+
+
+def evaluate(db,sid,body, *, snapshot=None):
+    if snapshot is None: snapshot=screening_snapshot(db,sid)
+    if snapshot.scope_id!=sid: raise RuntimeError('Abweichender Screening-Testbereich')
     try: zone=ZoneInfo(body.timezone)
     except (ValueError,ZoneInfoNotFoundError): raise HTTPException(422,'Unbekannte Zeitzone')
-    events=[]; totals={}; used={}; conflicts=[]; seen=set(); rules=screening_rules(db)
+    events=[]; totals={}; used={}; conflicts=[]; seen=set()
     def conflict(code,indices,message,source=None,severity='unknown',**metadata):
         conflicts.append(dict(code=code,events=indices,message=message,source=source,severity=severity,**metadata))
     for i,e in enumerate(body.events):
@@ -115,10 +152,9 @@ def evaluate(db,sid,body):
             if a['index']==b['index']: continue
             minutes=(u-t).total_seconds()/60; k=b['kind']; pair=[a['index'],b['index']]
             source_context=False
-            for entry in rules:
+            for entry in snapshot.by_kind.get(k, ()):
                 f,src=entry['fact'],entry['source']; rule=f['screening_rule']
                 if rule.get('ingredient_id',a['ingredient'])!=a['ingredient'] or a['product_id'] not in rule.get('product_ids',[a['product_id']]): continue
-                if k not in rule['kinds'] and k not in rule['possible_kinds']: continue
                 provenance=dict(fact_id=f['id'],fact_revision=f['revision'],source_revision=src['revision'],document_version=src['document_version'],locator=f['locator'],source_kind=src['evidence_type'],conditions=f['conditions'],interaction_type=rule['type'])
                 if rule['direction']=='context_only':
                     conflict(rule['code'],pair,f['summary']+' – '+f['uncertainty'],src['url'],'unknown',**provenance)
@@ -135,8 +171,8 @@ def evaluate(db,sid,body):
                     conflict('unresolved_context',pair,f['summary']+' – '+f['uncertainty'],src['url'],'unknown',**provenance)
                     source_context=True
             # This is an unresolved-context screen, not an assumed drug action duration.
-            if not source_context and ((k in ('calcium','iron','antacid','magnesium','meal','other') and abs(minutes)<=1440) or k in ('ppi','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant','sertraline','chloroquine_proguanil','rifampicin','carbamazepine','phenytoin','barbiturates','st_johns_wort') or (k=='coffee' and minutes<0 and a['ingredient']=='t4')):
-                conflict('unresolved_context',pair,'Konkrete Substanz, Bedingungen und vollständige Wechselwirkungsprüfung fehlen',ETA if a['ingredient']=='t4' else THYBON)
+            if not source_context and ((k in ('calcium','iron','antacid','magnesium','meal') and abs(minutes)<=1440) or k in ('ppi','breakfast','calcium_carbonate','calcium_citrate','calcium_acetate','ferrous_sulfate','ferrous_fumarate','aluminium_antacid','colesevelam','colestyramine','colestipol','sevelamer','calcium_polystyrene_sulfonate','sodium_polystyrene_sulfonate','sucralfate','coumarin_anticoagulant','sertraline','chloroquine_proguanil','rifampicin','carbamazepine','phenytoin','barbiturates','st_johns_wort','other','antidiabetic','amiodarone','iodinated_contrast','tyrosine_kinase_inhibitor','salicylate','furosemide','clofibrate','estrogen_therapy','lopinavir_ritonavir','soy','propylthiouracil','glucocorticoid','beta_blocker','semaglutide','orlistat') or (k=='coffee' and minutes<0 and a['ingredient']=='t4')):
+                conflict('unresolved_context',pair,'Keine spezifisch zugeordnete Wechselwirkungsregel; konkrete Substanz und Bedingungen prüfen')
             if k=='biotin' and not source_context:
                 conflict('biotin',pair,'Messmethodenabhängige Laborinterferenz prüfen; kein physiologischer Faktor',ETA,interaction_type='lab_analytical')
             if k=='lab': conflict('lab_context',pair,'Probenzeitpunkt und Messverfahren prüfen')
@@ -151,10 +187,9 @@ def evaluate(db,sid,body):
         date=datetime.fromisoformat(day).date(); monday=(date-timedelta(days=date.weekday())).isoformat()
         week=weeks.setdefault(monday,{})
         for drug,amount in bucket.items(): week[drug]=week.get(drug,Fraction(0))+amount
-    stock=balances(db,sid)
-    for pid,n in used.items():
-        if n>stock.get(pid,0): conflict('stock',[],f'Rechnerische Fehlmenge {pid}: {n-stock.get(pid,0)} Halb-Einheiten',severity='preference')
-    return dict(rule_version=RULE_VERSION,clinical_ready=False,forecast_ready=False,approval='not_evaluable',status='hard_conflict' if any(c['severity']=='hard' for c in conflicts) else 'research_only',events=[r for _,r in sorted(events,key=lambda x:x[0])],nominal_totals_ug={k:str(float(v)) for k,v in totals.items()},daily_nominal_ug={d:{k:str(float(v)) for k,v in b.items()} for d,b in sorted(daily.items())},weekly_nominal_ug={d:{k:str(float(v)) for k,v in b.items()} for d,b in weeks.items()},stock_half_units=stock,consumption_half_units=used,conflicts=conflicts,coverage='Unvollständig; keine Aussage zur Unbedenklichkeit, keine Therapieänderung, keine Pausenfreigabe.')
+    stock=dict(snapshot.stock)
+    conflicts.extend(stock_findings([r for _,r in events],used,stock))
+    return dict(rule_version=snapshot.rule_version,clinical_ready=False,forecast_ready=False,approval='not_evaluable',status='hard_conflict' if any(c['severity']=='hard' for c in conflicts) else 'research_only',events=[r for _,r in sorted(events,key=lambda x:x[0])],nominal_totals_ug={k:str(float(v)) for k,v in totals.items()},daily_nominal_ug={d:{k:str(float(v)) for k,v in b.items()} for d,b in sorted(daily.items())},weekly_nominal_ug={d:{k:str(float(v)) for k,v in b.items()} for d,b in weeks.items()},stock_half_units=stock,consumption_half_units=used,conflicts=conflicts,coverage='Unvollständig; keine Aussage zur Unbedenklichkeit, keine Therapieänderung, keine Pausenfreigabe.')
 
 class TimeChoice(Strict):
     index: StrictInt = Field(ge=0,le=199)
@@ -181,12 +216,13 @@ def time_variants(db,sid,body):
         original=instant(body.events[c.index].at,zone).astimezone(zone).date()
         if any(instant(t,zone).astimezone(zone).date()!=original for t in c.times):
             raise HTTPException(422,'Zeitoptimierung darf den lokalen Einnahmetag nicht verändern')
+    snapshot=screening_snapshot(db,sid)
     candidates=[]; rejected=0
     for times in combinations(*(c.times for c in body.choices)):
         events=list(body.events)
         for c,t in zip(body.choices,times): events[c.index]=events[c.index].model_copy(update={'at':t})
         trial=Plan(synthetic=True,timezone=body.timezone,events=events)
-        result=evaluate(db,sid,trial)
+        result=evaluate(db,sid,trial,snapshot=snapshot)
         if any(c['severity'] in ('hard','evidence') for c in result['conflicts']):
             rejected+=1; continue
         unknown=sum(c['severity']=='unknown' for c in result['conflicts'])
@@ -209,9 +245,18 @@ class JointSearch(Plan):
     schedules: list[list[str]] = Field(min_length=1,max_length=128)
 
 
-def joint_variants(db,sid,body, *, all_candidates=False):
+def with_scope_stock(req, stock):
+    choices=[]
+    for choice in req.choices:
+        n=max(0,stock.get(choice.product_id,0))
+        choices.append(choice.model_copy(update={'whole_stock':n//2,'loose_stock':n%2 if choice.denominator==2 else 0}))
+    return req.model_copy(update={'choices':choices})
+
+
+def joint_variants(db,sid,body, *, all_candidates=False, snapshot=None):
     """Solve quantities conditional on each seven-day time pattern and recheck whole plans."""
     if len(body.schedules)>pattern_limit(body.search_mode): raise HTTPException(422,"Suchmodus: zu viele Wochenzeitmuster")
+    if snapshot is None: snapshot=screening_snapshot(db,sid)
     req=body.optimizer
     if req.hypothetical or req.allow_zero_days or not Fraction(req.target) or any(c.denominator not in (1,2) for c in req.choices):
         raise HTTPException(422,'Nur positive Sollmenge, bestätigte ganze/halbe Tabletten und keine Pausen')
@@ -220,19 +265,16 @@ def joint_variants(db,sid,body, *, all_candidates=False):
     except (ValueError,ZoneInfoNotFoundError): raise HTTPException(422,'Unbekannte Zeitzone')
     catalog={p['id']:dict(p)|{'source':json.loads(p['source'])} for p in db.execute('SELECT * FROM product')}
     # Never replace existing events, or silently double the chosen ingredient in this week.
-    checked=evaluate(db,sid,body)
+    checked=evaluate(db,sid,body,snapshot=snapshot)
     if any(r.get('ingredient')==req.ingredient_id and body.monday<=instant(r['at'],zone).astimezone(zone).date()<body.monday+timedelta(days=7) for r in checked['events']):
         raise HTTPException(422,'Wirkstoff in Zielwoche bereits vorhanden; Entwurf bewusst bereinigen')
     for schedule in body.schedules:
         if len(schedule)!=7 or any(instant(t,zone).astimezone(zone).date()!=body.monday+timedelta(days=i) for i,t in enumerate(schedule)):
             raise HTTPException(422,'Jede Zeitvariante benötigt sieben gültige lokale Tage ab Montag')
     # Inventory comes from the same synthetic scope, not user-supplied stock estimates.
-    stock=balances(db,sid)
+    stock=snapshot.stock
     remaining={p:max(0,n-checked['consumption_half_units'].get(p,0)) for p,n in stock.items()}
-    choices=[]
-    for c in req.choices:
-        n=max(0,remaining.get(c.product_id,0)); choices.append(c.model_copy(update={'whole_stock':n//2,'loose_stock':n%2 if c.denominator==2 else 0}))
-    req=req.model_copy(update={'choices':choices})
+    req=with_scope_stock(req,remaining)
     # Resolve time-dependent feasibility before pruning quantities. The existing
     # screening rules are event-local with respect to the new medication rows;
     # evaluate() is the single source of truth and the whole plan is rechecked.
@@ -252,7 +294,7 @@ def joint_variants(db,sid,body, *, all_candidates=False):
                 probe_key=(instant(t,zone),choice.product_id,choice.denominator)
                 if probe_key not in probe_cache:
                     probe=Event(kind='medication',at=t,product_id=choice.product_id,half_units=2//choice.denominator,locked=False)
-                    checked_probe=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=[*body.events,probe]))
+                    checked_probe=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=[*body.events,probe]),snapshot=snapshot)
                     blocked=baseline_blocked or any(c['severity'] in ('hard','evidence') for c in checked_probe['conflicts'])
                     probe_cache[probe_key]=None if blocked else max(0,sum(c['severity']=='unknown' for c in checked_probe['conflicts'])-baseline_unknown)
                 row.append(probe_cache[probe_key])
@@ -272,8 +314,8 @@ def joint_variants(db,sid,body, *, all_candidates=False):
                     if n: events.append(Event(kind='medication',at=t,product_id=c.product_id,half_units=n*(2//c.denominator),locked=False))
             if len(events)>200: raise HTTPException(422,'Zu viele Ereignisse')
             trial=Plan(synthetic=True,timezone=body.timezone,events=events)
-            result=evaluate(db,sid,trial)
-            if any(c['severity'] in ('hard','evidence') or (req.enforce_stock and c['code']=='stock') for c in result['conflicts']):
+            result=evaluate(db,sid,trial,snapshot=snapshot)
+            if any(c['severity'] in ('hard','evidence') for c in result['conflicts']) or mandatory_stock_findings(result,{req.ingredient_id} if req.enforce_stock else set()):
                 rejected+=1; continue
             key=(sum(c['severity']=='unknown' for c in result['conflicts']),abs(Fraction(v['deviation'])),v['secondary_score'],len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
             ranked.append((key,dict(result,amount_variant=v)))
@@ -374,10 +416,12 @@ def multi_variants(db,sid,body):
     if len({r.ingredient_id for r in body.optimizers})!=len(body.optimizers):
         raise HTTPException(422,'Wirkstoff doppelt ausgewählt')
     schedules=generated_schedules(body)
+    snapshot=screening_snapshot(db,sid)
+    enforce_stock={req.ingredient_id for req in body.optimizers if req.enforce_stock}
     groups=[]; searched=rejected=0
     for req in sorted(body.optimizers,key=lambda r:r.ingredient_id,reverse=True):
         trial=JointSearch(synthetic=True,timezone=body.timezone,events=body.events,optimizer=req,monday=body.monday,schedules=schedules,search_mode=body.search_mode)
-        result=joint_variants(db,sid,trial,all_candidates=True)
+        result=joint_variants(db,sid,trial,all_candidates=True,snapshot=snapshot)
         searched+=result['searched']; rejected+=result['rejected']
         groups.append(result['variants'])
     # evaluate() emits unknown findings per medication/context pair, without
@@ -385,7 +429,7 @@ def multi_variants(db,sid,body):
     # per-group increments plus baseline is a lower bound for the joint plan.
     # Any future non-monotone/deduplicating unknown rule requires revisiting
     # this bound (or using zero instead). Whole-plan checks remain mandatory.
-    baseline=evaluate(db,sid,body)
+    baseline=evaluate(db,sid,body,snapshot=snapshot)
     baseline_unknown=pairwise_unknown_count(baseline)
     targets={r.ingredient_id:Fraction(r.target)*(7 if r.period=='day' else 1) for r in body.optimizers}
     prepared=[]
@@ -430,8 +474,8 @@ def multi_variants(db,sid,body):
             events.extend(Event.model_validate({k:r[k] for k in Event.model_fields if k in r}) for r in added)
             amounts.append(amount)
         if len(events)>200: rejected+=1; continue
-        result=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=events))
-        if any(c['severity'] in ('hard','evidence') for c in result['conflicts']): rejected+=1; continue
+        result=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=events),snapshot=snapshot)
+        if any(c['severity'] in ('hard','evidence') for c in result['conflicts']) or mandatory_stock_findings(result,enforce_stock): rejected+=1; continue
         key=(sum(c['severity']=='unknown' for c in result['conflicts']),error,secondary,times,ordinal)
         if pairwise_unknown_count(result)<unknown_bound:
             raise RuntimeError('Verletzte monotone Konfliktschranke; Solver nicht verwendbar')
@@ -491,17 +535,54 @@ def review_snapshot(payload, variant, optimized):
     }
 
 
-def review_preflight(original, current):
-    """One gate for preview and persistence; never grants clinical authority."""
+def nominal_event_signature(result):
+    """Compare each actual medication input, not just canceling weekly sums.
+
+    IDs are deliberately not required for older saved variants. Exact rational
+    quantities avoid false differences from decimal string formatting.
+    """
+    return Counter((e['utc'], e['product_id'], e['half_units'], e['ingredient'],
+                    Fraction(e['nominal_ug']))
+                   for e in result['events'] if e['kind']=='medication')
+
+
+def stock_required(planning):
+    return {r['ingredient_id'] for r in planning['search']['optimizers'] if r.get('enforce_stock',False)}
+
+
+def screening_blockers(original,current, *, block_unknown=True,enforce_stock=()):
     blockers=[]
     if not any(e['kind']=='medication' for e in current['events']):
         blockers.append({'code':'no_medication','stage':'current'})
+    severities=('hard','evidence','unknown') if block_unknown else ('hard','evidence')
     for stage,result in (('saved',original),('current',current)):
         for conflict in result['conflicts']:
-            if conflict['severity'] in ('hard','evidence','unknown'):
+            if conflict['severity'] in severities:
                 blockers.append({'code':'screening_conflict','stage':stage,'finding':conflict})
+        for conflict in mandatory_stock_findings(result,enforce_stock):
+            blockers.append({'code':'screening_conflict','stage':stage,'finding':conflict|{'severity':'hard','message':'Verbindlicher Vorrat: '+conflict['message']}})
     if original['nominal_totals_ug']!=current['nominal_totals_ug']:
         blockers.append({'code':'nominal_totals_changed','stage':'comparison'})
+    elif nominal_event_signature(original)!=nominal_event_signature(current):
+        blockers.append({'code':'nominal_events_changed','stage':'comparison'})
+    return blockers
+
+
+def recheck_saved_variant(db, planning, variant):
+    plan=Plan(synthetic=True,timezone=planning['search']['timezone'],events=[Event.model_validate({k:r[k] for k in Event.model_fields if k in r}) for r in variant['events']])
+    return plan,evaluate(db,planning['scope_id'],plan)
+
+
+def check_model_variant(db, planning, variant):
+    plan,current=recheck_saved_variant(db,planning,variant)
+    if screening_blockers(variant,current,enforce_stock=stock_required(planning)) or any(r['kind']!='medication' for r in current['events']):
+        raise HTTPException(422,'Historische oder aktuelle Konflikte, ungeklärte Einflüsse oder geänderte Wirkstoffdaten; keine Modellkopplung')
+    return plan,current
+
+
+def review_preflight(original, current, *, enforce_stock=()):
+    """One gate for preview and persistence; never grants clinical authority."""
+    blockers=screening_blockers(original,current,enforce_stock=enforce_stock)
     return {'stored':False,'clinical_ready':False,'forecast_ready':False,
             'physician_verified':False,'approval':'not_evaluable',
             'simulated_confirmation_allowed':not blockers,'blockers':blockers,
@@ -510,9 +591,9 @@ def review_preflight(original, current):
             'required_documentation':['source_ref','documented_on','reason']}
 
 
-def make_review(body, payload, original, current, subject_revision, variant=None):
+def make_review(body, payload, original, current, subject_revision, variant=None, *, enforce_stock=()):
     # Recheck at write time; a successful preview is never an authorization.
-    if body.decision=='simulated_physician_confirmation' and not review_preflight(original,current)['simulated_confirmation_allowed']:
+    if body.decision=='simulated_physician_confirmation' and not review_preflight(original,current,enforce_stock=enforce_stock)['simulated_confirmation_allowed']:
         raise HTTPException(422,'Konflikte, ungeklärte Einflüsse oder geänderte Wirkstoffdaten; keine fiktive Bestätigung dokumentieren')
     snapshot=review_snapshot(payload,current,variant is not None)
     def counts(result):
@@ -524,8 +605,9 @@ def make_review(body, payload, original, current, subject_revision, variant=None
         'saved_conflicts':original['conflicts'],
         'saved_events':original['events'],'current_events':current['events'],
         'nominal_totals_changed':original['nominal_totals_ug']!=current['nominal_totals_ug'],
+        'nominal_events_changed':nominal_event_signature(original)!=nominal_event_signature(current),
     }
-    if original['nominal_totals_ug']!=current['nominal_totals_ug']:
+    if original['nominal_totals_ug']!=current['nominal_totals_ug'] or nominal_event_signature(original)!=nominal_event_signature(current):
         snapshot['mathematical_status']='not_evaluable'
     if any(c['severity']=='hard' for c in original['conflicts']):
         snapshot['mathematical_status']='hard_conflict'
@@ -555,8 +637,8 @@ def selected_plan(db,wid,rev):
     return p, v
 
 
-def model_run(db,sid,body,workspace_id=None,revision=None):
-    checked=evaluate(db,sid,body)
+def model_run(db,sid,body,workspace_id=None,revision=None, *, checked=None):
+    if checked is None: checked=evaluate(db,sid,body)
     if any(c['severity'] in ('hard','evidence','unknown') for c in checked['conflicts']): raise HTTPException(422,'Konflikte oder ungeklärte Einflüsse; keine Modellkopplung')
     rows=[r for r in checked['events'] if r['kind']=='medication']
     if not rows or len(rows)!=len(checked['events']): raise HTTPException(422,'Nur reine künstliche LT4/LT3-Ereignisse unterstützt')
@@ -571,7 +653,7 @@ def model_run(db,sid,body,workspace_id=None,revision=None):
     try: result=run_events(SystemicRequest(synthetic=True,duration=body.duration,workspace_id=workspace_id,revision=revision),events)
     except (ValueError,OverflowError) as e: raise HTTPException(422,str(e)) from e
     if any(abs(result['inputs_free_hormone_umol'][k]-v)>1e-10 for k,v in expected.items()): raise HTTPException(422,'Stoffmengenbilanz fehlgeschlagen')
-    result['planning_context']={'scope_id':sid,'start_utc':start.isoformat(),'plan':body.model_dump(),'expected_umol':expected,'rule_version':RULE_VERSION}
+    result['planning_context']={'scope_id':sid,'start_utc':start.isoformat(),'plan':body.model_dump(),'expected_umol':expected,'rule_version':checked['rule_version']}
     result['limitations'].append('Künstlicher Zeitplan, keine persönliche Prognose oder Wechselwirkungsmodellierung; chemische Äquivalenz ist keine Bioäquivalenz.')
     return result
 
@@ -580,7 +662,7 @@ def router(path):
     @r.post('/simulations/{sid}/evaluate')
     def check(sid:str,body:Plan):
         with connection(path) as db:
-            scope(db,'simulations',sid); return evaluate(db,sid,body)
+            db.execute('BEGIN'); scope(db,'simulations',sid); return evaluate(db,sid,body)
     @r.post('/simulations/{sid}/save',status_code=201)
     def save(sid:str,body:Plan):
         with connection(path) as db:
@@ -636,22 +718,23 @@ def router(path):
     def variants(sid:str,body:OptimizeRequest):
         if body.hypothetical or body.allow_zero_days or not Fraction(body.target): raise HTTPException(422,'Keine hypothetische Teilung oder Einnahmepausen in dieser Planung')
         with connection(path) as db:
-            scope(db,'simulations',sid)
+            db.execute('BEGIN'); scope(db,'simulations',sid)
+            body=with_scope_stock(body,balances(db,sid))
             catalog={p['id']:dict(p)|{'source':json.loads(p['source'])} for p in db.execute('SELECT * FROM product')}
             try: return solve(body,catalog)
             except ValueError as e: raise HTTPException(422,str(e)) from e
     @r.post('/simulations/{sid}/time-variants')
     def times(sid:str,body:TimeSearch):
         with connection(path) as db:
-            scope(db,'simulations',sid); return time_variants(db,sid,body)
+            db.execute('BEGIN'); scope(db,'simulations',sid); return time_variants(db,sid,body)
     @r.post('/simulations/{sid}/joint-variants')
     def joint(sid:str,body:JointSearch):
         with connection(path) as db:
-            scope(db,'simulations',sid); return joint_variants(db,sid,body)
+            db.execute('BEGIN'); scope(db,'simulations',sid); return joint_variants(db,sid,body)
     @r.post('/simulations/{sid}/multi-variants')
     def multi(sid:str,body:MultiSearch):
         with connection(path) as db:
-            scope(db,'simulations',sid); return multi_variants(db,sid,body)
+            db.execute('BEGIN'); scope(db,'simulations',sid); return multi_variants(db,sid,body)
     @r.post('/workspaces/{wid}/save-search')
     def save_search(wid:str,body:WorkspacePlan):
         from turtlewatch.simulator import check as check_workspace, insert
@@ -678,6 +761,11 @@ def router(path):
             if old['payload']['medication_locked']: raise HTTPException(409,'Medikation gesperrt')
             p=old['payload'].get('planning')
             if not p or body.variant>=len(p['result']['variants']): raise HTTPException(422,'Variante nicht verfügbar')
+            candidate=p['result']['variants'][body.variant]
+            scope(db,'simulations',p['scope_id'])
+            _,current=recheck_saved_variant(db,p,candidate)
+            if candidate['rule_version']!=current['rule_version'] or screening_blockers(candidate,current,block_unknown=False,enforce_stock=stock_required(p)):
+                raise HTTPException(409,'Gespeicherte Variante nicht mehr konsistent; Suche erneut ausführen')
             # Preserve the original search result; selection is a separate revision, not a prescription.
             payload=old['payload']|{'planning':p|{'selected':body.variant}}
             return insert(db,wid,old['revision']+1,payload)
@@ -685,7 +773,7 @@ def router(path):
         from turtlewatch.simulator import check as check_workspace
         _,old=check_workspace(db,wid,body)
         p,v=selected_plan(db,wid,old['revision'])
-        current=evaluate(db,p['scope_id'],Plan(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:e[k] for k in Event.model_fields if k in e}) for e in v['events']]))
+        _,current=recheck_saved_variant(db,p,v)
         return old,p,v,current
 
     @r.post('/workspaces/{wid}/review-preview')
@@ -693,7 +781,7 @@ def router(path):
         with connection(path) as db:
             db.execute('BEGIN')
             old,p,v,current=workspace_review_inputs(db,wid,body)
-            return review_preflight(v,current)|{'subject_revision':old['revision'],'variant':p['selected']}
+            return review_preflight(v,current,enforce_stock=stock_required(p))|{'subject_revision':old['revision'],'variant':p['selected']}
 
     @r.post('/workspaces/{wid}/review',status_code=201)
     def review(wid:str,body:ReviewRequest):
@@ -701,7 +789,7 @@ def router(path):
         with connection(path) as db:
             db.execute('BEGIN IMMEDIATE')
             old,p,v,current=workspace_review_inputs(db,wid,body)
-            record=make_review(body,old['payload'],v,current,old['revision'],p['selected'])
+            record=make_review(body,old['payload'],v,current,old['revision'],p['selected'],enforce_stock=stock_required(p))
             return insert(db,wid,old['revision']+1,old['payload']|{'planning_review':record},record_review=True)
     @r.get('/workspaces/{wid}/reviews')
     def reviews(wid:str):
@@ -713,9 +801,10 @@ def router(path):
     def saved_model_result(db,wid,rev,body):
         if not body.confirm_chemical_assumptions: raise HTTPException(422,'Chemische Annahmen ausdrücklich bestätigen')
         p,v=selected_plan(db,wid,rev)
-        plan=ModelRun(synthetic=True,timezone=p['search']['timezone'],events=[Event.model_validate({k:r[k] for k in Event.model_fields if k in r}) for r in v['events']],confirm_chemical_assumptions=True,duration=body.duration)
-        result=model_run(db,p['scope_id'],plan,workspace_id=wid,revision=rev)
-        result['planning_context'].update(workspace_id=wid,revision=rev,variant=p['selected'])
+        plan,checked=check_model_variant(db,p,v)
+        model=ModelRun(synthetic=True,timezone=plan.timezone,events=plan.events,confirm_chemical_assumptions=True,duration=body.duration)
+        result=model_run(db,p['scope_id'],model,workspace_id=wid,revision=rev,checked=checked)
+        result['planning_context'].update(workspace_id=wid,revision=rev,variant=p['selected'],saved_rule_version=v['rule_version'])
         return result
     @r.post('/workspaces/{wid}/{rev}/model-preview')
     def saved_model_preview(wid:str,rev:int,body:SavedModelRun):

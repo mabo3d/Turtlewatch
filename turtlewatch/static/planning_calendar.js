@@ -134,7 +134,7 @@ export function reviewComparison(review,level=2){
  const l=levelIndex(level);
  const labels={hard:'Verbindlich',evidence:'Quellenbezogen',unknown:'Ungeklärt',preference:'Nachrangig'};
  const counts=values=>Object.entries(labels).map(([k,v])=>`${v}: ${values[k]??0}`).join(' · ');
- return `${['Frühere Prüfung / neue Prüfung','Gespeicherte / aktuelle Regelprüfung','Vergleich der Screening-Revisionen'][l]}: ${c.saved_rule_version} → ${c.current_rule_version} · ${counts(c.saved_counts)} → ${counts(c.current_counts)} · ${c.nominal_totals_changed?'Nominale Mengen verändert':'Nominale Mengen unverändert'} · keine medizinische Freigabe`;
+ return `${['Frühere Prüfung / neue Prüfung','Gespeicherte / aktuelle Regelprüfung','Vergleich der Screening-Revisionen'][l]}: ${c.saved_rule_version} → ${c.current_rule_version} · ${counts(c.saved_counts)} → ${counts(c.current_counts)} · ${c.nominal_totals_changed?'Nominale Mengen verändert':c.nominal_events_changed?'Nominale Einzelereignisse verändert':'Nominale Mengen unverändert'} · keine medizinische Freigabe`;
 }
 export function reviewExplanation(review,level=2){
  const l=levelIndex(level);
@@ -161,7 +161,7 @@ export function searchSummary(r){
 // A preview is an informational screening, never a medical approval.
 export function reviewPreflightLines(result,level=2){
  const l=levelIndex(level);
- const labels={no_medication:['Kein Medikament eingetragen','Kein Medikamentenereignis','Fehlendes Medikationsereignis'],nominal_totals_changed:['Wirkstoffmengen haben sich verändert','Nominale Wirkstoffsummen verändert','Abweichende nominale Wirkstoffsummen']};
+ const labels={no_medication:['Kein Medikament eingetragen','Kein Medikamentenereignis','Fehlendes Medikationsereignis'],nominal_totals_changed:['Wirkstoffmengen haben sich verändert','Nominale Wirkstoffsummen verändert','Abweichende nominale Wirkstoffsummen'],nominal_events_changed:['Einzelne Wirkstoffmengen verändert','Nominale Medikationsereignisse verändert','Abweichende nominale Einzelereignisse']};
  const lines=[`${['Frühere / neue Prüfung','Gespeicherte / aktuelle Regelprüfung','Screening-Revisionen'][l]}: ${result.saved_rule_version} → ${result.current_rule_version}`];
  for(const b of result.blockers){
   const stage={saved:'Frühere Prüfung',current:'Aktuelle Prüfung',comparison:'Vergleich'}[b.stage]||'Prüfung';

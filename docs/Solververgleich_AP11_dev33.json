@@ -1,0 +1,65 @@
+{
+  "scope": "Ein künstlicher Vergleichsfall, keine allgemeine Laufzeit-/Optimalitätsgarantie",
+  "baseline": {
+    "version": "0.10.0-dev.32",
+    "http_status": 200,
+    "seconds": 2.549,
+    "combined_candidates": 16384,
+    "combined_checked": 5,
+    "combined_pruned": 16379,
+    "combined_tail_pruned": 0,
+    "pattern_count": 128,
+    "clinical_ready": false,
+    "objectives": [
+      {
+        "unresolved_count": 14,
+        "sum_absolute_relative_percent": 0.0,
+        "secondary_score": 26.0,
+        "distinct_medication_times": 7
+      },
+      {
+        "unresolved_count": 14,
+        "sum_absolute_relative_percent": 0.0,
+        "secondary_score": 26.0,
+        "distinct_medication_times": 7
+      },
+      {
+        "unresolved_count": 14,
+        "sum_absolute_relative_percent": 0.0,
+        "secondary_score": 26.0,
+        "distinct_medication_times": 7
+      }
+    ]
+  },
+  "development": {
+    "version": "0.10.0-dev.33",
+    "http_status": 200,
+    "seconds": 0.486,
+    "combined_candidates": 16384,
+    "combined_checked": 5,
+    "combined_pruned": 16379,
+    "combined_tail_pruned": 0,
+    "pattern_count": 128,
+    "clinical_ready": false,
+    "objectives": [
+      {
+        "unresolved_count": 14,
+        "sum_absolute_relative_percent": 0.0,
+        "secondary_score": 26.0,
+        "distinct_medication_times": 7
+      },
+      {
+        "unresolved_count": 14,
+        "sum_absolute_relative_percent": 0.0,
+        "secondary_score": 26.0,
+        "distinct_medication_times": 7
+      },
+      {
+        "unresolved_count": 14,
+        "sum_absolute_relative_percent": 0.0,
+        "secondary_score": 26.0,
+        "distinct_medication_times": 7
+      }
+    ]
+  }
+}

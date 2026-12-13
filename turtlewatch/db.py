@@ -56,11 +56,12 @@ def migrate(path: Path):
             from turtlewatch.planning import DDL
             for statement in DDL: db.execute(statement)
             db.execute('PRAGMA user_version=7')
-        from turtlewatch.knowledge import seed_ap11, seed_ap11_dev10, seed_ap11_dev21, seed_ap11_dev22
+        from turtlewatch.knowledge import seed_ap11, seed_ap11_dev10, seed_ap11_dev21, seed_ap11_dev22, seed_ap11_dev33
         seed_ap11(db)
         seed_ap11_dev10(db)
         seed_ap11_dev21(db)
         seed_ap11_dev22(db)
+        seed_ap11_dev33(db)
         if db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
             raise RuntimeError('Datenbankintegritätsfehler')
     path.chmod(0o600)

@@ -1,0 +1,725 @@
+V0.10.0-dev.33 – tatsächliche Prüfungen, 13.12.2026
+Ausgangscommit e31ac1f. Python 300/301 bestanden; JavaScript 107/107; Struktur 4/4. Gesamt 411/412. Keine Addition redundanter Teilprüfungen.
+Ein Test (tests/test_ap108.py::test_noisy_and_persistence) nicht erneut ausgeführt: bekannte lange Laufzeit und frühere Zeitüberschreitungen. Keine Kriterienänderung. Keine Browser-/Mobil-/ARM-Abnahme oder medizinische Validierung.
+
+--- Neue Planungstests ---
+...................                                                      [100%]
+19 passed, 118 deselected in 11.05s
+
+
+--- Kern ---
+..................................................................       [100%]
+66 passed in 21.96s
+
+
+--- Optimierer/Simulator ---
+..............................                                           [100%]
+30 passed in 14.39s
+
+
+--- Planung Gruppe 1 ---
+..............................                                           [100%]
+30 passed in 16.97s
+
+
+--- Planung Gruppe 2 ---
+..............................                                           [100%]
+30 passed in 24.48s
+
+
+--- Planung Gruppe 3 ---
+..............................                                           [100%]
+30 passed in 13.22s
+
+
+--- Planung Gruppe 4 ---
+............................                                             [100%]
+28 passed in 22.79s
+
+
+--- Modelle 1 ---
+............................                                             [100%]
+28 passed in 6.83s
+
+
+--- Modelle 2 ---
+..........................                                               [100%]
+26 passed in 15.87s
+
+
+--- Modelle 3 ---
+....                                                                     [100%]
+4 passed in 22.64s
+
+
+--- Modelle 4 ---
+......                                                                   [100%]
+6 passed, 1 deselected in 29.97s
+
+
+--- AP10.9 ---
+...                                                                      [100%]
+3 passed in 7.34s
+
+
+--- JavaScript ---
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: calibration cursor picks the last available sample
+ok 1 - calibration cursor picks the last available sample
+  ---
+  duration_ms: 2.788892
+  type: 'test'
+  ...
+# Subtest: step and bounds
+ok 2 - step and bounds
+  ---
+  duration_ms: 6.612261
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 3 - decimal step
+  ---
+  duration_ms: 0.303867
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 4 - invalid inputs
+  ---
+  duration_ms: 0.411643
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 5 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 9.124131
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 6 - independent mode preserves old separate controls
+  ---
+  duration_ms: 6.725827
+  type: 'test'
+  ...
+# Subtest: absolute synchronization respects different UTC origins and excludes undated models
+ok 7 - absolute synchronization respects different UTC origins and excludes undated models
+  ---
+  duration_ms: 7.415774
+  type: 'test'
+  ...
+# Subtest: new undated views must use their participant position, not dated source hours
+ok 8 - new undated views must use their participant position, not dated source hours
+  ---
+  duration_ms: 0.476183
+  type: 'test'
+  ...
+# Subtest: range status distinguishes pre-start, post-end, mismatched and unavailable models
+ok 9 - range status distinguishes pre-start, post-end, mismatched and unavailable models
+  ---
+  duration_ms: 3.606055
+  type: 'test'
+  ...
+# Subtest: range notice explicitly labels boundary and incompatible clock values
+ok 10 - range notice explicitly labels boundary and incompatible clock values
+  ---
+  duration_ms: 2.453136
+  type: 'test'
+  ...
+# Subtest: local backup survives controller restart and is isolated by scenario/editor/revision
+ok 11 - local backup survives controller restart and is isolated by scenario/editor/revision
+  ---
+  duration_ms: 14.873973
+  type: 'test'
+  ...
+# Subtest: older editor cannot overwrite or silently clear another editor version
+ok 12 - older editor cannot overwrite or silently clear another editor version
+  ---
+  duration_ms: 0.744634
+  type: 'test'
+  ...
+# Subtest: invalid records and storage failures are reported without claiming success
+ok 13 - invalid records and storage failures are reported without claiming success
+  ---
+  duration_ms: 0.881395
+  type: 'test'
+  ...
+# Subtest: delayed reload cannot discard a backup created or changed by another tab
+ok 14 - delayed reload cannot discard a backup created or changed by another tab
+  ---
+  duration_ms: 1.43438
+  type: 'test'
+  ...
+# Subtest: external storage notifications are scoped to active editor and context, with no writes
+ok 15 - external storage notifications are scoped to active editor and context, with no writes
+  ---
+  duration_ms: 2.09093
+  type: 'test'
+  ...
+# Subtest: identical content saved in another tab cannot be discarded by old ownership or pending reload
+ok 16 - identical content saved in another tab cannot be discarded by old ownership or pending reload
+  ---
+  duration_ms: 3.635401
+  type: 'test'
+  ...
+# Subtest: legacy backups remain readable and explicit discard requires a previously inspected record
+ok 17 - legacy backups remain readable and explicit discard requires a previously inspected record
+  ---
+  duration_ms: 2.94155
+  type: 'test'
+  ...
+# Subtest: failed recovery validation never acquires ownership of an incompatible backup
+ok 18 - failed recovery validation never acquires ownership of an incompatible backup
+  ---
+  duration_ms: 1.062622
+  type: 'test'
+  ...
+# Subtest: recovery cannot acquire ownership if validation observes a concurrent write
+ok 19 - recovery cannot acquire ownership if validation observes a concurrent write
+  ---
+  duration_ms: 1.682063
+  type: 'test'
+  ...
+# Subtest: three-way simulator merge retains disjoint lab changes and incoming medication, with exact decimal strings
+ok 20 - three-way simulator merge retains disjoint lab changes and incoming medication, with exact decimal strings
+  ---
+  duration_ms: 10.150785
+  type: 'test'
+  ...
+# Subtest: conflicts are field-specific and require explicit selection; medication remains atomic
+ok 21 - conflicts are field-specific and require explicit selection; medication remains atomic
+  ---
+  duration_ms: 0.910544
+  type: 'test'
+  ...
+# Subtest: stored and historical locks prevent a local override, including unlock plus a value change
+ok 22 - stored and historical locks prevent a local override, including unlock plus a value change
+  ---
+  duration_ms: 0.847275
+  type: 'test'
+  ...
+# Subtest: new or existing joint planning mode is not replaced by a single medication draft
+ok 23 - new or existing joint planning mode is not replaced by a single medication draft
+  ---
+  duration_ms: 1.140543
+  type: 'test'
+  ...
+# Subtest: identical edits coalesce and disjoint deletion is retained, malformed or duplicate lab IDs are rejected
+ok 24 - identical edits coalesce and disjoint deletion is retained, malformed or duplicate lab IDs are rejected
+  ---
+  duration_ms: 4.796305
+  type: 'test'
+  ...
+# Subtest: planning rebases only across unchanged medication, search, result and lock, preserving entire local data
+ok 25 - planning rebases only across unchanged medication, search, result and lock, preserving entire local data
+  ---
+  duration_ms: 1.14965
+  type: 'test'
+  ...
+# Subtest: historical comparison rejects foreign context, missing or duplicate history, and racing revisions
+ok 26 - historical comparison rejects foreign context, missing or duplicate history, and racing revisions
+  ---
+  duration_ms: 3.506071
+  type: 'test'
+  ...
+# Subtest: local backup rebase replaces only the exact inspected record; concurrent edits and storage failures preserve prior state
+ok 27 - local backup rebase replaces only the exact inspected record; concurrent edits and storage failures preserve prior state
+  ---
+  duration_ms: 8.011779
+  type: 'test'
+  ...
+# Subtest: identified planning events and independent ingredient edits merge without mixing event fields
+ok 28 - identified planning events and independent ingredient edits merge without mixing event fields
+  ---
+  duration_ms: 8.38685
+  type: 'test'
+  ...
+# Subtest: event merge preserves independent insertions and refuses ambiguous identity collisions
+ok 29 - event merge preserves independent insertions and refuses ambiguous identity collisions
+  ---
+  duration_ms: 2.129674
+  type: 'test'
+  ...
+# Subtest: identified conflicts require explicit resolution, locked event cannot be replaced even with a supplied choice
+ok 30 - identified conflicts require explicit resolution, locked event cannot be replaced even with a supplied choice
+  ---
+  duration_ms: 3.800018
+  type: 'test'
+  ...
+# Subtest: planning merge compares active weekly pattern group atomically and preserves inactive local controls
+ok 31 - planning merge compares active weekly pattern group atomically and preserves inactive local controls
+  ---
+  duration_ms: 7.649251
+  type: 'test'
+  ...
+# Subtest: unchanged legacy group remains opaque while identified edits merge
+ok 32 - unchanged legacy group remains opaque while identified edits merge
+  ---
+  duration_ms: 3.566872
+  type: 'test'
+  ...
+# Subtest: legacy changes, deletions and attempted identity assignment are rejected without guessing
+ok 33 - legacy changes, deletions and attempted identity assignment are rejected without guessing
+  ---
+  duration_ms: 2.441868
+  type: 'test'
+  ...
+# Subtest: unchanged duplicate anonymous rows are preserved exactly, not deduplicated
+ok 34 - unchanged duplicate anonymous rows are preserved exactly, not deduplicated
+  ---
+  duration_ms: 1.198221
+  type: 'test'
+  ...
+# Subtest: planning rebase preserves unchanged anonymous group when new identified events change
+ok 35 - planning rebase preserves unchanged anonymous group when new identified events change
+  ---
+  duration_ms: 0.919786
+  type: 'test'
+  ...
+# Subtest: selected variants are explicitly invalidated, not merged; locked derived events block
+ok 36 - selected variants are explicitly invalidated, not merged; locked derived events block
+  ---
+  duration_ms: 2.990489
+  type: 'test'
+  ...
+# Subtest: variant acknowledgement and input conflicts are resolved together
+ok 37 - variant acknowledgement and input conflicts are resolved together
+  ---
+  duration_ms: 5.404929
+  type: 'test'
+  ...
+# Subtest: transfer copies exact decimal, period, parts, stock and optimizer settings independently
+ok 38 - transfer copies exact decimal, period, parts, stock and optimizer settings independently
+  ---
+  duration_ms: 11.613982
+  type: 'test'
+  ...
+# Subtest: transfer refuses stale or foreign context, even when both editors appear clean
+ok 39 - transfer refuses stale or foreign context, even when both editors appear clean
+  ---
+  duration_ms: 4.376428
+  type: 'test'
+  ...
+# Subtest: transfer refuses dirty, busy, transitioning or locally backed-up receiver
+ok 40 - transfer refuses dirty, busy, transitioning or locally backed-up receiver
+  ---
+  duration_ms: 0.455405
+  type: 'test'
+  ...
+# Subtest: transfer refuses medication locks, incompatible source scope, unchanged medication and multi-drug drafts
+ok 41 - transfer refuses medication locks, incompatible source scope, unchanged medication and multi-drug drafts
+  ---
+  duration_ms: 1.403992
+  type: 'test'
+  ...
+# Subtest: transfer rejects hypothetical or zero-day dosing, unconfirmed halves, malformed stock and unsupported settings
+ok 42 - transfer rejects hypothetical or zero-day dosing, unconfirmed halves, malformed stock and unsupported settings
+  ---
+  duration_ms: 2.733853
+  type: 'test'
+  ...
+# Subtest: field comparison includes amounts, periods, stock, weights and mathematical assumptions without conversion
+ok 43 - field comparison includes amounts, periods, stock, weights and mathematical assumptions without conversion
+  ---
+  duration_ms: 2.357103
+  type: 'test'
+  ...
+# Subtest: exclusive lock prevents competing first saves and snapshots the queued edit
+ok 44 - exclusive lock prevents competing first saves and snapshots the queued edit
+  ---
+  duration_ms: 25.116902
+  type: 'test'
+  ...
+# Subtest: explicit discard is fenced at request time, not after lock wait or later reads
+ok 45 - explicit discard is fenced at request time, not after lock wait or later reads
+  ---
+  duration_ms: 3.965113
+  type: 'test'
+  ...
+# Subtest: save, reload-discard, rebase and server-save cleanup share the lock and preserve newer records
+ok 46 - save, reload-discard, rebase and server-save cleanup share the lock and preserve newer records
+  ---
+  duration_ms: 3.103113
+  type: 'test'
+  ...
+# Subtest: unsupported or rejected lock never falls back to an unprotected mutation
+ok 47 - unsupported or rejected lock never falls back to an unprotected mutation
+  ---
+  duration_ms: 2.717507
+  type: 'test'
+  ...
+# Subtest: pending status never claims a write succeeded and old completions do not replace newer messages
+ok 48 - pending status never claims a write succeeded and old completions do not replace newer messages
+  ---
+  duration_ms: 1.14725
+  type: 'test'
+  ...
+# Subtest: legacy records are recovered without migration or loss, then protected by the same lock
+ok 49 - legacy records are recovered without migration or loss, then protected by the same lock
+  ---
+  duration_ms: 0.664123
+  type: 'test'
+  ...
+# Subtest: language preview and invalid settings do not mutate the active level
+ok 50 - language preview and invalid settings do not mutate the active level
+  ---
+  duration_ms: 12.659381
+  type: 'test'
+  ...
+# Subtest: all 17 static module bindings and both dynamic evidence descriptions cover three levels
+ok 51 - all 17 static module bindings and both dynamic evidence descriptions cover three levels
+  ---
+  duration_ms: 8.504922
+  type: 'test'
+  ...
+# Subtest: language rendering updates explanation nodes without modifying input values or source evidence
+ok 52 - language rendering updates explanation nodes without modifying input values or source evidence
+  ---
+  duration_ms: 0.399285
+  type: 'test'
+  ...
+# Subtest: central module and conflict vocabulary retains uncertainty and missing statuses
+ok 53 - central module and conflict vocabulary retains uncertainty and missing statuses
+  ---
+  duration_ms: 0.471591
+  type: 'test'
+  ...
+# Subtest: screening renders source, exact minutes and original event indices in all three levels
+ok 54 - screening renders source, exact minutes and original event indices in all three levels
+  ---
+  duration_ms: 3.470964
+  type: 'test'
+  ...
+# Subtest: calendar distinguishes missing screening from completed screening without green clearance marks
+ok 55 - calendar distinguishes missing screening from completed screening without green clearance marks
+  ---
+  duration_ms: 5.719258
+  type: 'test'
+  ...
+# Subtest: central dependency routing filters unrelated, malformed, old and duplicate revisions but preserves explicit refresh
+ok 56 - central dependency routing filters unrelated, malformed, old and duplicate revisions but preserves explicit refresh
+  ---
+  duration_ms: 10.342845
+  type: 'test'
+  ...
+# Subtest: a failing invalidation callback cannot suppress the other model invalidations
+ok 57 - a failing invalidation callback cannot suppress the other model invalidations
+  ---
+  duration_ms: 6.517588
+  type: 'test'
+  ...
+# Subtest: model reads require the observed revision and never silently advance editor state
+ok 58 - model reads require the observed revision and never silently advance editor state
+  ---
+  duration_ms: 6.553302
+  type: 'test'
+  ...
+# Subtest: latest-only queue serializes requests, discards pending and in-flight stale adoption, and recovers after failure
+ok 59 - latest-only queue serializes requests, discards pending and in-flight stale adoption, and recovers after failure
+  ---
+  duration_ms: 40.787133
+  type: 'test'
+  ...
+# Subtest: actual absorption controller follows only saved revisions, coalesces rapid changes and disarms on mode/context switch
+ok 60 - actual absorption controller follows only saved revisions, coalesces rapid changes and disarms on mode/context switch
+  ---
+  duration_ms: 41.331911
+  type: 'test'
+  ...
+# Subtest: actual planning controller previews without writes, refreshes duration only with current consent, and drops late results
+ok 61 - actual planning controller previews without writes, refreshes duration only with current consent, and drops late results
+  ---
+  duration_ms: 282.319616
+  type: 'test'
+  ...
+# Subtest: timeline event projection follows committed revisions independently of the learning model and rejects late responses
+ok 62 - timeline event projection follows committed revisions independently of the learning model and rejects late responses
+  ---
+  duration_ms: 29.180013
+  type: 'test'
+  ...
+# Subtest: local calendar groups and sorts without converting to browser timezone
+ok 63 - local calendar groups and sorts without converting to browser timezone
+  ---
+  duration_ms: 31.944377
+  type: 'test'
+  ...
+# Subtest: DST fold retains both entries
+ok 64 - DST fold retains both entries
+  ---
+  duration_ms: 1.720109
+  type: 'test'
+  ...
+# Subtest: seven days include empty days and year transition
+ok 65 - seven days include empty days and year transition
+  ---
+  duration_ms: 2.010753
+  type: 'test'
+  ...
+# Subtest: planning calendar time follows elapsed UTC through DST
+ok 66 - planning calendar time follows elapsed UTC through DST
+  ---
+  duration_ms: 50.816331
+  type: 'test'
+  ...
+# Subtest: automatic and explicit patterns remain mutually exclusive
+ok 67 - automatic and explicit patterns remain mutually exclusive
+  ---
+  duration_ms: 3.39588
+  type: 'test'
+  ...
+# Subtest: variant summary counts shared times only once
+ok 68 - variant summary counts shared times only once
+  ---
+  duration_ms: 0.790645
+  type: 'test'
+  ...
+# Subtest: all language levels retain counts and safety warning
+ok 69 - all language levels retain counts and safety warning
+  ---
+  duration_ms: 0.823442
+  type: 'test'
+  ...
+# Subtest: variant comparison preserves numeric values and distinguishes unknown from zero in all language levels
+ok 70 - variant comparison preserves numeric values and distinguishes unknown from zero in all language levels
+  ---
+  duration_ms: 8.067085
+  type: 'test'
+  ...
+# Subtest: synthetic review always preserves provenance and safety statement across language levels
+ok 71 - synthetic review always preserves provenance and safety statement across language levels
+  ---
+  duration_ms: 1.15867
+  type: 'test'
+  ...
+# Subtest: standalone review does not invent an optimized variant or claim clearance
+ok 72 - standalone review does not invent an optimized variant or claim clearance
+  ---
+  duration_ms: 0.860524
+  type: 'test'
+  ...
+# Subtest: daily time patterns are validated without truncation
+ok 73 - daily time patterns are validated without truncation
+  ---
+  duration_ms: 0.768277
+  type: 'test'
+  ...
+# Subtest: extended pattern mode supports exactly 128 weekly combinations without truncation
+ok 74 - extended pattern mode supports exactly 128 weekly combinations without truncation
+  ---
+  duration_ms: 2.167952
+  type: 'test'
+  ...
+# Subtest: search summary separates checked from ranked-out candidates and handles old revisions
+ok 75 - search summary separates checked from ranked-out candidates and handles old revisions
+  ---
+  duration_ms: 0.322745
+  type: 'test'
+  ...
+# Subtest: classified context findings preserve evidence provenance across all language levels
+ok 76 - classified context findings preserve evidence provenance across all language levels
+  ---
+  duration_ms: 0.679971
+  type: 'test'
+  ...
+# Subtest: numeric and historical conflict presentations do not invent absent values
+ok 77 - numeric and historical conflict presentations do not invent absent values
+  ---
+  duration_ms: 0.265471
+  type: 'test'
+  ...
+# Subtest: dev22 review comparison preserves counts and labels historical records
+ok 78 - dev22 review comparison preserves counts and labels historical records
+  ---
+  duration_ms: 0.562468
+  type: 'test'
+  ...
+# Subtest: dev22 review findings use stored indices, not chronological positions
+ok 79 - dev22 review findings use stored indices, not chronological positions
+  ---
+  duration_ms: 1.962154
+  type: 'test'
+  ...
+# Subtest: dev22 clinical effect screening does not claim a molecular mechanism
+ok 80 - dev22 clinical effect screening does not claim a molecular mechanism
+  ---
+  duration_ms: 0.818587
+  type: 'test'
+  ...
+# Subtest: dev23 preflight preserves blocking evidence and clinical lock in all language levels
+ok 81 - dev23 preflight preserves blocking evidence and clinical lock in all language levels
+  ---
+  duration_ms: 0.782416
+  type: 'test'
+  ...
+# Subtest: actual planning controller preserves a multi-ingredient draft through mode changes and rejects a different scope or revision
+ok 82 - actual planning controller preserves a multi-ingredient draft through mode changes and rejects a different scope or revision
+  ---
+  duration_ms: 53.574568
+  type: 'test'
+  ...
+# Subtest: planning controller resolves identified event and time-pattern conflicts, refuses stale decisions and preserves independent changes
+ok 83 - planning controller resolves identified event and time-pattern conflicts, refuses stale decisions and preserves independent changes
+  ---
+  duration_ms: 277.304302
+  type: 'test'
+  ...
+# Subtest: language switch rerenders already evaluated findings and variant summaries without any plan write or recalculation
+ok 84 - language switch rerenders already evaluated findings and variant summaries without any plan write or recalculation
+  ---
+  duration_ms: 31.204025
+  type: 'test'
+  ...
+# Subtest: planning rebase controller preserves both requests, locked event and weekly hours across unrelated revisions; changed planning is refused
+ok 85 - planning rebase controller preserves both requests, locked event and weekly hours across unrelated revisions; changed planning is refused
+  ---
+  duration_ms: 189.710497
+  type: 'test'
+  ...
+# Subtest: planning restores both targets, time pattern and explicit event from a local recovery record without server writes
+ok 86 - planning restores both targets, time pattern and explicit event from a local recovery record without server writes
+  ---
+  duration_ms: 99.736454
+  type: 'test'
+  ...
+# Subtest: planning transfer into second ingredient preserves first ingredient, time pattern, locked explicit event and source draft
+ok 87 - planning transfer into second ingredient preserves first ingredient, time pattern, locked explicit event and source draft
+  ---
+  duration_ms: 258.697929
+  type: 'test'
+  ...
+# Subtest: actual simulator handlers: reject dirty context switch, preserve mode buffer, serialize successful switch and revision events
+ok 88 - actual simulator handlers: reject dirty context switch, preserve mode buffer, serialize successful switch and revision events
+  ---
+  duration_ms: 43.128609
+  type: 'test'
+  ...
+# Subtest: simulator recovery restores locks and display period, mode OFF does not create a server revision
+ok 89 - simulator recovery restores locks and display period, mode OFF does not create a server revision
+  ---
+  duration_ms: 9.931338
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 90 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 1.579806
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 91 - reject invalid target
+  ---
+  duration_ms: 2.76697
+  type: 'test'
+  ...
+# Subtest: simulator rebase controller compares three revisions, refuses stale choices, then merges without writing to the server
+ok 92 - simulator rebase controller compares three revisions, refuses stale choices, then merges without writing to the server
+  ---
+  duration_ms: 87.799177
+  type: 'test'
+  ...
+# Subtest: simulator explicitly imports only a compatible nominal request and rejects stored planning, locked and newer contexts
+ok 93 - simulator explicitly imports only a compatible nominal request and rejects stored planning, locked and newer contexts
+  ---
+  duration_ms: 120.983401
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 94 - initial state and notifications
+  ---
+  duration_ms: 4.688134
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 95 - independent stores and retained keys
+  ---
+  duration_ms: 1.647703
+  type: 'test'
+  ...
+# Subtest: scenario revision decisions preserve unsaved edits and reject stale responses
+ok 96 - scenario revision decisions preserve unsaved edits and reject stale responses
+  ---
+  duration_ms: 21.296712
+  type: 'test'
+  ...
+# Subtest: medication projection never aliases saved requests or drops second ingredient
+ok 97 - medication projection never aliases saved requests or drops second ingredient
+  ---
+  duration_ms: 0.521305
+  type: 'test'
+  ...
+# Subtest: variant projection distinguishes original inputs from generated events after sorting
+ok 98 - variant projection distinguishes original inputs from generated events after sorting
+  ---
+  duration_ms: 0.991182
+  type: 'test'
+  ...
+# Subtest: locked draft events require explicit unlock before removal or movement
+ok 99 - locked draft events require explicit unlock before removal or movement
+  ---
+  duration_ms: 0.477306
+  type: 'test'
+  ...
+# Subtest: manual editing promotes only the affected generated row and preserves local day
+ok 100 - manual editing promotes only the affected generated row and preserves local day
+  ---
+  duration_ms: 3.284324
+  type: 'test'
+  ...
+# Subtest: revision fence rejects delayed reads even after local context reset
+ok 101 - revision fence rejects delayed reads even after local context reset
+  ---
+  duration_ms: 0.277143
+  type: 'test'
+  ...
+# Subtest: scenario context guard protects dirty drafts but permits a buffered mode toggle
+ok 102 - scenario context guard protects dirty drafts but permits a buffered mode toggle
+  ---
+  duration_ms: 0.768137
+  type: 'test'
+  ...
+# Subtest: a rejected scenario operation cannot acquire the transition lock
+ok 103 - a rejected scenario operation cannot acquire the transition lock
+  ---
+  duration_ms: 2.609632
+  type: 'test'
+  ...
+# Subtest: live draft projections are scoped, revision-labelled and isolated from editor mutation
+ok 104 - live draft projections are scoped, revision-labelled and isolated from editor mutation
+  ---
+  duration_ms: 0.860679
+  type: 'test'
+  ...
+# Subtest: new event IDs are independent of timing and retained through manual edits and both projections
+ok 105 - new event IDs are independent of timing and retained through manual edits and both projections
+  ---
+  duration_ms: 0.514372
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 106 - speed affects cursor only
+  ---
+  duration_ms: 0.800147
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 107 - reverse selects existing samples
+  ---
+  duration_ms: 0.379054
+  type: 'test'
+  ...
+1..107
+# tests 107
+# suites 0
+# pass 107
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2669.509546
+
+
+Strukturprüfung: test_acceptance_ids, test_baseline, test_coverage, test_documents: jeweils ok, Ran 4 tests, OK.
+Ein früherer zusammengefasster Lauf bzw. Streaming-Aufruf wurde nicht als bestanden gewertet; vollständige Einzelgruppen zählen einmal. Modellgruppe 4 hatte vollständigen pytest-Abschlussbericht trotz Werkzeugzeitlimit.

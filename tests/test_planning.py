@@ -238,7 +238,7 @@ def test_selected_planning_absorption_absolute_dst(setup):
 def test_specific_rule_sources_and_boundaries(setup):
     c,p,r,s=setup
     rules=c.get('/api/v1/knowledge/planning-rules').json()
-    assert rules['rule_version']=='AP11-research-5' and len(rules['rules'])==31 and not rules['clinical_ready']
+    assert rules['rule_version']=='AP11-research-6' and len(rules['rules'])==58 and not rules['clinical_ready']
     for pid in ('henning50','henning100','thybon20'):
         for at,expected in [('2026-12-14T11:59:00+01:00',True),('2026-12-14T12:00:00+01:00',False)]:
             a=c.post(url(s),json=body(event(product_id=pid),event('colesevelam',at))).json()
@@ -730,15 +730,15 @@ def test_dev22_context_rules_are_qualitative(setup,pid,kind):
 
 def test_dev22_review_retains_saved_and_current_findings(setup):
     from unittest.mock import patch
-    from turtlewatch.knowledge import RULE_IDS
+    from turtlewatch.knowledge import RULE_IDS_V4
     c,p,r,s=setup
-    with patch('turtlewatch.knowledge.RULE_IDS',RULE_IDS[:-6]),patch('turtlewatch.planning.RULE_VERSION','AP11-research-4'):
+    with patch('turtlewatch.knowledge.RULE_IDS',RULE_IDS_V4),patch('turtlewatch.planning.RULE_VERSION','AP11-research-4'):
         saved=c.post(url(s,'save'),json=body(event(),event('sertraline','2026-12-16T08:00:00+01:00'))).json()
     u=url(s,f"plans/{saved['plan_id']}/review")
     request=dict(synthetic=True,expected_revision=1,decision='not_evaluable',source_ref='TEST-review',documented_on='2026-12-14',reason='TEST')
     response=c.post(u,json=request); assert response.status_code==201,response.text
     review=response.json()['result']['planning_review']; comparison=review['screening_comparison']
-    assert comparison['saved_rule_version']=='AP11-research-4' and comparison['current_rule_version']=='AP11-research-5'
+    assert comparison['saved_rule_version']=='AP11-research-4' and comparison['current_rule_version']=='AP11-research-6'
     assert comparison['saved_conflicts']==saved['result']['conflicts']
     assert comparison['saved_events']==saved['result']['events']
     assert len(comparison['current_events'])==2
@@ -881,3 +881,179 @@ def test_legacy_selected_variant_without_event_ids_remains_readable(setup):
     assert review.status_code==200,review.text
     assert review.json()['stored'] is False and review.json()['physician_verified'] is False
     assert c.get(f'/api/v1/simulator/workspaces/{w}').json()['current']==stored
+
+# AP-11 integration closure: use the same catalogue and inventory through the
+# complete candidate search, and recheck saved inputs before model coupling.
+def set_stock(c,sid,pid,units,state='stock_add'):
+    response=c.post(f'/api/v1/medications/simulations/{sid}/entries',json={
+        'synthetic':True,'product_id':pid,'state':state,'half_units':units,
+        'effective_at':'2026-12-13T10:00:00+01:00'})
+    assert response.status_code==201,response.text
+
+
+def test_dev33_amount_only_uses_scope_inventory(setup):
+    c,path,record,sid=setup
+    req={'synthetic':True,'ingredient_id':'t4','target':'175','enforce_stock':True,
+         'max_parts_per_day':1,'choices':[{'product_id':'henning50','denominator':2,'whole_stock':1000}]}
+    response=c.post(url(sid,'amount-variants'),json=req)
+    assert response.status_code==200,response.text
+    assert response.json()['status']=='infeasible' and not response.json()['variants']
+    set_stock(c,sid,'henning50',7)
+    req['choices'][0]['whole_stock']=0
+    response=c.post(url(sid,'amount-variants'),json=req)
+    assert response.status_code==200,response.text
+    assert response.json()['variants'][0]['weekly']=='175'
+    assert not response.json()['clinical_ready']
+
+
+def test_dev33_enforced_inventory_is_per_ingredient_and_rechecked(setup):
+    c,path,record,sid=setup
+    set_stock(c,sid,'henning50',7)
+    search=multi_body()
+    search['optimizers'][0]['enforce_stock']=True
+    search['optimizers'][0]['max_parts_per_day']=1
+    search['optimizers'][1]['max_parts_per_day']=1
+    result=c.post(url(sid,'multi-variants'),json=search)
+    assert result.status_code==200,result.text
+    candidate=result.json()['variants'][0]
+    assert candidate['consumption_half_units']=={'henning50':7,'thybon20':7}
+    deficits=[f for f in candidate['conflicts'] if f['code']=='stock']
+    assert len(deficits)==1 and deficits[0]['product_id']=='thybon20'
+    strict=search|{'optimizers':[search['optimizers'][0],search['optimizers'][1]|{'enforce_stock':True}]}
+    assert c.post(url(sid,'multi-variants'),json=strict).json()['variants']==[]
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-stock-recheck','baseline_id':record}).json()['id']
+    root=f'/api/v1/planning/workspaces/{w}'
+    request={'synthetic':True,'expected_revision':0,'scope_id':sid,'search':search}
+    response=c.post(root+'/save-search',json=request)
+    assert response.status_code==200,response.text
+    selection={'synthetic':True,'expected_revision':1,'variant':0}
+    set_stock(c,sid,'henning50',1,'stock_remove')
+    assert c.post(root+'/select-variant',json=selection).status_code==409
+    set_stock(c,sid,'henning50',1)
+    response=c.post(root+'/select-variant',json=selection)
+    assert response.status_code==200,response.text
+    set_stock(c,sid,'henning50',1,'stock_remove')
+    preview=c.post(root+'/review-preview',json={'synthetic':True,'expected_revision':2}).json()
+    assert not preview['simulated_confirmation_allowed']
+    assert any(b['stage']=='current' and b['finding']['product_id']=='henning50' for b in preview['blockers'])
+    assert c.post(root+'/2/model-preview',json={'synthetic':True,'confirm_chemical_assumptions':True}).status_code==422
+    assert c.post(root+'/2/model-run',json={'synthetic':True,'confirm_chemical_assumptions':True}).status_code==422
+    assert c.post(f'/api/v1/research/oral-absorption/{w}/2',json={'synthetic':True,'variant':0}).status_code==422
+    with connection(path) as db:
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+
+
+@pytest.mark.parametrize('product,kind,suffix,typ',[
+    ('henning50','antidiabetic','antidiabetic','pharmacodynamic'),
+    ('henning100','amiodarone','iodine-thyroid','clinical_effect'),
+    ('thybon20','iodinated_contrast','iodine-thyroid','clinical_effect'),
+    ('henning50','tyrosine_kinase_inhibitor','kinase-inhibitors','clinical_effect'),
+    ('thybon20','salicylate','dose-dependent','clinical_effect'),
+    ('henning100','estrogen_therapy','estrogen','clinical_effect'),
+    ('thybon20','lopinavir_ritonavir','protease-inhibitors','clinical_effect'),
+    ('thybon20','soy','soy','pharmacokinetic'),
+    ('henning50','propylthiouracil','conversion-inhibitors','pharmacokinetic'),
+    ('henning100','glucocorticoid','conversion-inhibitors','pharmacokinetic'),
+    ('henning50','semaglutide','semaglutide','clinical_effect'),
+    ('henning100','orlistat','orlistat','clinical_effect'),
+])
+def test_dev33_fulltext_qualitative_rules(setup,product,kind,suffix,typ):
+    c,path,record,sid=setup
+    for at in ('2026-12-12T08:00:00+01:00','2026-12-14T08:00:00+01:00','2026-12-17T08:00:00+01:00'):
+        response=c.post(url(sid),json=body(event(product_id=product),event(kind,at)))
+        assert response.status_code==200,response.text
+        result=response.json()
+        matches=[f for f in result['conflicts'] if f['severity']=='unknown']
+        assert len(matches)==1 and matches[0]['fact_id']==product+'-'+suffix
+        finding=matches[0]
+        assert finding['interaction_type']==typ and finding['source_revision']==4
+        assert finding['document_version']==('April 2025' if product=='thybon20' else 'Februar 2025')
+        assert 'minimum_minutes' not in finding and not result['clinical_ready'] and not result['forecast_ready']
+    assert c.post(url(sid,'model-run'),json=body(event(product_id=product),event(kind),confirm_chemical_assumptions=True)).status_code==422
+
+
+def test_dev33_unknown_without_specific_evidence_stays_unknown(setup):
+    c,path,record,sid=setup
+    for kind in ('semaglutide','beta_blocker','other'):
+        response=c.post(url(sid),json=body(event(product_id='thybon20'),event(kind,'2026-12-10T08:00:00+01:00')))
+        assert response.status_code==200,response.text
+        matches=[x for x in response.json()['conflicts'] if x['severity']=='unknown']
+        assert len(matches)==1 and 'fact_id' not in matches[0] and 'minimum_minutes' not in matches[0]
+
+
+def test_dev33_uses_single_rule_inventory_snapshot(setup,monkeypatch):
+    from turtlewatch import planning
+    c,path,record,sid=setup
+    counts={'rules':0,'stock':0}
+    rules=planning.screening_rules; stock=planning.balances
+    def counted_rules(db):
+        counts['rules']+=1
+        return rules(db)
+    def counted_stock(db,scope_id):
+        counts['stock']+=1
+        return stock(db,scope_id)
+    monkeypatch.setattr(planning,'screening_rules',counted_rules)
+    monkeypatch.setattr(planning,'balances',counted_stock)
+    search=multi_body();search['events']=[event('amiodarone')]
+    result=c.post(url(sid,'multi-variants'),json=search)
+    assert result.status_code==200,result.text
+    assert counts=={'rules':1,'stock':1}
+    variants=result.json()['variants']
+    assert variants and all(v['objectives']['unresolved_count']==14 for v in variants)
+    assert all(v['rule_version']=='AP11-research-6' for v in variants)
+
+
+def test_dev33_stale_catalogue_requires_research_before_selection(setup):
+    from unittest.mock import patch
+    from turtlewatch.knowledge import RULE_IDS_V5
+    c,path,record,sid=setup
+    w=c.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-rule-recheck','baseline_id':record}).json()['id']
+    root=f'/api/v1/planning/workspaces/{w}'
+    with patch('turtlewatch.knowledge.RULE_IDS',RULE_IDS_V5),patch('turtlewatch.planning.RULE_VERSION','AP11-research-5'):
+        result=c.post(root+'/save-search',json={'synthetic':True,'expected_revision':0,'scope_id':sid,'search':multi_body()})
+        assert result.status_code==200,result.text
+    before=c.get(f'/api/v1/simulator/workspaces/{w}').json()
+    assert c.post(root+'/select-variant',json={'synthetic':True,'expected_revision':1,'variant':0}).status_code==409
+    assert c.get(f'/api/v1/simulator/workspaces/{w}').json()==before
+
+
+def test_dev33_saved_finding_cannot_disappear_in_model_gate(setup,monkeypatch):
+    from turtlewatch import planning
+    c,path,record,sid=setup
+    original=planning.evaluate
+    def historical(*args,**kwargs):
+        result=original(*args,**kwargs)
+        if any(e['kind']=='medication' for e in result['events']):
+            result['conflicts'].append({'code':'TEST-historical','events':[0],'severity':'unknown','source':None,'message':'TEST'})
+        return result
+    # Artificial historical evidence only. Never change the actual rule catalogue.
+    with monkeypatch.context() as m:
+        m.setattr(planning,'evaluate',historical)
+        w,root=preview_workspace(c,record,sid)
+    req={'synthetic':True,'confirm_chemical_assumptions':True,'duration':168}
+    assert c.post(root+'/2/model-preview',json=req).status_code==422
+    assert c.post(root+'/2/model-run',json=req).status_code==422
+    assert c.post(f'/api/v1/research/oral-absorption/{w}/2',json={'synthetic':True,'variant':0}).status_code==422
+    review=c.post(root+'/review-preview',json={'synthetic':True,'expected_revision':2}).json()
+    assert any(b['stage']=='saved' and b['finding']['code']=='TEST-historical' for b in review['blockers'])
+    with connection(path) as db:
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+
+
+def test_dev33_redistribution_with_equal_total_blocks_models(setup,monkeypatch):
+    from turtlewatch import planning
+    c,path,record,sid=setup
+    w,root=preview_workspace(c,record,sid)
+    original=planning.evaluate
+    def changed(*args,**kwargs):
+        result=original(*args,**kwargs)
+        rows=[e for e in result['events'] if e.get('ingredient')=='t4']
+        rows[0]['nominal_ug']='20.0'; rows[1]['nominal_ug']='30.0'
+        return result
+    monkeypatch.setattr(planning,'evaluate',changed)
+    review=c.post(root+'/review-preview',json={'synthetic':True,'expected_revision':2}).json()
+    assert {'code':'nominal_events_changed','stage':'comparison'} in review['blockers']
+    assert not review['simulated_confirmation_allowed']
+    req={'synthetic':True,'confirm_chemical_assumptions':True,'duration':168}
+    assert c.post(root+'/2/model-preview',json=req).status_code==422
+    assert c.post(f'/api/v1/research/oral-absorption/{w}/2',json={'synthetic':True,'variant':0}).status_code==422

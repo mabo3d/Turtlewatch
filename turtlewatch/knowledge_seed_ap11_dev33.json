@@ -1,0 +1,913 @@
+{
+  "sources": [
+    {
+      "id": "pil-henning50",
+      "revision": 4,
+      "title": "Gebrauchsinformation L-Thyroxin Henning 50",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-50",
+      "document_version": "Februar 2025",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-13",
+      "retrieval_scope": "Direkt abrufbarer HTML-Dokumenttext des PatientenInfo-Service: Abschnitt 2 (Wechselwirkungen und Nahrung), Abschnitt 6 (Dokumentstand). Konkreter abrufbarer Stand, nicht als garantiert neueste Fassung oder unabhängige medizinische Prüfung ausgegeben."
+    },
+    {
+      "id": "pil-henning100",
+      "revision": 4,
+      "title": "Gebrauchsinformation L-Thyroxin Henning 100",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/l/l-thyroxin-henningR-100",
+      "document_version": "Februar 2025",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-13",
+      "retrieval_scope": "Direkt abrufbarer HTML-Dokumenttext des PatientenInfo-Service: Abschnitt 2 (Wechselwirkungen und Nahrung), Abschnitt 6 (Dokumentstand). Konkreter abrufbarer Stand, nicht als garantiert neueste Fassung oder unabhängige medizinische Prüfung ausgegeben."
+    },
+    {
+      "id": "pil-thybon20",
+      "revision": 4,
+      "title": "Gebrauchsinformation Thybon 20 Henning",
+      "url": "https://www.patienteninfo-service.de/a-z-liste/t/thybon-20-henning",
+      "document_version": "April 2025",
+      "evidence_type": "manufacturer_patient_information",
+      "retrieved": "2026-12-13",
+      "retrieval_scope": "Direkt abrufbarer HTML-Dokumenttext des PatientenInfo-Service: Abschnitt 2 (Wechselwirkungen und Nahrung), Abschnitt 6 (Dokumentstand). Konkreter abrufbarer Stand, nicht als garantiert neueste Fassung oder unabhängige medizinische Prüfung ausgegeben."
+    }
+  ],
+  "facts": [
+    {
+      "id": "henning50-antidiabetic",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Eine Schilddrüsenhormontherapie kann die blutzuckersenkende Arzneiwirkung abschwächen.",
+      "conditions": "Antidiabetika (beispielsweise Metformin, Glimepirid, Glibenclamid, Insulin); klinische Überwachung erforderlich.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Antidiabetika (beispielsweise Metformin, Glimepirid, Glibenclamid, Insulin)",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "antidiabetic"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "pharmacodynamic"
+      }
+    },
+    {
+      "id": "henning50-iodine-thyroid",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Iodhaltige Arzneimittel bzw. Kontrastmittel können die Schilddrüsenfunktion in beide Richtungen verändern. Amiodaron kann außerdem die T4-zu-T3-Umwandlung beeinträchtigen.",
+      "conditions": "Amiodaron oder iodhaltige Kontrastmittel; individuelle Schilddrüsenfunktion und Exposition prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Amiodaron oder iodhaltige Kontrastmittel",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "amiodarone",
+          "iodinated_contrast"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning50-kinase-inhibitors",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Bestimmte Tyrosinkinasehemmer können das Ansprechen auf Schilddrüsenhormone verringern.",
+      "conditions": "Imatinib, Sunitinib, Sorafenib, Motesanib; genaue Substanz und klinische Befunde prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Imatinib, Sunitinib, Sorafenib, Motesanib",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "tyrosine_kinase_inhibitor"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning50-dose-dependent",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Einfluss auf die Schilddrüsenhormonwirkung möglich; Substanz und Dosierung sind zu klären.",
+      "conditions": "Salicylate (insbesondere hohe Dosen), hoch dosiertes Furosemid, Clofibrat; keine Dosisgrenze als Entwarnung hinterlegt.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Salicylate (insbesondere hohe Dosen), hoch dosiertes Furosemid, Clofibrat",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "salicylate",
+          "furosemide",
+          "clofibrate"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning50-estrogen",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Bei östrogenhaltiger Verhütung oder Hormonersatzbehandlung kann mehr Schilddrüsenhormon erforderlich sein.",
+      "conditions": "Östrogenhaltige Kontrazeption oder postmenopausale Hormonersatzbehandlung; Präparat und Verabreichungsweg prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Östrogenhaltige Kontrazeption oder postmenopausale Hormonersatzbehandlung",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "estrogen_therapy"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning50-protease-inhibitors",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Bei Lopinavir/Ritonavir ist eine geringere Schilddrüsenhormonwirkung möglich.",
+      "conditions": "Lopinavir oder Ritonavir; keine pauschale Übertragung auf alle Proteasehemmer.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Lopinavir oder Ritonavir",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "lopinavir_ritonavir"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning50-soy",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Sojahaltige Ernährung kann die intestinale Aufnahme des Schilddrüsenhormons beeinträchtigen.",
+      "conditions": "Sojahaltige Nahrung bzw. Ernährungsumstellung; kein nachgewiesener Mindestabstand hinterlegt.",
+      "locator": "Abschnitt 2: Nahrungsmittel und Getränke – Soja",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "soy"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "pharmacokinetic"
+      }
+    },
+    {
+      "id": "henning50-conversion-inhibitors",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Die Umwandlung von T4 zu T3 kann gehemmt werden.",
+      "conditions": "Propylthiouracil, Glukokortikoide, Betablocker (insbesondere Propranolol); Substanz, Dosis und klinischen Kontext prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Propylthiouracil, Glukokortikoide, Betablocker (insbesondere Propranolol)",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "propylthiouracil",
+          "glucocorticoid",
+          "beta_blocker"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "pharmacokinetic"
+      }
+    },
+    {
+      "id": "henning50-semaglutide",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Semaglutid kann den Levothyroxinspiegel beeinflussen.",
+      "conditions": "Darreichungsform und klinischen Kontext prüfen; keine AUC- oder Konzentrationsänderung pauschal übernehmen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Darreichungsform und klinischen Kontext prüfen",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "semaglutide"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning50-orlistat",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning50",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Orlistat wird in der Gebrauchsinformation als zu beachtendes Arzneimittel genannt.",
+      "conditions": "Der abgerufene Text liefert hier keinen konkreten Wirkungsmechanismus oder Zeitabstand.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Der abgerufene Text liefert hier keinen konkreten Wirkungsmechanismus oder Zeitabstand.",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning50"
+        ],
+        "kinds": [
+          "orlistat"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning100-antidiabetic",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Eine Schilddrüsenhormontherapie kann die blutzuckersenkende Arzneiwirkung abschwächen.",
+      "conditions": "Antidiabetika (beispielsweise Metformin, Glimepirid, Glibenclamid, Insulin); klinische Überwachung erforderlich.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Antidiabetika (beispielsweise Metformin, Glimepirid, Glibenclamid, Insulin)",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "antidiabetic"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "pharmacodynamic"
+      }
+    },
+    {
+      "id": "henning100-iodine-thyroid",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Iodhaltige Arzneimittel bzw. Kontrastmittel können die Schilddrüsenfunktion in beide Richtungen verändern. Amiodaron kann außerdem die T4-zu-T3-Umwandlung beeinträchtigen.",
+      "conditions": "Amiodaron oder iodhaltige Kontrastmittel; individuelle Schilddrüsenfunktion und Exposition prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Amiodaron oder iodhaltige Kontrastmittel",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "amiodarone",
+          "iodinated_contrast"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning100-kinase-inhibitors",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Bestimmte Tyrosinkinasehemmer können das Ansprechen auf Schilddrüsenhormone verringern.",
+      "conditions": "Imatinib, Sunitinib, Sorafenib, Motesanib; genaue Substanz und klinische Befunde prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Imatinib, Sunitinib, Sorafenib, Motesanib",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "tyrosine_kinase_inhibitor"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning100-dose-dependent",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Einfluss auf die Schilddrüsenhormonwirkung möglich; Substanz und Dosierung sind zu klären.",
+      "conditions": "Salicylate (insbesondere hohe Dosen), hoch dosiertes Furosemid, Clofibrat; keine Dosisgrenze als Entwarnung hinterlegt.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Salicylate (insbesondere hohe Dosen), hoch dosiertes Furosemid, Clofibrat",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "salicylate",
+          "furosemide",
+          "clofibrate"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning100-estrogen",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Bei östrogenhaltiger Verhütung oder Hormonersatzbehandlung kann mehr Schilddrüsenhormon erforderlich sein.",
+      "conditions": "Östrogenhaltige Kontrazeption oder postmenopausale Hormonersatzbehandlung; Präparat und Verabreichungsweg prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Östrogenhaltige Kontrazeption oder postmenopausale Hormonersatzbehandlung",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "estrogen_therapy"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning100-protease-inhibitors",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Bei Lopinavir/Ritonavir ist eine geringere Schilddrüsenhormonwirkung möglich.",
+      "conditions": "Lopinavir oder Ritonavir; keine pauschale Übertragung auf alle Proteasehemmer.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Lopinavir oder Ritonavir",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "lopinavir_ritonavir"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning100-soy",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Sojahaltige Ernährung kann die intestinale Aufnahme des Schilddrüsenhormons beeinträchtigen.",
+      "conditions": "Sojahaltige Nahrung bzw. Ernährungsumstellung; kein nachgewiesener Mindestabstand hinterlegt.",
+      "locator": "Abschnitt 2: Nahrungsmittel und Getränke – Soja",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "soy"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "pharmacokinetic"
+      }
+    },
+    {
+      "id": "henning100-conversion-inhibitors",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Die Umwandlung von T4 zu T3 kann gehemmt werden.",
+      "conditions": "Propylthiouracil, Glukokortikoide, Betablocker (insbesondere Propranolol); Substanz, Dosis und klinischen Kontext prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Propylthiouracil, Glukokortikoide, Betablocker (insbesondere Propranolol)",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "propylthiouracil",
+          "glucocorticoid",
+          "beta_blocker"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "pharmacokinetic"
+      }
+    },
+    {
+      "id": "henning100-semaglutide",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Semaglutid kann den Levothyroxinspiegel beeinflussen.",
+      "conditions": "Darreichungsform und klinischen Kontext prüfen; keine AUC- oder Konzentrationsänderung pauschal übernehmen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Darreichungsform und klinischen Kontext prüfen",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "semaglutide"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "henning100-orlistat",
+      "revision": 1,
+      "subject": "LT4",
+      "source_id": "pil-henning100",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Orlistat wird in der Gebrauchsinformation als zu beachtendes Arzneimittel genannt.",
+      "conditions": "Der abgerufene Text liefert hier keinen konkreten Wirkungsmechanismus oder Zeitabstand.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Der abgerufene Text liefert hier keinen konkreten Wirkungsmechanismus oder Zeitabstand.",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "henning100"
+        ],
+        "kinds": [
+          "orlistat"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "thybon20-antidiabetic",
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Eine Schilddrüsenhormontherapie kann die blutzuckersenkende Arzneiwirkung abschwächen.",
+      "conditions": "Antidiabetika (beispielsweise Metformin, Glimepirid, Glibenclamid, Insulin); klinische Überwachung erforderlich.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Antidiabetika (beispielsweise Metformin, Glimepirid, Glibenclamid, Insulin)",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "antidiabetic"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "pharmacodynamic"
+      }
+    },
+    {
+      "id": "thybon20-iodine-thyroid",
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Iodhaltige Arzneimittel bzw. Kontrastmittel können die Schilddrüsenfunktion in beide Richtungen verändern.",
+      "conditions": "Amiodaron oder iodhaltige Kontrastmittel; individuelle Schilddrüsenfunktion und Exposition prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Amiodaron oder iodhaltige Kontrastmittel",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "amiodarone",
+          "iodinated_contrast"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "thybon20-kinase-inhibitors",
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Bestimmte Tyrosinkinasehemmer können das Ansprechen auf Schilddrüsenhormone verringern.",
+      "conditions": "Imatinib, Sunitinib, Sorafenib, Motesanib; genaue Substanz und klinische Befunde prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Imatinib, Sunitinib, Sorafenib, Motesanib",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "tyrosine_kinase_inhibitor"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "thybon20-dose-dependent",
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Einfluss auf die Schilddrüsenhormonwirkung möglich; Substanz und Dosierung sind zu klären.",
+      "conditions": "Salicylate (insbesondere hohe Dosen), hoch dosiertes Furosemid, Clofibrat; keine Dosisgrenze als Entwarnung hinterlegt.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Salicylate (insbesondere hohe Dosen), hoch dosiertes Furosemid, Clofibrat",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "salicylate",
+          "furosemide",
+          "clofibrate"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "thybon20-estrogen",
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Bei östrogenhaltiger Verhütung oder Hormonersatzbehandlung kann mehr Schilddrüsenhormon erforderlich sein.",
+      "conditions": "Östrogenhaltige Kontrazeption oder postmenopausale Hormonersatzbehandlung; Präparat und Verabreichungsweg prüfen.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Östrogenhaltige Kontrazeption oder postmenopausale Hormonersatzbehandlung",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "estrogen_therapy"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "thybon20-protease-inhibitors",
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Bei Lopinavir/Ritonavir ist eine geringere Schilddrüsenhormonwirkung möglich.",
+      "conditions": "Lopinavir oder Ritonavir; keine pauschale Übertragung auf alle Proteasehemmer.",
+      "locator": "Abschnitt 2: Andere Arzneimittel – Lopinavir oder Ritonavir",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "lopinavir_ritonavir"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "clinical_effect"
+      }
+    },
+    {
+      "id": "thybon20-soy",
+      "revision": 1,
+      "subject": "LT3",
+      "source_id": "pil-thybon20",
+      "source_revision": 4,
+      "population": "Anwender des genannten Präparats gemäß Gebrauchsinformation",
+      "review_status": "source_extracted",
+      "model_release": false,
+      "clinical_release": false,
+      "lower": null,
+      "upper": null,
+      "unit": null,
+      "category": "interaction",
+      "summary": "Sojahaltige Ernährung kann die intestinale Aufnahme des Schilddrüsenhormons beeinträchtigen.",
+      "conditions": "Sojahaltige Nahrung bzw. Ernährungsumstellung; kein nachgewiesener Mindestabstand hinterlegt.",
+      "locator": "Abschnitt 2: Nahrungsmittel und Getränke – Soja",
+      "uncertainty": "Qualitatives Screening; keine individuelle Stärke, Dauer, sichere Zeitgrenze oder Dosisänderung ableitbar. Ärztliche Prüfung erforderlich.",
+      "screening_rule": {
+        "product_ids": [
+          "thybon20"
+        ],
+        "kinds": [
+          "soy"
+        ],
+        "possible_kinds": [],
+        "code": "unresolved_context",
+        "direction": "context_only",
+        "priority": "unknown",
+        "type": "pharmacokinetic"
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.32 – AP-11 (Entwicklungsstand)
+# Turtlewatch V0.10.0-dev.33 – AP-11 (Entwicklungsstand)
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 ## Start (Linux / Raspberry Pi OS als noch ungetestetes Ziel)
@@ -256,3 +256,10 @@ Alle lokalen Schreib-, Abgleich- und Löschvorgänge von Simulator und Einnahmep
 Voraussetzung für die automatische lokale Sicherung: ein Browser mit Web Locks in einem sicheren Kontext (z. B. lokal über `http://127.0.0.1` oder HTTPS). Ohne diese Möglichkeit werden lokale Mutationen ausdrücklich verweigert; vorhandene Sicherungen bleiben lesbar und die explizite Serverrevision bleibt verfügbar. Vor einem Versionswechsel sämtliche älteren Tabs schließen/neu laden, da alte Versionen die Sperre nicht verwenden. Die Sperre gilt zwischen kooperierenden Tabs desselben Ursprungs und derselben Speicherpartition, nicht über Browserprofile, Geräte, manuelle Speicheränderungen oder ältere Clients hinweg. Keine atomare gemeinsame Transaktion zwischen Browser und SQLite, kein Schutz vor Löschen des Browserprofils. Unverschlüsselte lokale Sicherung weiterhin ausschließlich für künstliche Testdaten.
 
 Automatisiert geprüft: 107 JavaScript-, 107 ausgewählte Python- und 4 Strukturprüfungen. Echter Zwei-Tab-Test `PYTHONPATH=. python tests/browser_draft_lock.py` bei Navigation administrativ blockiert. Vollständige Python-Gesamtregression, praktische Browser-/Mobil-/ARM-Abnahme sowie weitere verbindliche AP-11-Funktionskriterien offen. Medizinische Freigabesperren unverändert; AP-11 nicht abgeschlossen. Siehe `docs/Testprotokoll_AP11_dev32.txt`.
+
+
+### dev.33 – Solver-, Regel- und Modellintegration (13.12.2026)
+- Anfragebezogener gemeinsamer SQLite-Lesestand für Regeln und Vorräte; kein prozessweiter Cache. Vorratszwang je Wirkstoff, tatsächliche Bestände maßgeblich. Auswahl gespeicherter Varianten prüft aktuellen Regelstand, nominale Einzelereignisse und Bestände erneut; bei veraltetem Katalog erneute Suche erforderlich.
+- Beide unterstützten szenariogebundenen Modellkopplungen verwenden gemeinsame Prüfbedingungen: historische und aktuelle Befunde, exakte nominale Einzelereignisse und Vorratsbedingungen. Ungeklärte Befunde bleiben blockierend. Keine Änderung physiologischer Gleichungen, chemischer Faktoren oder lokaler Entwurfsspeicherung.
+- Katalog AP11-research-6: 58 aktive Regeln, 81 aktuelle Fakten, 84 Faktenrevisionen, 22 Quellenrevisionen. 27 qualitative Regeln ergänzt; drei direkt gelesene Herstellerinformationen (siehe Quellen_AP11_dev33.md). Schema V7 unverändert; historische Revisionen erhalten.
+- Technische Tests: 300/301 Python, 107/107 JavaScript, 4/4 Struktur bestanden; ein aufwendiger Kalibrierungstest (test_noisy_and_persistence) nicht erneut ausgeführt, nach früheren Zeitüberschreitungen offen. Browser-/Mobil-/ARM-Abnahme und medizinische Validierung offen. Kein finales Release. Suchraum weiterhin begrenzt (max. zwei Wirkstoffe, 8/128 Muster, 3/6 Mengenvarianten, 4096 Vollprüfungen). Keine globale Optimalitätsgarantie. Ausschließlich künstliche Daten, medizinische Freigabesperren aktiv.

@@ -14,7 +14,7 @@ def test_catalog(setup):
     c,p=setup
     sources={(s['id'],s['revision']) for s in c.get('/api/v1/knowledge/sources').json()}
     facts=c.get('/api/v1/knowledge/facts').json()
-    assert len(sources)==19 and len(facts)==54
+    assert len(sources)==22 and len(facts)==81
     for f in facts:
         assert (f['source_id'],f['source_revision']) in sources
         assert f['population'] and f['conditions'] and f['uncertainty'] and f['locator']
@@ -54,7 +54,7 @@ def test_migration_v3(setup):
     with connection(p) as db:
         assert db.execute('PRAGMA user_version').fetchone()[0]==7
         assert tuple(db.execute('SELECT language_level,revision FROM settings').fetchone())==(3,9)
-        assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==57
+        assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==84
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
 
 def test_read_only(setup):
@@ -70,7 +70,7 @@ def test_existing_v7_catalog_extension(setup):
         db.execute('DROP TRIGGER knowledge_fact_delete')
         db.execute("DELETE FROM knowledge_fact WHERE id IN ('eta-coffee','eta-calcium','eta-iron','eta-breakfast')")
         db.execute("CREATE TRIGGER knowledge_fact_delete BEFORE DELETE ON knowledge_fact BEGIN SELECT RAISE(ABORT,'immutable evidence'); END")
-        assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==50
+        assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==77
     migrate(p);migrate(p)
     assert c.get('/api/v1/knowledge/facts').json()==original
     facts={f['id']:f for f in original}
@@ -91,7 +91,7 @@ def test_existing_v7_rule_seed_preserves_old_evidence(setup):
         for s in seed['sources']:db.execute('DELETE FROM knowledge_source WHERE id=? AND revision=?',(s['id'],s['revision']))
         for t in ('knowledge_fact','knowledge_source'):db.execute(f"CREATE TRIGGER {t}_delete BEFORE DELETE ON {t} BEGIN SELECT RAISE(ABORT,'immutable evidence'); END")
         old=[tuple(x) for x in db.execute('SELECT id,revision,payload FROM knowledge_fact ORDER BY id,revision')]
-        assert len(old)==46
+        assert len(old)==73
     migrate(p);migrate(p)
     with connection(p) as db:
         for fid,rev,payload in old:assert db.execute('SELECT payload FROM knowledge_fact WHERE id=? AND revision=?',(fid,rev)).fetchone()[0]==payload
@@ -107,6 +107,8 @@ def test_dev21_v7_upgrade_preserves_prior_evidence_and_plans(setup):
     data=json.loads((Path(__file__).parents[1]/'turtlewatch'/'knowledge_seed_ap11_dev21.json').read_text())
     dev22=json.loads((Path(__file__).parents[1]/'turtlewatch'/'knowledge_seed_ap11_dev22.json').read_text())
     data['facts']+=dev22['facts'];data['sources']+=dev22['sources']
+    dev33=json.loads((Path(__file__).parents[1]/'turtlewatch'/'knowledge_seed_ap11_dev33.json').read_text())
+    data['facts']+=dev33['facts'];data['sources']+=dev33['sources']
     with connection(p) as db:
         db.execute('DROP TRIGGER knowledge_fact_delete');db.execute('DROP TRIGGER knowledge_source_delete')
         for f in data['facts']:db.execute('DELETE FROM knowledge_fact WHERE id=? AND revision=?',(f['id'],f['revision']))
@@ -130,8 +132,8 @@ def test_dev21_v7_upgrade_preserves_prior_evidence_and_plans(setup):
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
         for old,table in ((old_facts,'knowledge_fact'),(old_sources,'knowledge_source')):
             for row in old:assert tuple(db.execute(f'SELECT * FROM {table} WHERE id=? AND revision=?',row[:2]).fetchone())==row
-        assert len(screening_rules(db))==31
+        assert len(screening_rules(db))==58
     assert c.get(history_url).json()==before
     new=c.post(f'/api/v1/planning/simulations/{sid}/evaluate',json=req).json()
-    assert new['rule_version']=='AP11-research-5'
+    assert new['rule_version']=='AP11-research-6'
     assert any(x.get('fact_id')=='henning50-ppi' for x in new['conflicts']) and not new['clinical_ready']
