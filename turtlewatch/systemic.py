@@ -37,6 +37,13 @@ PARAMETERS=MappingProxyType({
     'circadian_period_h':24.,'circadian_slope':10.,'circadian_offset':55.,'brain_gain_multiplier':5.,
     'brain_sigmoid_slope':2.,'brain_sigmoid_offset':7.,'lag_gain':2.,'lag_exponent':11,
 })
+# Immutable coefficients: build once, rather than at every ODE evaluation.
+_DEIODINATION=tuple((i,j,PARAMETERS['Vmax'+suffix],PARAMETERS['Km'+suffix])
+                    for i,j,suffix in ((1,4,'D1fast'),(2,5,'D1slow'),(2,5,'D2slow')))
+_ORAL_TRANSFERS=tuple((pill,gut,plasma,loss,absorbed,*RATES[drug])
+                      for drug,pill,gut,plasma,loss,absorbed in
+                      (('t4',9,10,0,24,26),('t3',11,12,3,25,27)))
+_LAG_POWER=PARAMETERS['KLAG']**PARAMETERS['lag_exponent']
 PLASMA_L=PARAMETERS['Vp']
 TSH_VOLUME_L=PARAMETERS['VTSH']
 RTOL=2e-10;ATOL=2e-12;MAX_STEP=.05
@@ -67,25 +74,35 @@ def free_amounts(y):
 
 def rhs(hour,y, secretion=(1.,1.)):
     """Net fluxes in µmol/h for physical hormone pools; virtual control states excluded from ledger."""
-    z=np.zeros(28);p=PARAMETERS
+    # Scalar flux arithmetic avoids repeated NumPy scalar indexing in the
+    # solver hot path; preserve the original operation order and float64 output.
+    # The SciPy solvers supply 1-D float64 arrays. Retain the original NumPy
+    # scalar path for other numeric input types rather than silently casting.
+    if isinstance(y,np.ndarray) and y.dtype==np.float64 and y.ndim==1:
+        y=y.tolist();z=[0.0]*28
+    else:
+        z=np.zeros(28)
+    p=PARAMETERS
     f4,f3=free_amounts(y)
     if f4<0 or f3<0: raise ValueError('Bindungspolynom außerhalb des zulässigen Bereichs')
     def move(i,j,rate):
         z[i]-=rate;z[j]+=rate
     # Each transfer is recorded once at origin and destination.
-    for i,j,rate in [(0,1,p['k21free']*f4),(1,0,p['k12']*y[1]),(0,2,p['k31free']*f4),(2,0,p['k13']*y[2]),(3,4,p['k54free']*f3),(4,3,p['k45']*y[4]),(3,5,p['k64free']*f3),(5,3,p['k46']*y[5])]:
-        move(i,j,rate)
+    move(0,1,p['k21free']*f4);move(1,0,p['k12']*y[1])
+    move(0,2,p['k31free']*f4);move(2,0,p['k13']*y[2])
+    move(3,4,p['k54free']*f3);move(4,3,p['k45']*y[4])
+    move(3,5,p['k64free']*f3);move(5,3,p['k46']*y[5])
     # Three deiodination paths conserve number of hormone molecules (not iodine or mass in grams).
-    for i,j,suffix in [(1,4,'D1fast'),(2,5,'D1slow'),(2,5,'D2slow')]:
-        rate=p['Vmax'+suffix]*y[i]/(p['Km'+suffix]+y[i])
+    for i,j,vmax,km in _DEIODINATION:
+        rate=vmax*y[i]/(km+y[i])
         move(i,j,rate);z[21]+=rate
     z[19]=p['S4']*y[18]*secretion[0];z[20]=p['S3']*y[18]*secretion[1]
     z[0]+=z[19];z[3]+=z[20]
     z[22]=p['k02']*y[1];z[23]=p['k05']*y[4]
     z[1]-=z[22];z[4]-=z[23]
-    for drug,pill,gut,plasma,loss,absorbed in [('t4',9,10,0,24,26),('t3',11,12,3,25,27)]:
-        d,a,e=RATES[drug]
-        move(pill,gut,d*y[pill]);move(gut,plasma,a*y[gut]);z[absorbed]=a*y[gut];z[loss]=e*y[gut];z[gut]-=z[loss]
+    for pill,gut,plasma,loss,absorbed,d,a,e in _ORAL_TRANSFERS:
+        absorbed_flux=a*y[gut]
+        move(pill,gut,d*y[pill]);move(gut,plasma,absorbed_flux);z[absorbed]=absorbed_flux;z[loss]=e*y[gut];z[gut]-=z[loss]
     # Original unscaled control block, not the 2022 refitted Hill functions.
     lag=y[8]; brain=y[7]
     amplitude=1+(p['Amax']*math.exp(lag)/p['Azero']-1)/(1+math.exp(p['circadian_slope']*lag-p['circadian_offset']))
@@ -93,11 +110,11 @@ def rhs(hour,y, secretion=(1.,1.)):
     z[6]=(p['Bzero']+p['Azero']*amplitude*math.sin(phase))*math.exp(-lag)-(p['kdegTSH']+p['VmaxTSH']/(p['K50TSH']+y[6]))*y[6]
     brain_input=p['k3']*(1+p['brain_gain_multiplier']/(1+math.exp(p['brain_sigmoid_slope']*brain-p['brain_sigmoid_offset'])))
     z[7]=brain_input*y[0]/p['T4P_EU']+p['k3']*y[3]/p['T3P_EU']-p['KdegT3B']*brain
-    n=p['lag_exponent'];z[8]=(p['KLAG_HYPO']+p['lag_gain']*brain**n/(p['KLAG']**n+brain**n))*(brain-lag)
+    brain_power=brain**p['lag_exponent'];z[8]=(p['KLAG_HYPO']+p['lag_gain']*brain_power/(_LAG_POWER+brain_power))*(brain-lag)
     previous=y[6]
     for i in range(13,19):
         z[i]=p['kdelay']*(previous-y[i]);previous=y[i]
-    return z
+    return np.asarray(z,dtype=np.float64)
 
 
 def balances(y,inputs):

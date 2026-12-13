@@ -320,3 +320,9 @@ Erweiterte nichtpersistente Testsuche für bis zu acht Wirkstoffgruppen; bestehe
 - Ältere chemische Modellkopplung prüft die gespeicherte Revision, betroffene Präparate und den versionierten Regelstand vor und nach der Integration; erneute Prüfung und Speicherung in einer Schreibtransaktion.
 - Drei zusätzliche Tests für konkurrierende Änderungen. Isolierter Forschungsmodus, keine reale Wechselwirkungsmodellierung, keine Änderung der Modellgleichungen oder Freigabesperren.
 - Vollständige Endabnahme weiterhin offen.
+
+
+## V0.10.0-dev.38 – numerische Laufzeitoptimierung
+- Modell-RHS: Skalar-Schnellpfad für float64-Arrays, unveränderliche Transferkoeffizienten vorberechnet, doppelte Potenz- und Absorptionsberechnung entfernt. Gleichungen, Ledger, Modellparameter, Solver, Toleranzen und Zeiten unverändert. Kein Cache über unterschiedliche Integrationen, keine zusätzlichen Abhängigkeiten.
+- Vergleich gegen dev.37: 500 künstliche Ableitungsvergleiche und alle gemessenen 30-h-Trajektorien bitgleich. Median-Laufzeitreduktion im Einzelbenchmark: DOP853 36.2 %, LSODA 57.8 %, Radau 17.8 %. Ein neuer automatisierter Schnellpfad-Regressionsfall.
+- Der bisher unterbrochene unveränderte Kalibrierungs-/Persistenztest wurde vollständig bestanden. 20 gezielte Python-, 110 JavaScript- und vier Strukturprüfungen bestanden. Messmethodik, Grenzen und Testprotokoll siehe docs/Laufzeit_AP11_dev38.md und docs/Testprotokoll_AP11_dev38.txt. Keine vollständige Gesamtregression oder Geräteabnahme; keine klinische Freigabe, AP-11 bleibt offen.

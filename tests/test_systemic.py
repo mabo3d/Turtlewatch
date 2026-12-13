@@ -40,6 +40,22 @@ def test_independent_derivative_molar_balance():
         assert free_amounts(y)==pytest.approx((f4,f3))
 
 
+def test_scalar_flux_path_matches_numpy_scalar_path():
+    # The fast path must not alter any of the 28 derivatives or mutate its input.
+    # Fixed artificial values only; independent equation and solver tests remain.
+    rng=np.random.default_rng(108)
+    for _ in range(500):
+        y=np.array(INITIAL+(0.,)*9)*rng.uniform(.8,1.2,28)
+        y[9:13]=rng.uniform(0.,.01,4)
+        factors=rng.uniform(.5,1.,2);hour=rng.uniform(0.,336.)
+        before=y.copy()
+        fast=rhs(hour,y,factors)
+        reference=rhs(hour,tuple(y),factors)
+        assert fast.dtype==np.float64 and fast.shape==(28,)
+        np.testing.assert_array_equal(fast,reference)
+        np.testing.assert_array_equal(y,before)
+
+
 @pytest.mark.parametrize('scenario',['baseline','unit_t4','unit_t3','unit_both'])
 def test_two_solvers_and_oral(scenario):
     body=Request(synthetic=True,scenario=scenario,duration=24)
