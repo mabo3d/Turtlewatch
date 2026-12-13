@@ -176,3 +176,12 @@ test('variant acknowledgement and input conflicts are resolved together',()=>{
  assert.equal(rebasePlanningDraft(b,l,c,{'Wirkstoff t4':'local'}).data,null);
  assert.equal(rebasePlanningDraft(b,l,c,{[key]:'current','Wirkstoff t4':'local'}).data.requests[0].target,'110');
 });
+
+test('identified planning rebase retains eight groups and refuses nine',()=>{
+ const groups=Array.from({length:9},(_,i)=>({...req(String(i+1)),ingredient_id:'test'+i}));
+ const p=optimizers=>({scope_id:'s',selected:null,result:{},search:{events:[],optimizers,timezone:'Europe/Berlin'}});
+ const l={scope:'s',events:[],requests:groups.slice(0,8),generated:[],plan_id:null,fields:{'pl-zone':'Europe/Berlin'}};
+ const b=base([],null,false,p(groups.slice(0,1))),c=base([],null,false,p([{...groups[0],target:'99'}]));
+ const merged=rebasePlanningDraft(b,l,c);assert.deepEqual(merged.conflicts,[]);assert.equal(merged.data.requests.length,8);assert.equal(merged.data.requests[0].target,'99');
+ assert.equal(rebasePlanningDraft(b,{...l,requests:groups},c).data,null);
+});

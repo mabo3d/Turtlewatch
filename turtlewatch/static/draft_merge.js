@@ -140,7 +140,7 @@ export function rebasePlanningDraft(base,local,current,resolutions={}){
   }
   const details=[...variantDetails,...em.conflicts,...mm.conflicts],issues=details.map(x=>x.path);
   if(issues.length)return {conflicts:issues,details,data:null};
-  if(requests.length<1||requests.length>2||em.data?.length>200)return {conflicts:['Planungsgrenzen'],data:null};
+  if(requests.length<1||requests.length>8||em.data?.length>200)return {conflicts:['Planungsgrenzen'],data:null};
   return {conflicts:[],changes:[...em.changes,...mm.changes,...(invalidate?[variantPath]:[])],resolved:[...em.resolved,...mm.resolved],data:{...data,events:em.data,requests,generated:[]}};
  }catch(e){return {conflicts:[e.message],data:null};}
 }

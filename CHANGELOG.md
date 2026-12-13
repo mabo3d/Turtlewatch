@@ -334,3 +334,7 @@ Erweiterte nichtpersistente Testsuche für bis zu acht Wirkstoffgruppen; bestehe
 ## 0.10.0-dev.40
 - Editor prüft gespeicherte Wirkstoffgruppen vor dem Laden; nicht darstellbare Gruppen, Präparate und Teilungen werden ausdrücklich abgewiesen. Keine Erweiterung des medizinischen Katalogs.
 - JavaScript: 112/112 bestanden, einschließlich zwei neuer Grenztests. Acht Gruppen im Editor weiterhin offen.
+
+## 0.10.0-dev.41
+- Planungseingabe, gemeinsame Suchanfrage, Szenariowiederherstellung, lokale Sicherung und Revisionsabgleich unterstützen bis zu acht unterschiedliche Katalog-Wirkstoffgruppen. Freie Eingabepositionen werden bedarfsgerecht eingeblendet. Kein neuer medizinischer Katalogeintrag.
+- 114 JavaScript-Tests und vier Strukturprüfungen bestanden; zusätzliche künstliche Acht-Gruppen-Prüfungen. Kein realer Browser- oder Geräteabnahmetest, keine erneute Python-Gesamtregression. Medizinische Freigaben unverändert.
