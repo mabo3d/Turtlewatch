@@ -37,7 +37,13 @@ export function modelCalendarTime(startUtc,hour,zone){
 }
 
 // Do not infer clinical schedules; the user explicitly selects candidate hours.
-export function scheduleInput(mode, hours, text){
+export function scheduleInput(mode, hours, text, daily=[]){
+ if(mode==='daily'){
+  if(daily.length!==7||daily.some(row=>!row.length||row.length>8||row.some(h=>!Number.isInteger(h)||h<0||h>23)))throw Error('Für jeden Wochentag gültige Stunden auswählen');
+  const rows=daily.map(row=>[...new Set(row)].sort((a,b)=>a-b));
+  if(rows.reduce((n,row)=>n*row.length,1)>8)throw Error('Maximal acht Wochenkombinationen');
+  return {schedules:[],automatic_hours:[],automatic_day_hours:rows};
+ }
  if(mode==='automatic'){const values=[...new Set(hours)].sort((a,b)=>a-b);if(values.length>8||values.some(h=>!Number.isInteger(h)||h<0||h>23))throw Error('Maximal acht gültige Stunden');return {schedules:[],automatic_hours:values};}
  return {schedules:text.trim().split(/\n/).filter(Boolean).map(s=>s.trim().split(/\s+/)),automatic_hours:[]};
 }

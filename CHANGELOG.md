@@ -170,3 +170,9 @@ Ausgang: `158cfa3` (dev.11). Die zehn ungesicherten dev.12-Dateien aus dem früh
 - Fiktive Bestätigung bei harten oder evidenzbasierten Konflikten, ungeklärten Einflüssen, fehlenden Medikamentenereignissen oder geänderten nominalen Wirkstoffsummen ausgeschlossen. Keine klinische Freigabe oder verifizierte Arztidentität.
 - Bewertungsbedienung und Historie in der Einnahmeplanung, drei sprachabhängige Darstellungsstufen ohne Änderung der Fakten und Warnungen. Lokale Änderungen invalidieren die aktuelle Bewertungsansicht; neue Revisionen übernehmen keine alte Bewertung automatisch.
 - 205/205 Python, 30/30 JavaScript und 4/4 Strukturprüfungen; 239 eindeutige bestandene automatisierte Prüfungen. Chromium-End-to-End-Navigation blockiert; AP-11 noch nicht abgeschlossen. Keine neuen medizinischen Quellen oder Wirkungsparameter.
+
+## V0.10.0-dev.14 – AP-11 Zwischenstand
+- Automatische Wochenzeitmuster mit individuellen Stundenlisten pro Wochentag; explizite und einheitliche Muster bleiben unterstützt. Maximal acht Kombinationen, mehr werden abgewiesen. Mehrdeutige/nicht existierende lokale Zeiten werden ausgeschlossen.
+- Kontextprüfungen innerhalb einer Optimierungsanfrage werden anhand Zeitpunkt, Präparat und Teilung wiederverwendet; vollständige Kandidaten werden weiterhin abschließend geprüft. Testfall: 8 statt 14 Kontextprüfungen.
+- Erhaltene Testausgaben des dev.14-Arbeitslaufs: 207 Python, 31 JavaScript, 4 Strukturprüfungen bestanden; siehe docs/Testprotokoll_AP11_dev14.txt. Kein neuer Browser-, Mobil- oder ARM-Test. Keine medizinische Validierung.
+- Schema V7 unverändert. Ausschließlich künstliche Daten, medizinische Freigabesperre bleibt aktiv. Kein neuer medizinischer Parameter. Offene Aufgaben aus dev.13 und AP-10.1–10.9 bleiben bestehen, insbesondere globaler Mehrzielsolver, vollständige Live-Synchronisierung und medizinische Regelabdeckung. Kein finaler Tag v0.10.0.

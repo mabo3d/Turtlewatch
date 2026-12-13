@@ -394,3 +394,34 @@ def test_review_revision_does_not_change_locked_event_or_medication_status(setup
     assert rr['approval']=='not_evaluable' and rr['physician_verified'] is False
     rows=c.get(url(s,'history')).json(); assert rows[0]['payload']['events']==rows[1]['payload']['events']
     assert rows[0]['result']['nominal_totals_ug']==rows[1]['result']['nominal_totals_ug']
+
+
+def test_automatic_day_hours(setup):
+    c,p,r,s=setup;b=multi_body();b.pop('schedules');b['automatic_day_hours']=[[7],[8],[7],[8],[7],[8],[9]]
+    a=c.post(url(s,'multi-variants'),json=b);assert a.status_code==200,a.text
+    assert a.json()['variants']
+    for e in a.json()['variants'][0]['events']:
+        if e['kind']=='medication':
+            from datetime import datetime
+            d=datetime.fromisoformat(e['at']);assert d.hour==[7,8,7,8,7,8,9][d.weekday()]
+    b['automatic_day_hours']=[[7,8]]*7
+    assert c.post(url(s,'multi-variants'),json=b).status_code==422
+    b['automatic_day_hours']=[[7]]*6+[[2,8]];b['monday']='2026-03-23'
+    a=c.post(url(s,'multi-variants'),json=b);assert a.status_code==200,a.text
+    assert a.json()['variants']
+    b['automatic_hours']=[7]
+    assert c.post(url(s,'multi-variants'),json=b).status_code==422
+
+
+def test_shared_context_probes_preserve_candidate_ranking(setup):
+    c,p,r,s=setup
+    b=joint_body()
+    b['schedules'][1]=list(b['schedules'][0]);b['schedules'][1][-1]='2026-12-20T08:00:00+01:00'
+    result=c.post(url(s,'joint-variants'),json=b)
+    assert result.status_code==200,result.text
+    result=result.json()
+    assert result['distinct_context_probes']==8
+    assert result['distinct_constraint_matrices']==1
+    assert result['variants'] and not result['clinical_ready']
+    single=c.post(url(s,'joint-variants'),json=b|{'schedules':[b['schedules'][0]]}).json()
+    assert result['variants'][0]['amount_variant']==single['variants'][0]['amount_variant']

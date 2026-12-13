@@ -205,7 +205,7 @@ def joint_variants(db,sid,body, *, all_candidates=False):
     baseline_blocked=any(c['severity'] in ('hard','evidence') for c in checked['conflicts'])
     # A probe requires one additional row; fail explicitly at the event limit.
     if len(body.events)>=200: raise HTTPException(422,'Zu viele Ereignisse')
-    ranked=[]; rejected=0; infeasible_schedules=0; evaluated=0; cache={}
+    ranked=[]; rejected=0; infeasible_schedules=0; evaluated=0; cache={}; probe_cache={}
     # Validate product identities/choices even if no time pattern is feasible.
     # No separate unconditioned solve: validate by the shared solver for each
     # distinct constraint matrix, including all-forbidden matrices.
@@ -214,10 +214,13 @@ def joint_variants(db,sid,body, *, all_candidates=False):
         for t in schedule:
             row=[]
             for choice in req.choices:
-                probe=Event(kind='medication',at=t,product_id=choice.product_id,half_units=2//choice.denominator,locked=False)
-                checked_probe=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=[*body.events,probe]))
-                blocked=baseline_blocked or any(c['severity'] in ('hard','evidence') for c in checked_probe['conflicts'])
-                row.append(None if blocked else max(0,sum(c['severity']=='unknown' for c in checked_probe['conflicts'])-baseline_unknown))
+                probe_key=(instant(t,zone),choice.product_id,choice.denominator)
+                if probe_key not in probe_cache:
+                    probe=Event(kind='medication',at=t,product_id=choice.product_id,half_units=2//choice.denominator,locked=False)
+                    checked_probe=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=[*body.events,probe]))
+                    blocked=baseline_blocked or any(c['severity'] in ('hard','evidence') for c in checked_probe['conflicts'])
+                    probe_cache[probe_key]=None if blocked else max(0,sum(c['severity']=='unknown' for c in checked_probe['conflicts'])-baseline_unknown)
+                row.append(probe_cache[probe_key])
             penalties.append(tuple(row))
         matrix=tuple(penalties)
         if matrix not in cache:
@@ -240,7 +243,7 @@ def joint_variants(db,sid,body, *, all_candidates=False):
             key=(sum(c['severity']=='unknown' for c in result['conflicts']),abs(Fraction(v['deviation'])),v['secondary_score'],len({r['utc'] for r in result['events'] if r['kind']=='medication'}))
             ranked.append((key,dict(result,amount_variant=v)))
     ranked.sort(key=lambda x:x[0])
-    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':evaluated+infeasible_schedules,'rejected':rejected,'evaluated_plans':evaluated,'infeasible_schedules':infeasible_schedules,'distinct_constraint_matrices':len(cache),'variants':[r for _,r in (ranked if all_candidates else ranked[:3])],'coverage':'Kontextabhängige ganzzahlige Mengenoptimierung je vorgegebenem Wochenzeitmuster, bis zu drei Mengenpläne je Muster. Gesamtergebnis erneut geprüft. Begrenztes Zeit-/Modelluniversum; keine medizinische Freigabe.'}
+    return {'clinical_ready':False,'status':'research_only' if ranked else 'no_candidate','searched':evaluated+infeasible_schedules,'rejected':rejected,'evaluated_plans':evaluated,'infeasible_schedules':infeasible_schedules,'distinct_constraint_matrices':len(cache),'distinct_context_probes':len(probe_cache),'variants':[r for _,r in (ranked if all_candidates else ranked[:3])],'coverage':'Kontextabhängige ganzzahlige Mengenoptimierung je vorgegebenem Wochenzeitmuster, bis zu drei Mengenpläne je Muster. Gesamtergebnis erneut geprüft. Begrenztes Zeit-/Modelluniversum; keine medizinische Freigabe.'}
 
 
 
@@ -250,20 +253,30 @@ class MultiSearch(Plan):
     monday: date
     schedules: list[list[str]] = Field(default_factory=list,max_length=8)
     automatic_hours: list[StrictInt] = Field(default_factory=list,max_length=8)
+    automatic_day_hours: list[list[StrictInt]] = Field(default_factory=list,max_length=7)
 
 
 def generated_schedules(body):
-    if body.schedules and body.automatic_hours:
-        raise HTTPException(422,'Explizite oder automatisch erzeugte Zeitmuster wählen')
+    if sum(bool(x) for x in (body.schedules,body.automatic_hours,body.automatic_day_hours))!=1:
+        raise HTTPException(422,'Genau einen Zeitmuster-Modus wählen')
     if body.schedules: return body.schedules
-    if not body.automatic_hours or any(not 0<=h<=23 for h in body.automatic_hours):
-        raise HTTPException(422,'Gültige hypothetische Stunden erforderlich')
+    daily=body.automatic_day_hours
+    if daily:
+        if len(daily)!=7 or any(not row or len(row)>8 or any(not 0<=h<=23 for h in row) for row in daily):
+            raise HTTPException(422,'Sieben Tageslisten mit jeweils gültigen Stunden erforderlich')
+        daily=[sorted(set(row)) for row in daily]
+        if prod(map(len,daily))>8: raise HTTPException(422,'Maximal acht Wochenkombinationen; Tagesauswahl einschränken')
+        patterns=combinations(*daily)
+    else:
+        if any(not 0<=h<=23 for h in body.automatic_hours):
+            raise HTTPException(422,'Gültige hypothetische Stunden erforderlich')
+        patterns=((h,)*7 for h in sorted(set(body.automatic_hours)))
     try: zone=ZoneInfo(body.timezone)
     except (ValueError,ZoneInfoNotFoundError): raise HTTPException(422,'Unbekannte Zeitzone')
     schedules=[]
-    for h in sorted(set(body.automatic_hours)):
+    for hours in patterns:
         pattern=[]
-        for i in range(7):
+        for i,h in enumerate(hours):
             local=datetime.combine(body.monday+timedelta(days=i),datetime.min.time()).replace(hour=h)
             valid=[]
             for fold in (0,1):
@@ -271,7 +284,7 @@ def generated_schedules(body):
                 try: u=instant(t.isoformat(),zone)
                 except HTTPException: continue
                 if u not in valid: valid.append(u)
-            if len(valid)!=1: break # no silent DST assumption
+            if len(valid)!=1: break
             pattern.append(valid[0].astimezone(zone).isoformat())
         if len(pattern)==7: schedules.append(pattern)
     if not schedules: raise HTTPException(422,'Keine eindeutigen lokalen Zeitmuster')

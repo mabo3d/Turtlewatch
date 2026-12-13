@@ -44,3 +44,5 @@ test('standalone review does not invent an optimized variant or claim clearance'
  const s=reviewExplanation({decision:'rejected',mathematical_status:'screened_only',subject_revision:1,variant:null,source_ref:'TEST-plan',documented_on:'2026-12-14',reason:'Konflikt'},3);
  assert.match(s,/Einzelplan/);assert.match(s,/Regelprüfung ohne Optimierungsnachweis/);assert.doesNotMatch(s,/Variante 1/);assert.match(s,/keine medizinische Freigabe/);
 });
+
+test('daily time patterns are validated without truncation',()=>{const days=[[7],[8],[7],[8],[7],[8],[9,10]];assert.deepEqual(scheduleInput('daily',[1],'ignored',days),{schedules:[],automatic_hours:[],automatic_day_hours:days});assert.throws(()=>scheduleInput('daily',[],'',Array.from({length:7},()=>[7,8])));assert.throws(()=>scheduleInput('daily',[],'',[[7]]));});

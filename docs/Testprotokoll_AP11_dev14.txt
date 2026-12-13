@@ -1,0 +1,241 @@
+AP-11 dev.14 – erhaltene Originalausgaben aus dem vorherigen Arbeitslauf.
+Python 207, JS 31, Struktur 4. Keine erneute Browser-/ARM-Abnahme.
+
+=== group1 ===
+........................................................................ [ 94%]
+....                                                                     [100%]
+76 passed in 15.16s
+
+=== group2 ===
+........................................................................ [ 90%]
+........                                                                 [100%]
+80 passed in 10.40s
+
+=== group3 ===
+.................................                                        [100%]
+33 passed in 18.54s
+
+=== group4 ===
+...........                                                              [100%]
+11 passed in 19.25s
+
+=== group5 ===
+......                                                                   [100%]
+6 passed, 1 deselected in 23.45s
+
+=== group6 ===
+.                                                                        [100%]
+1 passed in 30.34s
+
+=== js ===
+
+> test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: calibration cursor picks the last available sample
+ok 1 - calibration cursor picks the last available sample
+  ---
+  duration_ms: 0.815347
+  type: 'test'
+  ...
+# Subtest: step and bounds
+ok 2 - step and bounds
+  ---
+  duration_ms: 1.239337
+  type: 'test'
+  ...
+# Subtest: decimal step
+ok 3 - decimal step
+  ---
+  duration_ms: 0.244911
+  type: 'test'
+  ...
+# Subtest: invalid inputs
+ok 4 - invalid inputs
+  ---
+  duration_ms: 0.709795
+  type: 'test'
+  ...
+# Subtest: linked players use one presentation clock and one active playback owner
+ok 5 - linked players use one presentation clock and one active playback owner
+  ---
+  duration_ms: 3.607114
+  type: 'test'
+  ...
+# Subtest: independent mode preserves old separate controls
+ok 6 - independent mode preserves old separate controls
+  ---
+  duration_ms: 0.582251
+  type: 'test'
+  ...
+# Subtest: absolute synchronization respects different UTC origins and excludes undated models
+ok 7 - absolute synchronization respects different UTC origins and excludes undated models
+  ---
+  duration_ms: 2.506795
+  type: 'test'
+  ...
+# Subtest: new undated views must use their participant position, not dated source hours
+ok 8 - new undated views must use their participant position, not dated source hours
+  ---
+  duration_ms: 0.597896
+  type: 'test'
+  ...
+# Subtest: local calendar groups and sorts without converting to browser timezone
+ok 9 - local calendar groups and sorts without converting to browser timezone
+  ---
+  duration_ms: 10.850421
+  type: 'test'
+  ...
+# Subtest: DST fold retains both entries
+ok 10 - DST fold retains both entries
+  ---
+  duration_ms: 0.22236
+  type: 'test'
+  ...
+# Subtest: seven days include empty days and year transition
+ok 11 - seven days include empty days and year transition
+  ---
+  duration_ms: 0.645833
+  type: 'test'
+  ...
+# Subtest: planning calendar time follows elapsed UTC through DST
+ok 12 - planning calendar time follows elapsed UTC through DST
+  ---
+  duration_ms: 11.691783
+  type: 'test'
+  ...
+# Subtest: automatic and explicit patterns remain mutually exclusive
+ok 13 - automatic and explicit patterns remain mutually exclusive
+  ---
+  duration_ms: 0.808587
+  type: 'test'
+  ...
+# Subtest: variant summary counts shared times only once
+ok 14 - variant summary counts shared times only once
+  ---
+  duration_ms: 0.204912
+  type: 'test'
+  ...
+# Subtest: all language levels retain counts and safety warning
+ok 15 - all language levels retain counts and safety warning
+  ---
+  duration_ms: 0.397452
+  type: 'test'
+  ...
+# Subtest: variant comparison preserves numeric values and distinguishes unknown from zero in all language levels
+ok 16 - variant comparison preserves numeric values and distinguishes unknown from zero in all language levels
+  ---
+  duration_ms: 1.318221
+  type: 'test'
+  ...
+# Subtest: synthetic review always preserves provenance and safety statement across language levels
+ok 17 - synthetic review always preserves provenance and safety statement across language levels
+  ---
+  duration_ms: 0.765178
+  type: 'test'
+  ...
+# Subtest: standalone review does not invent an optimized variant or claim clearance
+ok 18 - standalone review does not invent an optimized variant or claim clearance
+  ---
+  duration_ms: 0.40234
+  type: 'test'
+  ...
+# Subtest: daily time patterns are validated without truncation
+ok 19 - daily time patterns are validated without truncation
+  ---
+  duration_ms: 0.653264
+  type: 'test'
+  ...
+# Subtest: canonical weekly stays invariant when viewing daily
+ok 20 - canonical weekly stays invariant when viewing daily
+  ---
+  duration_ms: 1.043214
+  type: 'test'
+  ...
+# Subtest: reject invalid target
+ok 21 - reject invalid target
+  ---
+  duration_ms: 0.334554
+  type: 'test'
+  ...
+# Subtest: initial state and notifications
+ok 22 - initial state and notifications
+  ---
+  duration_ms: 3.208035
+  type: 'test'
+  ...
+# Subtest: independent stores and retained keys
+ok 23 - independent stores and retained keys
+  ---
+  duration_ms: 1.588412
+  type: 'test'
+  ...
+# Subtest: scenario revision decisions preserve unsaved edits and reject stale responses
+ok 24 - scenario revision decisions preserve unsaved edits and reject stale responses
+  ---
+  duration_ms: 6.487417
+  type: 'test'
+  ...
+# Subtest: medication projection never aliases saved requests or drops second ingredient
+ok 25 - medication projection never aliases saved requests or drops second ingredient
+  ---
+  duration_ms: 0.611055
+  type: 'test'
+  ...
+# Subtest: variant projection distinguishes original inputs from generated events after sorting
+ok 26 - variant projection distinguishes original inputs from generated events after sorting
+  ---
+  duration_ms: 0.862803
+  type: 'test'
+  ...
+# Subtest: locked draft events require explicit unlock before removal or movement
+ok 27 - locked draft events require explicit unlock before removal or movement
+  ---
+  duration_ms: 0.44914
+  type: 'test'
+  ...
+# Subtest: manual editing promotes only the affected generated row and preserves local day
+ok 28 - manual editing promotes only the affected generated row and preserves local day
+  ---
+  duration_ms: 0.352101
+  type: 'test'
+  ...
+# Subtest: revision fence rejects delayed reads even after local context reset
+ok 29 - revision fence rejects delayed reads even after local context reset
+  ---
+  duration_ms: 0.272425
+  type: 'test'
+  ...
+# Subtest: speed affects cursor only
+ok 30 - speed affects cursor only
+  ---
+  duration_ms: 1.075392
+  type: 'test'
+  ...
+# Subtest: reverse selects existing samples
+ok 31 - reverse selects existing samples
+  ---
+  duration_ms: 0.223978
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 247.556826
+
+=== structure ===
+test_acceptance_ids (__main__.ProjectChecks.test_acceptance_ids) ... ok
+test_baseline (__main__.ProjectChecks.test_baseline) ... ok
+test_coverage (__main__.ProjectChecks.test_coverage) ... ok
+test_documents (__main__.ProjectChecks.test_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.009s
+
+OK
