@@ -1,5 +1,5 @@
 """AP11 synthetic-only scheduling foundation; no clinical clearance."""
-from datetime import datetime, timezone, timedelta, date
+from datetime import datetime, timezone, timedelta, date, time
 from collections import Counter
 from dataclasses import dataclass
 from itertools import product as combinations
@@ -13,7 +13,7 @@ import json
 from hashlib import sha256
 from fastapi import APIRouter, HTTPException
 from pydantic import Field, StrictInt, StrictBool, model_validator, field_validator
-from turtlewatch.medication import Synthetic, scope, product, balances
+from turtlewatch.medication import Synthetic, scope, product, balances, active_plans, scheduled_plan_days
 from turtlewatch.health import Strict, now
 from turtlewatch.db import connection
 from turtlewatch.equivalence import EVIDENCE, CHEMISTRY
@@ -61,6 +61,55 @@ def instant(s,zone):
         if local.replace(tzinfo=None)!=d.replace(tzinfo=None) or local.utcoffset()!=d.utcoffset(): raise ValueError()
         return d.astimezone(timezone.utc)
     except (ValueError, OverflowError): raise HTTPException(422,'Zeitpunkt benötigt gültigen lokalen UTC-Offset; Sommerzeit prüfen')
+
+
+def unique_local_time(local,zone):
+    """Resolve an unambiguous wall-clock time; never choose a DST fold."""
+    valid=[]
+    for fold in (0,1):
+        t=local.replace(tzinfo=zone,fold=fold)
+        try: u=instant(t.isoformat(),zone)
+        except HTTPException: continue
+        if u not in valid: valid.append(u)
+    return valid[0].astimezone(zone) if len(valid)==1 else None
+
+
+class PlanProjectionRequest(Synthetic):
+    start: date
+    days: StrictInt = Field(default=7,ge=1,le=28)
+    timezone: str = Field(default='Europe/Berlin',max_length=80)
+
+
+def project_medication_plans(db,sid,body):
+    """Nonpersistent import of active synthetic recurring medication plans.
+
+    Dates, intervals and active revisions come from the existing registry.
+    Stable IDs encode the immutable source-plan ID and original occurrence;
+    they are not derived from subsequently edited event values. No existing
+    medication ledger or scenario revision is modified.
+    """
+    scope(db,'simulations',sid)
+    try: zone=ZoneInfo(body.timezone)
+    except (ValueError,ZoneInfoNotFoundError): raise HTTPException(422,'Unbekannte Zeitzone')
+    try: body.start+timedelta(days=body.days-1)
+    except OverflowError: raise HTTPException(422,'Planzeitraum außerhalb des Datumsbereichs')
+    events=[]; origins=[]
+    for day,pid,p in scheduled_plan_days(active_plans(db,sid,'simulated'),body.start,body.days):
+        for clock in sorted(time.fromisoformat(t) for t in p['times']):
+            at=unique_local_time(datetime.combine(day,clock),zone)
+            if at is None:
+                raise HTTPException(422,f'Uneindeutige oder nicht existierende lokale Planzeit {day.isoformat()} {clock.isoformat()}; Zeit ausdrücklich festlegen')
+            for i,part in enumerate(p['parts']):
+                event_id=f'plan_{pid}_{day:%Y%m%d}_{clock:%H%M%S%f}_{i}'
+                events.append(Event(kind='medication',event_id=event_id,at=at.isoformat(),product_id=part['product_id'],half_units=part['half_units'],locked=True))
+                origins.append({'event_id':event_id,'source_plan_id':pid,'snapshot_plan_id':p.get('snapshot_plan_id')})
+                if len(events)>200: raise HTTPException(422,'Mehr als 200 Planereignisse; Zeitraum verkleinern')
+    # Use the same rule and product checks as manually entered events. Do not
+    # silently discard conflicting/overlapping source plans.
+    screening=evaluate(db,sid,Plan(synthetic=True,timezone=body.timezone,events=events)) if events else None
+    return {'stored':False,'synthetic':True,'clinical_ready':False,'forecast_ready':False,
+            'scope_id':sid,'start':body.start.isoformat(),'days':body.days,'timezone':body.timezone,
+            'events':[e.model_dump(mode='json') for e in events],'origins':origins,'screening':screening}
 
 def protect_locked_events(previous, incoming):
     """Preserve locked explicit events across revisions, including multiplicity.
@@ -113,15 +162,19 @@ class ScreeningSnapshot:
     rule_version: str
     by_kind: dict
     stock: dict
+    rule_identity: tuple
 
 
 def screening_snapshot(db, sid):
     by_kind = {}
+    identities = []
     for entry in screening_rules(db):
+        fact, source = entry['fact'], entry['source']
+        identities.append((fact['id'], fact['revision'], source['id'], source['revision']))
         rule = entry['fact']['screening_rule']
         for kind in dict.fromkeys(rule['kinds'] + rule['possible_kinds']):
             by_kind.setdefault(kind, []).append(entry)
-    return ScreeningSnapshot(sid, RULE_VERSION, by_kind, balances(db,sid))
+    return ScreeningSnapshot(sid, RULE_VERSION, by_kind, balances(db,sid), (RULE_VERSION, tuple(identities)))
 
 
 def evaluate(db,sid,body, *, snapshot=None):
@@ -359,14 +412,9 @@ def generated_schedules(body):
         pattern=[]
         for i,h in enumerate(hours):
             local=datetime.combine(body.monday+timedelta(days=i),datetime.min.time()).replace(hour=h)
-            valid=[]
-            for fold in (0,1):
-                t=local.replace(tzinfo=zone,fold=fold)
-                try: u=instant(t.isoformat(),zone)
-                except HTTPException: continue
-                if u not in valid: valid.append(u)
-            if len(valid)!=1: break
-            pattern.append(valid[0].astimezone(zone).isoformat())
+            at=unique_local_time(local,zone)
+            if at is None: break
+            pattern.append(at.isoformat())
         if len(pattern)==7: schedules.append(pattern)
     if not schedules: raise HTTPException(422,'Keine eindeutigen lokalen Zeitmuster')
     return schedules
@@ -568,13 +616,13 @@ def screening_blockers(original,current, *, block_unknown=True,enforce_stock=())
     return blockers
 
 
-def recheck_saved_variant(db, planning, variant):
+def recheck_saved_variant(db, planning, variant, *, snapshot=None):
     plan=Plan(synthetic=True,timezone=planning['search']['timezone'],events=[Event.model_validate({k:r[k] for k in Event.model_fields if k in r}) for r in variant['events']])
-    return plan,evaluate(db,planning['scope_id'],plan)
+    return plan,evaluate(db,planning['scope_id'],plan,snapshot=snapshot)
 
 
-def check_model_variant(db, planning, variant):
-    plan,current=recheck_saved_variant(db,planning,variant)
+def check_model_variant(db, planning, variant, *, snapshot=None):
+    plan,current=recheck_saved_variant(db,planning,variant,snapshot=snapshot)
     if screening_blockers(variant,current,enforce_stock=stock_required(planning)) or any(r['kind']!='medication' for r in current['events']):
         raise HTTPException(422,'Historische oder aktuelle Konflikte, ungeklärte Einflüsse oder geänderte Wirkstoffdaten; keine Modellkopplung')
     return plan,current
@@ -637,14 +685,96 @@ def selected_plan(db,wid,rev):
     return p, v
 
 
-def model_run(db,sid,body,workspace_id=None,revision=None, *, checked=None):
-    if checked is None: checked=evaluate(db,sid,body)
-    if any(c['severity'] in ('hard','evidence','unknown') for c in checked['conflicts']): raise HTTPException(422,'Konflikte oder ungeklärte Einflüsse; keine Modellkopplung')
+@dataclass(frozen=True)
+class ScreenedModelInputs:
+    """One short, consistent database snapshot, not a medical authorization."""
+    scope_id: str
+    plan: Plan
+    checked: dict
+    products: dict
+    signature: tuple
+
+
+@dataclass(frozen=True)
+class SelectedModelInputs:
+    screened: ScreenedModelInputs
+    variant: int
+    saved_rule_version: str
+    was_current: bool
+
+
+def screened_model_inputs(db,sid,plan,checked,snapshot, *, enforce_stock=()):
+    """Build immutable-by-convention model inputs inside the read transaction.
+
+    Compare applicable rule revisions, exact event amounts, product identity
+    and binding inventory after integration. The model never reads live data
+    during the numerical calculation. Nonbinding inventory changes do not
+    invalidate the model's physical inputs.
+    """
+    if any(c['severity'] in ('hard','evidence','unknown') for c in checked['conflicts']):
+        raise HTTPException(422,'Konflikte oder ungeklärte Einflüsse; keine Modellkopplung')
     rows=[r for r in checked['events'] if r['kind']=='medication']
-    if not rows or len(rows)!=len(checked['events']): raise HTTPException(422,'Nur reine künstliche LT4/LT3-Ereignisse unterstützt')
+    if not rows or len(rows)!=len(checked['events']):
+        raise HTTPException(422,'Nur reine künstliche LT4/LT3-Ereignisse unterstützt')
+    products={}
+    for pid in sorted({r['product_id'] for r in rows}):
+        product_row=db.execute('SELECT p.*,i.chemical_form FROM product p JOIN ingredient i ON i.id=p.ingredient_id WHERE p.id=?',(pid,)).fetchone()
+        if product_row is None: raise HTTPException(422,'Präparat nicht verfügbar')
+        products[pid]=dict(product_row)
+    binding_stock=tuple(sorted({(r['product_id'],snapshot.stock.get(r['product_id'],0)) for r in rows if r['ingredient'] in enforce_stock}))
+    signature=(snapshot.rule_identity, tuple(sorted(nominal_event_signature(checked).items())),
+               tuple((pid,json.dumps(p,sort_keys=True,ensure_ascii=False)) for pid,p in products.items()), binding_stock)
+    return ScreenedModelInputs(sid,plan,checked,products,signature)
+
+
+def standalone_model_inputs(db,sid,plan):
+    scope(db,'simulations',sid)
+    snapshot=screening_snapshot(db,sid)
+    return screened_model_inputs(db,sid,plan,evaluate(db,sid,plan,snapshot=snapshot),snapshot)
+
+
+def selected_model_inputs(db,wid,rev, *, require_current=False):
+    from turtlewatch.simulator import revision
+    current=revision(db,wid)['revision']==rev
+    if require_current and not current: raise HTTPException(409,'Szenariorevision geändert – neu laden')
+    p,v=selected_plan(db,wid,rev)
+    snapshot=screening_snapshot(db,p['scope_id'])
+    plan,checked=check_model_variant(db,p,v,snapshot=snapshot)
+    screened=screened_model_inputs(db,p['scope_id'],plan,checked,snapshot,enforce_stock=stock_required(p))
+    return SelectedModelInputs(screened,p['selected'],v['rule_version'],current)
+
+
+def verify_selected_model_inputs(db,wid,rev,original):
+    """Recheck after the numerical run, using a fresh transaction.
+
+    Explicit historical runs remain available. A request that started at the
+    current revision must not silently become historical during computation.
+    """
+    try:
+        current=selected_model_inputs(db,wid,rev,require_current=original.was_current)
+    except HTTPException as e:
+        if e.status_code not in (404,409,422): raise
+        raise HTTPException(409,'Szenario oder Modellvoraussetzungen während Berechnung geändert – neu laden und erneut prüfen') from e
+    if (current.variant,current.saved_rule_version,current.screened.signature)!=(original.variant,original.saved_rule_version,original.screened.signature):
+        raise HTTPException(409,'Modellvoraussetzungen während Berechnung geändert – erneut prüfen')
+
+
+def verify_standalone_model_inputs(db,original):
+    try:
+        current=standalone_model_inputs(db,original.scope_id,original.plan)
+    except HTTPException as e:
+        if e.status_code not in (404,409,422): raise
+        raise HTTPException(409,'Modellvoraussetzungen während Berechnung geändert – erneut prüfen') from e
+    if current.signature!=original.signature:
+        raise HTTPException(409,'Modellvoraussetzungen während Berechnung geändert – erneut prüfen')
+
+
+def model_run(inputs,body,workspace_id=None,revision=None):
+    """Numerical integration of an already checked snapshot; no database IO."""
+    rows=inputs.checked['events']
     start=datetime.fromisoformat(rows[0]['utc']); events=[]; expected={k:0. for k in ('t4','t3')}
     for r in rows:
-        ev=EVIDENCE.get(r['product_id']); drug=r['ingredient']; p=db.execute('SELECT p.*,i.chemical_form FROM product p JOIN ingredient i ON i.id=p.ingredient_id WHERE p.id=?',(r['product_id'],)).fetchone()
+        ev=EVIDENCE.get(r['product_id']); drug=r['ingredient']; p=inputs.products[r['product_id']]
         if not ev or p['strength']!=ev['nominal_ug'] or p['chemical_form']!=ev['chemical_form'] or ev['ingredient']!=drug: raise HTTPException(422,'Chemische Identität nicht bestätigt')
         mol=Fraction(r['nominal_ug'])/Fraction(CHEMISTRY[drug]['salt_molar_mass']); expected[drug]+=float(mol)
         hour=(datetime.fromisoformat(r['utc'])-start).total_seconds()/3600
@@ -653,12 +783,17 @@ def model_run(db,sid,body,workspace_id=None,revision=None, *, checked=None):
     try: result=run_events(SystemicRequest(synthetic=True,duration=body.duration,workspace_id=workspace_id,revision=revision),events)
     except (ValueError,OverflowError) as e: raise HTTPException(422,str(e)) from e
     if any(abs(result['inputs_free_hormone_umol'][k]-v)>1e-10 for k,v in expected.items()): raise HTTPException(422,'Stoffmengenbilanz fehlgeschlagen')
-    result['planning_context']={'scope_id':sid,'start_utc':start.isoformat(),'plan':body.model_dump(),'expected_umol':expected,'rule_version':checked['rule_version']}
+    result['planning_context']={'scope_id':inputs.scope_id,'start_utc':start.isoformat(),'plan':body.model_dump(),'expected_umol':expected,'rule_version':inputs.checked['rule_version']}
     result['limitations'].append('Künstlicher Zeitplan, keine persönliche Prognose oder Wechselwirkungsmodellierung; chemische Äquivalenz ist keine Bioäquivalenz.')
     return result
 
 def router(path):
     r=APIRouter(prefix='/api/v1/planning')
+    @r.post('/simulations/{sid}/project-medication-plans')
+    def project_plans(sid:str,body:PlanProjectionRequest):
+        with connection(path) as db:
+            db.execute('BEGIN')
+            return project_medication_plans(db,sid,body)
     @r.post('/simulations/{sid}/evaluate')
     def check(sid:str,body:Plan):
         with connection(path) as db:
@@ -798,34 +933,40 @@ def router(path):
             workspace(db,wid)
             rows=db.execute('SELECT revision,payload FROM sim_revision WHERE workspace_id=? ORDER BY revision DESC',(wid,))
             return [{'revision':row['revision'],**review} for row in rows if (review:=json.loads(row['payload']).get('planning_review')) is not None]
-    def saved_model_result(db,wid,rev,body):
+    def saved_model_result(wid,rev,body, *, preview):
         if not body.confirm_chemical_assumptions: raise HTTPException(422,'Chemische Annahmen ausdrücklich bestätigen')
-        p,v=selected_plan(db,wid,rev)
-        plan,checked=check_model_variant(db,p,v)
+        # Do not keep a SQLite read lock during a potentially expensive model run.
+        with connection(path) as db:
+            db.execute('BEGIN')
+            inputs=selected_model_inputs(db,wid,rev,require_current=preview)
+        plan=inputs.screened.plan
         model=ModelRun(synthetic=True,timezone=plan.timezone,events=plan.events,confirm_chemical_assumptions=True,duration=body.duration)
-        result=model_run(db,p['scope_id'],model,workspace_id=wid,revision=rev,checked=checked)
-        result['planning_context'].update(workspace_id=wid,revision=rev,variant=p['selected'],saved_rule_version=v['rule_version'])
-        return result
-    @r.post('/workspaces/{wid}/{rev}/model-preview')
-    def saved_model_preview(wid:str,rev:int,body:SavedModelRun):
-        # Preview only the current selected synthetic variant. Unlike an explicitly
-        # persisted research run, it must never create a database record.
-        from turtlewatch.simulator import revision
+        result=model_run(inputs.screened,model,workspace_id=wid,revision=rev)
+        result['planning_context'].update(workspace_id=wid,revision=rev,variant=inputs.variant,saved_rule_version=inputs.saved_rule_version)
+        # Recheck the latest inputs. Persisting a result and rechecking its
+        # prerequisites happen inside one write transaction.
         with connection(path) as db:
-            if revision(db,wid)['revision']!=rev: raise HTTPException(409,'Szenariorevision geändert – neu laden')
-            result=saved_model_result(db,wid,rev,body)
-            if revision(db,wid)['revision']!=rev: raise HTTPException(409,'Szenariorevision während Berechnung geändert – neu laden')
-            return {'stored':False,'result':result}
-    @r.post('/workspaces/{wid}/{rev}/model-run',status_code=201)
-    def saved_model(wid:str,rev:int,body:SavedModelRun):
-        with connection(path) as db:
-            result=saved_model_result(db,wid,rev,body)
+            db.execute('BEGIN' if preview else 'BEGIN IMMEDIATE')
+            verify_selected_model_inputs(db,wid,rev,inputs)
+            if preview: return {'stored':False,'result':result}
             rid=str(uuid4());db.execute('INSERT INTO research_run VALUES (?,?,?,?)',(rid,'AP11-plan-research/1',json.dumps({'result':result},allow_nan=False),now()))
             return {'id':rid,'result':result}
+    @r.post('/workspaces/{wid}/{rev}/model-preview')
+    def saved_model_preview(wid:str,rev:int,body:SavedModelRun):
+        return saved_model_result(wid,rev,body,preview=True)
+    @r.post('/workspaces/{wid}/{rev}/model-run',status_code=201)
+    def saved_model(wid:str,rev:int,body:SavedModelRun):
+        return saved_model_result(wid,rev,body,preview=False)
     @r.post('/simulations/{sid}/model-run',status_code=201)
     def model(sid:str,body:ModelRun):
         with connection(path) as db:
-            scope(db,'simulations',sid); result=model_run(db,sid,body); rid=str(uuid4())
+            db.execute('BEGIN')
+            inputs=standalone_model_inputs(db,sid,body)
+        result=model_run(inputs,body)
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE')
+            verify_standalone_model_inputs(db,inputs)
+            rid=str(uuid4())
             db.execute('INSERT INTO research_run VALUES (?,?,?,?)',(rid,'AP11-plan-research/1',json.dumps({'result':result},allow_nan=False),now()))
             return {'id':rid,'result':result}
     return r

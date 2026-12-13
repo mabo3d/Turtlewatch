@@ -37,6 +37,38 @@ export function newPlanningEventId(){
  const bytes=globalThis.crypto.getRandomValues(new Uint8Array(16));
  return 'evt-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 }
+// A recurring registry plan is a synthetic source, never a new prescription.
+// Re-importing the same immutable occurrence is idempotent. An edited
+// occurrence or conflicting identity is not silently overwritten.
+export function mergeProjectedMedicationEvents(current,imported,{start,days,catalog}){
+ if(!Array.isArray(current)||!Array.isArray(imported)||!Array.isArray(catalog)||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!Number.isInteger(days)||days<1)throw Error('Ungültige Testplanereignisse');
+ const end=new Date(start+'T00:00:00Z');end.setUTCDate(end.getUTCDate()+days);
+ if(!Number.isFinite(end.getTime()))throw Error('Ungültiger Planzeitraum');
+ const endDay=end.toISOString().slice(0,10),inRange=day=>day>=start&&day<endDay;
+ const origin=/^plan_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}_(\d{4})(\d{2})(\d{2})_\d{12}_\d+$/i;
+ const result=[...current],known=new Map(),seen=new Set(),ingredientDays=new Set();
+ const canonical=e=>[e.kind,e.at,e.product_id??null,e.half_units??null,e.locked??true];
+ const ingredient=e=>catalog.find(p=>p.id===e.product_id)?.ingredient_id;
+ for(const e of current){if(!e.event_id)continue;if(known.has(e.event_id))throw Error('Doppelte lokale Ereignisidentität');known.set(e.event_id,e);}
+ let added=0;
+ for(const e of imported){
+  const match=typeof e?.event_id==='string'&&origin.exec(e.event_id),day=match&&`${match[1]}-${match[2]}-${match[3]}`;
+  if(e?.kind!=='medication'||!match||typeof e.at!=='string'||e.at.slice(0,10)!==day||!inRange(day)||!ingredient(e)||!Number.isInteger(e.half_units)||e.half_units<1||e.half_units>200||e.locked!==true||seen.has(e.event_id))throw Error('Ungültige oder doppelte importierte Ereignisidentität');
+  seen.add(e.event_id);ingredientDays.add(`${day}:${ingredient(e)}`);
+  if(known.has(e.event_id)){
+   if(JSON.stringify(canonical(known.get(e.event_id)))!==JSON.stringify(canonical(e)))throw Error('Importiertes Ereignis wurde bereits lokal geändert – Entwurf bleibt unverändert.');
+   continue;
+  }
+  result.push(structuredClone(e));added++;
+ }
+ for(const e of current){
+  const match=typeof e.event_id==='string'&&origin.exec(e.event_id);
+  if(match&&inRange(`${match[1]}-${match[2]}-${match[3]}`)&&!seen.has(e.event_id))throw Error('Frühere importierte Planvorgabe nicht mehr aktiv – zuerst bewusst abgleichen; Entwurf unverändert.');
+  if(e.kind==='medication'&&!seen.has(e.event_id)&&ingredientDays.has(`${e.at.slice(0,10)}:${ingredient(e)}`))throw Error('Wirkstoff am selben Tag bereits manuell vorhanden – mögliche Dopplung zuerst prüfen.');
+ }
+ if(result.length>200)throw Error('Mehr als 200 Planereignisse; Zeitraum oder Entwurf verkleinern.');
+ return {events:result,added};
+}
 // Generated rows in an optimizer result have original evaluation indices after
 // the explicit input events. Keep user events separate when recomputing amounts.
 export function variantEventProjection(variant,baseCount){

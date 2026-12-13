@@ -88,6 +88,24 @@ def snapshot(db,baseline,sid):
 def active_plans(db,sid,state):
     return db.execute("SELECT * FROM med_plan p WHERE p.scope_id=? AND p.state=? AND NOT EXISTS(SELECT 1 FROM med_plan n WHERE n.scope_id=p.scope_id AND json_extract(n.payload,'$.supersedes')=p.id) ORDER BY p.created_at,p.id",(sid,state)).fetchall()
 
+def scheduled_plan_days(rows,start,days):
+    """Single local-calendar recurrence rule for inventory and plan import.
+
+    Callers choose the appropriate state/scope with active_plans(). Each
+    occurrence retains its immutable source plan ID. No timezone guessing.
+    """
+    plans=[]
+    for row in rows:
+        p=json.loads(row['payload'])
+        plans.append((row['id'],p,date.fromisoformat(p['start']),date.fromisoformat(p['end']) if p['end'] else None))
+    for offset in range(days):
+        day=start+timedelta(days=offset)
+        for pid,p,anchor,end in plans:
+            if day<anchor or (end and day>end) or day.weekday() not in p['weekdays'] or (day-anchor).days%p['interval_days']:
+                continue
+            yield day,pid,p
+
+
 def balances(db,sid):
     return {r[0]:r[1] for r in db.execute("SELECT product_id,SUM(CASE state WHEN 'stock_add' THEN half_units WHEN 'stock_remove' THEN -half_units WHEN 'taken' THEN -half_units WHEN 'simulated' THEN -half_units ELSE 0 END) FROM med_entry WHERE scope_id=? GROUP BY product_id",(sid,))}
 
@@ -133,15 +151,10 @@ def router(path):
         with connection(path) as db:
             kind=scope(db,namespace,sid); state='planned' if kind=='record' else 'simulated'
             stock=balances(db,sid); remaining=stock.copy(); first_short={}; totals={}
-            plans=[json.loads(x['payload']) for x in active_plans(db,sid,state)]
-            for offset in range(days):
-                day=start+timedelta(days=offset)
-                for p in plans:
-                    anchor=date.fromisoformat(p['start']); end=date.fromisoformat(p['end']) if p['end'] else None
-                    if day<anchor or (end and day>end) or day.weekday() not in p['weekdays'] or (day-anchor).days%p['interval_days']: continue
-                    for part in p['parts']:
-                        pid=part['product_id']; units=part['half_units']*len(p['times']); totals[pid]=totals.get(pid,0)+units; remaining[pid]=remaining.get(pid,0)-units
-                        if remaining[pid]<0: first_short.setdefault(pid,day.isoformat())
+            for day,_,p in scheduled_plan_days(active_plans(db,sid,state),start,days):
+                for part in p['parts']:
+                    pid=part['product_id']; units=part['half_units']*len(p['times']); totals[pid]=totals.get(pid,0)+units; remaining[pid]=remaining.get(pid,0)-units
+                    if remaining[pid]<0: first_short.setdefault(pid,day.isoformat())
                 # projection is nominal aggregate, no clinical judgement
             return {'start':start,'days':days,'demand_half_units':totals,'remaining_half_units':remaining,'first_shortage_date':first_short,'clinical_ready':False,'basis':'current ledger balance; active additive plans; local calendar; nominal tablet equivalents','unknown_opening_stock':[pid for pid in totals if pid not in stock]}
     return r

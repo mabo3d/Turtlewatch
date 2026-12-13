@@ -247,3 +247,8 @@ Statt paralleler Speicherdatenbank oder Formatmigration wird der vorhandene loka
 - Beide unterstützten szenariogebundenen Modellkopplungen verwenden gemeinsame Prüfbedingungen: historische und aktuelle Befunde, exakte nominale Einzelereignisse und Vorratsbedingungen. Ungeklärte Befunde bleiben blockierend. Keine Änderung physiologischer Gleichungen, chemischer Faktoren oder lokaler Entwurfsspeicherung.
 - Katalog AP11-research-6: 58 aktive Regeln, 81 aktuelle Fakten, 84 Faktenrevisionen, 22 Quellenrevisionen. 27 qualitative Regeln ergänzt; drei direkt gelesene Herstellerinformationen (siehe Quellen_AP11_dev33.md). Schema V7 unverändert; historische Revisionen erhalten.
 - Technische Tests: 300/301 Python, 107/107 JavaScript, 4/4 Struktur bestanden; ein aufwendiger Kalibrierungstest (test_noisy_and_persistence) nicht erneut ausgeführt, nach früheren Zeitüberschreitungen offen. Browser-/Mobil-/ARM-Abnahme und medizinische Validierung offen. Kein finales Release. Suchraum weiterhin begrenzt (max. zwei Wirkstoffe, 8/128 Muster, 3/6 Mengenvarianten, 4096 Vollprüfungen). Keine globale Optimalitätsgarantie. Ausschließlich künstliche Daten, medizinische Freigabesperren aktiv.
+
+## dev.34 – Integrationsentscheidungen
+- Aktive künstliche Medikationspläne über gemeinsame Kalenderfunktion projizieren; keine zweite Medikationsdatenbank. Keine geratenen DST-Zeitpunkte oder automatische Überschreibung vorhandener Ereignisse.
+- Numerische Integration ohne lange Datenbanksperre; vollständige relevante Eingangsprüfung vor Ergebnisübernahme und innerhalb der Schreibtransaktion.
+- Kein Architekturumbau der Entwurfsspeicherung, kein finaler Release ohne technische Abnahme.

@@ -1057,3 +1057,206 @@ def test_dev33_redistribution_with_equal_total_blocks_models(setup,monkeypatch):
     req={'synthetic':True,'confirm_chemical_assumptions':True,'duration':168}
     assert c.post(root+'/2/model-preview',json=req).status_code==422
     assert c.post(f'/api/v1/research/oral-absorption/{w}/2',json={'synthetic':True,'variant':0}).status_code==422
+
+# AP11 final integration: model calculations must not use a mixture of
+# pre- and post-calculation data. Changes below are artificial concurrent
+# transactions, never patient data or changes to the medical rules themselves.
+@pytest.mark.parametrize('operation',['preview','persisted','absorption'])
+def test_model_postflight_rejects_concurrent_binding_stock_change(setup,monkeypatch,operation):
+    from turtlewatch import planning, absorption
+    from turtlewatch.health import now
+    from uuid import uuid4
+    c,path,record,sid=setup
+    search=multi_body()
+    search['optimizers'][0]['enforce_stock']=True
+    search['optimizers'][0]['max_parts_per_day']=1
+    set_stock(c,sid,'henning50',7)
+    wid,root=preview_workspace(c,record,sid,search)
+    before=c.get(f'/api/v1/simulator/workspaces/{wid}').json()
+    # Run the genuine integration, then simulate a stock transaction before
+    # the result can be returned or saved.
+    module,name=(absorption,'run') if operation=='absorption' else (planning,'model_run')
+    original=getattr(module,name)
+    def concurrent(*args,**kwargs):
+        result=original(*args,**kwargs)
+        with connection(path) as other:
+            other.execute('BEGIN IMMEDIATE')
+            other.execute('INSERT INTO med_entry VALUES (?,?,?,?,?,?,?)',
+                          (str(uuid4()),sid,'henning50','stock_remove',1,now(),now()))
+        return result
+    monkeypatch.setattr(module,name,concurrent)
+    if operation=='absorption':
+        response=c.post(f'/api/v1/research/oral-absorption/{wid}/2',json={'synthetic':True,'variant':0})
+    else:
+        endpoint='model-preview' if operation=='preview' else 'model-run'
+        response=c.post(root+'/2/'+endpoint,json={'synthetic':True,'confirm_chemical_assumptions':True})
+    assert response.status_code==409,response.text
+    assert 'während Berechnung' in response.text
+    assert c.get(f'/api/v1/simulator/workspaces/{wid}').json()==before
+    with connection(path) as db:
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+
+
+@pytest.mark.parametrize('operation',['persisted','absorption'])
+def test_current_model_cannot_silently_become_historical(setup,monkeypatch,operation):
+    from turtlewatch import planning,absorption,simulator
+    c,path,record,sid=setup
+    wid,root=preview_workspace(c,record,sid)
+    module,name=(absorption,'run') if operation=='absorption' else (planning,'model_run')
+    original=getattr(module,name)
+    def concurrent(*args,**kwargs):
+        result=original(*args,**kwargs)
+        with connection(path) as other:
+            other.execute('BEGIN IMMEDIATE')
+            prev=simulator.revision(other,wid)
+            simulator.insert(other,wid,prev['revision']+1,prev['payload'])
+        return result
+    monkeypatch.setattr(module,name,concurrent)
+    if operation=='absorption':
+        response=c.post(f'/api/v1/research/oral-absorption/{wid}/2',json={'synthetic':True,'variant':0})
+    else:
+        response=c.post(root+'/2/model-run',json={'synthetic':True,'confirm_chemical_assumptions':True})
+    assert response.status_code==409,response.text
+    assert 'während Berechnung' in response.text
+    with connection(path) as db:
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+
+
+def test_explicit_historical_research_run_still_supported(setup):
+    c,path,record,sid=setup
+    wid,root=preview_workspace(c,record,sid)
+    workspace=f'/api/v1/simulator/workspaces/{wid}'
+    changed=c.post(workspace+'/save',json={'synthetic':True,'expected_revision':2})
+    assert changed.status_code==200,changed.text
+    before=c.get(workspace).json()
+    req={'synthetic':True,'confirm_chemical_assumptions':True}
+    assert c.post(root+'/2/model-preview',json=req).status_code==409
+    response=c.post(root+'/2/model-run',json=req)
+    assert response.status_code==201,response.text
+    assert response.json()['result']['planning_context']['revision']==2
+    absorption=c.post(f'/api/v1/research/oral-absorption/{wid}/2',json={'synthetic':True,'variant':0})
+    assert absorption.status_code==200,absorption.text
+    assert absorption.json()['context']['revision']==2
+    assert c.get(workspace).json()==before
+
+
+def test_model_rechecks_exact_rule_identities_even_without_conflicts(setup,monkeypatch):
+    from turtlewatch import planning,knowledge
+    c,path,record,sid=setup
+    original=planning.model_run
+    def concurrent(*args,**kwargs):
+        result=original(*args,**kwargs)
+        # Artificial active catalogue change with unchanged display version.
+        # Existing immutable source/fact records remain untouched.
+        monkeypatch.setattr(knowledge,'RULE_IDS',knowledge.RULE_IDS_V5)
+        return result
+    monkeypatch.setattr(planning,'model_run',concurrent)
+    response=c.post(url(sid,'model-run'),json=body(event(),confirm_chemical_assumptions=True,duration=24))
+    assert response.status_code==409,response.text
+    with connection(path) as db:
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0
+
+# One recurring schedule implementation for medication inventory and the
+# explicit synthetic plan. No writes or automatic therapeutic changes.
+def registry_plan(**updates):
+    return {'synthetic':True,'state':'simulated','parts':[{'product_id':'henning50','half_units':1}],
+            'start':'2026-12-14','end':'2026-12-20','times':['08:00'],
+            'weekdays':list(range(7)),'interval_days':1}|updates
+
+
+def project_registry(c,sid,**updates):
+    return c.post(url(sid,'project-medication-plans'),json={'synthetic':True,'start':'2026-12-14','days':7,'timezone':'Europe/Berlin'}|updates)
+
+
+def test_registry_projection_recurrence_source_and_read_only(setup):
+    c,path,record,sid=setup
+    original=registry_plan(state='planned',parts=[{'product_id':'henning50','half_units':1},{'product_id':'thybon20','half_units':2}],
+                           start='2026-12-08',end='2026-12-16',weekdays=[0,2,4],times=['08:00','12:00'],interval_days=2)
+    source=c.post(f'/api/v1/medications/records/{record}/plans',json=original)
+    assert source.status_code==201,source.text
+    sim=c.post('/api/v1/health/simulations',json={'synthetic':True,'label':'TEST-projection','baseline_id':record}).json()['id']
+    registry=f'/api/v1/medications/simulations/{sim}'
+    before=c.get(registry).json();base_before=c.get(f'/api/v1/medications/records/{record}').json()
+    r=project_registry(c,sim);assert r.status_code==200,r.text
+    p=r.json();assert not p['stored'] and not p['clinical_ready'] and not p['forecast_ready']
+    # From Tue 8 Dec, Mon 14 and Wed 16 are offsets 6/8; Fri 18
+    # is after the phase. Two times and two products on each day.
+    assert len(p['events'])==8 and all(e['locked'] for e in p['events'])
+    assert {e['at'] for e in p['events']}=={f'2026-12-{day}T{h}:00:00+01:00' for day in (14,16) for h in ('08','12')}
+    assert len({e['event_id'] for e in p['events']})==8
+    assert {o['snapshot_plan_id'] for o in p['origins']}=={source.json()['id']}
+    assert {o['source_plan_id'] for o in p['origins']}=={before['plans'][0]['id']}
+    assert p['screening']['consumption_half_units']=={'henning50':4,'thybon20':8}
+    demand=c.get(registry+'/projection?start=2026-12-14&days=7').json()['demand_half_units']
+    assert demand==p['screening']['consumption_half_units']
+    assert project_registry(c,sim).json()==p
+    assert c.get(registry).json()==before
+    assert c.get(f'/api/v1/medications/records/{record}').json()==base_before
+    assert c.get(url(sim,'history')).json()==[]
+
+
+def test_registry_projection_only_active_source_revisions(setup):
+    c,path,record,sid=setup
+    registry=f'/api/v1/medications/simulations/{sid}/plans'
+    old=c.post(registry,json=registry_plan()).json()
+    first=project_registry(c,sid).json()
+    new=c.post(registry,json=registry_plan(supersedes=old['id'],times=['09:00'],parts=[{'product_id':'henning100','half_units':1}]))
+    assert new.status_code==201,new.text
+    second=project_registry(c,sid).json()
+    assert len(first['events'])==len(second['events'])==7
+    assert {e['product_id'] for e in second['events']}=={'henning100'}
+    assert {o['source_plan_id'] for o in second['origins']}=={new.json()['id']}
+    assert not ({e['event_id'] for e in first['events']}&{e['event_id'] for e in second['events']})
+    assert c.get(url(sid,'history')).json()==[]
+
+
+@pytest.mark.parametrize('day',['2026-03-29','2026-10-25'])
+def test_registry_projection_refuses_ambiguous_or_missing_dst_time(setup,day):
+    c,path,record,sid=setup
+    r=c.post(f'/api/v1/medications/simulations/{sid}/plans',json=registry_plan(start=day,end=day,times=['02:30']))
+    assert r.status_code==201,r.text
+    result=project_registry(c,sid,start=day,days=1)
+    assert result.status_code==422 and 'ausdrücklich festlegen' in result.text
+    assert c.get(url(sid,'history')).json()==[]
+
+
+def test_registry_projection_crosses_dst_with_real_offsets(setup):
+    c,path,record,sid=setup
+    assert c.post(f'/api/v1/medications/simulations/{sid}/plans',json=registry_plan(start='2026-03-28',end='2026-03-30')).status_code==201
+    p=project_registry(c,sid,start='2026-03-28',days=3).json()
+    assert [e['at'] for e in p['events']]==['2026-03-28T08:00:00+01:00','2026-03-29T08:00:00+02:00','2026-03-30T08:00:00+02:00']
+    assert p['screening']['events'][1]['utc']=='2026-03-29T06:00:00+00:00'
+
+
+def test_registry_projection_empty_invalid_scope_and_limit(setup):
+    c,path,record,sid=setup
+    p=project_registry(c,sid).json();assert p['events']==[] and p['screening'] is None
+    assert project_registry(c,record).status_code==404
+    for bad in ({'synthetic':False},{'days':0},{'days':29},{'timezone':'unknown'},{'start':'9999-12-31','days':7}):
+        assert project_registry(c,sid,**bad).status_code==422
+    r=c.post(f'/api/v1/medications/simulations/{sid}/plans',json=registry_plan(end='2027-01-10',times=[f'{h:02d}:00' for h in range(12)]))
+    assert r.status_code==201,r.text
+    assert project_registry(c,sid,days=28).status_code==422
+
+
+def test_registry_projection_integrates_optimizer_and_saved_model(setup):
+    c,path,record,sid=setup
+    assert c.post(f'/api/v1/medications/simulations/{sid}/plans',json=registry_plan()).status_code==201
+    imported=project_registry(c,sid).json()['events']
+    search=multi_body();search['events']=imported
+    # The existing T4 events cannot be silently doubled by the optimizer.
+    assert c.post(url(sid,'multi-variants'),json=search).status_code==422
+    search['optimizers']=[search['optimizers'][1]]
+    wid,root=preview_workspace(c,record,sid,search)
+    saved=c.get(f'/api/v1/simulator/workspaces/{wid}').json()['current']['payload']['planning']
+    assert saved['search']['events']==imported
+    variant=saved['result']['variants'][saved['selected']]
+    assert {e['event_id'] for e in variant['events'] if e['ingredient']=='t4'}=={e['event_id'] for e in imported}
+    assert all(e['locked'] for e in variant['events'] if e['ingredient']=='t4')
+    assert variant['nominal_totals_ug']=={'t4':'175.0','t3':'70.0'}
+    result=c.post(root+'/2/model-preview',json={'synthetic':True,'confirm_chemical_assumptions':True})
+    assert result.status_code==200,result.text
+    assert result.json()['result']['inputs_free_hormone_umol']==pytest.approx({'t4':175/798.85,'t3':70/687.43})
+    assert not result.json()['result']['clinical_ready']
+    with connection(path) as db:
+        assert db.execute('SELECT count(*) FROM research_run').fetchone()[0]==0

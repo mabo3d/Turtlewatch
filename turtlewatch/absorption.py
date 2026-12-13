@@ -61,23 +61,34 @@ def router(path):
     @r.post('/oral-absorption/{sid}/{rev}')
     def plan(sid:str,rev:int,body:PlanRequest):
         if not body.synthetic:raise HTTPException(422,'Nur künstliche Daten')
+        # Read one consistent snapshot, but do not lock the database while
+        # constructing the numerical time series. Use the same safety gate as
+        # systemic PK, then recheck prerequisites before returning results.
         with connection(path) as db:
+            db.execute('BEGIN')
             workspace(db,sid); p=revision(db,sid,rev)['payload']
+            inputs=None
             if p.get('planning') is not None:
                 # Local import avoids a module cycle: planning uses OralEvent.
-                from turtlewatch.planning import selected_plan, check_model_variant
-                planning,v=selected_plan(db,sid,rev)
-                if body.variant!=planning['selected']:
+                from turtlewatch.planning import selected_model_inputs, verify_selected_model_inputs
+                inputs=selected_model_inputs(db,sid,rev)
+                if body.variant!=inputs.variant:
                     raise HTTPException(422,'Nur ausgewählte Planungsvariante verwendbar')
-                plan,checked=check_model_variant(db,planning,v)
-                rows=checked['events']
-                start=datetime.fromisoformat(rows[0]['utc'])
-                if len(rows)>100 or any(r['ingredient'] not in RATES for r in rows):
-                    raise HTTPException(422,'Plan außerhalb des Modellumfangs')
-                events=[Event(hour=(datetime.fromisoformat(r['utc'])-start).total_seconds()/3600,amount=float(Fraction(r['nominal_ug'])),ingredient=r['ingredient']) for r in rows]
-                duration=max(168.,math.ceil(events[-1].hour+24.))
-                if duration>336: raise HTTPException(422,'Plan außerhalb des Modellzeitraums')
-                return calculate(Request(synthetic=True,duration=duration,events=events))|{'context':{'workspace_id':sid,'revision':rev,'variant':body.variant,'start_utc':start.isoformat(),'timezone':plan.timezone,'saved_rule_version':v['rule_version'],'rule_version':checked['rule_version'],'timing':'Explizite künstliche Einnahmezeitpunkte; keine Einnahmeempfehlung'}}
+        if inputs is not None:
+            plan=inputs.screened.plan
+            checked=inputs.screened.checked
+            rows=checked['events']
+            start=datetime.fromisoformat(rows[0]['utc'])
+            if len(rows)>100 or any(r['ingredient'] not in RATES for r in rows):
+                raise HTTPException(422,'Plan außerhalb des Modellumfangs')
+            events=[Event(hour=(datetime.fromisoformat(r['utc'])-start).total_seconds()/3600,amount=float(Fraction(r['nominal_ug'])),ingredient=r['ingredient']) for r in rows]
+            duration=max(168.,math.ceil(events[-1].hour+24.))
+            if duration>336: raise HTTPException(422,'Plan außerhalb des Modellzeitraums')
+            result=calculate(Request(synthetic=True,duration=duration,events=events))|{'context':{'workspace_id':sid,'revision':rev,'variant':body.variant,'start_utc':start.isoformat(),'timezone':plan.timezone,'saved_rule_version':inputs.saved_rule_version,'rule_version':checked['rule_version'],'timing':'Explizite künstliche Einnahmezeitpunkte; keine Einnahmeempfehlung'}}
+            with connection(path) as db:
+                db.execute('BEGIN')
+                verify_selected_model_inputs(db,sid,rev,inputs)
+            return result
         opt=p.get('optimizer') or {};result=p.get('result') or {}; variants=result.get('variants',[])
         if body.variant>=len(variants) or opt.get('ingredient_id') not in RATES or result.get('hypothetical'):
             raise HTTPException(422,'Keine passende bestätigte mathematische Variante')

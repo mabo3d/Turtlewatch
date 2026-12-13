@@ -2,7 +2,7 @@ import {rebasePlanningDraft,equalDraft,historicalBase,renderDraftConflicts,index
 import {currentLanguage,variantLine} from './language.js';
 import {observeModelDependencies,modelContextCurrent} from './model_dependencies.js';
 import {draftBackup as defaultDraftBackup,backupStatus,afterMutation} from './draft_backup.js';
-import {revisionDecision,scenarioRevisions,scenarioContextGuard,scenarioDrafts,draftNotice,medicationProjection,compatiblePlanningRequest,variantEventProjection,editDraftEvent,timeVariantProjection,prepareDraftTransfer,draftTransferComparison,newPlanningEventId} from './scenario_sync.js';
+import {revisionDecision,scenarioRevisions,scenarioContextGuard,scenarioDrafts,draftNotice,medicationProjection,compatiblePlanningRequest,variantEventProjection,editDraftEvent,timeVariantProjection,prepareDraftTransfer,draftTransferComparison,newPlanningEventId,mergeProjectedMedicationEvents} from './scenario_sync.js';
 import {renderCalendar,weekRows,modelCalendarTime,scheduleInput,variantSummary,variantExplanation,renderVariantComparison,reviewExplanation,reviewComparison,reviewFindingEvents,reviewPreflightLines,conflictPresentation,searchSummary,renderScreening} from './planning_calendar.js';
 import {options} from './controls.js';
 import {sharedCursor,cursorNotice} from './cursor.js';
@@ -134,6 +134,19 @@ export function planningUI(api,draftBackup=defaultDraftBackup){
  async function run(fn){if(busy)return;if(scenarioContextGuard.transitioning()){$('pl-result').textContent='Szenariowechsel läuft – anschließend erneut öffnen.';return;}busy=true;const controls=[...$('planning').querySelectorAll('button,input,select,textarea')].map(e=>[e,e.disabled]);controls.forEach(([e])=>e.disabled=true);try{await fn();}catch(e){$('pl-result').textContent=e.message;}finally{busy=false;controls.forEach(([e,was])=>e.disabled=was);patternMode();renderSimulatorDraft();}}
  $('pl-kind').onchange=()=>{$('pl-product-box').hidden=$('pl-kind').value!=='medication';};
  $('pl-add').onclick=()=>{const kind=$('pl-kind').value;const e={event_id:newPlanningEventId(),kind,at:$('pl-at').value,locked:!$('pl-unlock').checked};if(kind==='medication'){e.product_id=$('pl-product').value;e.half_units=Number($('pl-parts').value);}events.push(e);render();autoSearch();};
+ $('pl-import-medication-plans').onclick=()=>run(async()=>{
+  const scope=$('pl-scope').value,start=$('pl-monday').value,timezone=$('pl-zone').value,token=workspaceToken,initial=structuredClone(events);
+  if(!scope||!start)throw Error('Testbereich und Wochenbeginn auswählen.');
+  if(workspaceMedicationLocked)throw Error('Medikation im Szenario gesperrt.');
+  if(token&&scenarioRevisions.revision(token.id)!==token.revision)throw Error('Neuere Szenariorevision – zuerst abgleichen.');
+  if(previewGenerated.size)throw Error('Berechnete Variante zuerst bewusst verwerfen; bestehende Ereignisse werden nicht überschrieben.');
+  const r=await api(base()+'/project-medication-plans',{synthetic:true,start,days:7,timezone});
+  if(scope!==$('pl-scope').value||start!==$('pl-monday').value||timezone!==$('pl-zone').value||token!==workspaceToken||!equalDraft(initial,events)||(token&&scenarioRevisions.revision(token.id)!==token.revision)||workspaceMedicationLocked||previewGenerated.size)throw Error('Planung während Import geändert – Entwurf unverändert.');
+  if(r.stored!==false||r.synthetic!==true||r.clinical_ready!==false||r.forecast_ready!==false||r.scope_id!==scope||r.start!==start||r.days!==7||r.timezone!==timezone)throw Error('Abweichender Testplan-Kontext.');
+  const merged=mergeProjectedMedicationEvents(events,r.events,{start,days:7,catalog});
+  if(merged.added){events=merged.events;render();autoSearch();}else autoCheck();
+  $('pl-result').textContent=`${merged.added} Testplanereignisse übernommen; bisherige Ereignisse und Serverrevision unverändert. Konflikte werden erneut geprüft.`;
+ });
  $('pl-check').onclick=()=>run(async()=>{const g=++checkSeq,url=base();clearTimeout(checkTimer);clearScreening();$('pl-auto-status').textContent='';const r=await api(url+'/evaluate',body());if(g!==checkSeq||url!==base())return;showScreening(r);renderCalendar($('pl-calendar'),events,r.conflicts);$('pl-result').textContent=JSON.stringify(r,null,2);});
  $('pl-save').onclick=()=>run(async()=>{const scope=$('pl-scope').value,g=optSeq;const result=await api(base()+'/save',body());if(scope!==$('pl-scope').value||g!==optSeq)return;plan_id=result.plan_id;revision=result.revision;if(!workspaceToken&&!$('pl-target').value&&!$('pl-second-target').value&&!$('pl-monday').value&&!$('pl-schedules').value)setPlanningDirty(false);clearReview();setStandaloneReview(scope,result);$('pl-result').textContent=JSON.stringify(result,null,2);});
  $('pl-history').onclick=()=>run(async()=>{const scope=$('pl-scope').value,rows=await api(base()+'/history');if(scope!==$('pl-scope').value)return;const root=$('pl-versions');root.replaceChildren();for(const r of rows){const b=document.createElement('button');b.textContent=`Revision ${r.revision} · ${r.created_at}`;b.onclick=()=>{if(scope!==$('pl-scope').value)return;previewGenerated.clear();events=r.payload.events; $('pl-zone').value=r.payload.timezone;plan_id=r.plan_id;revision=Math.max(...rows.filter(x=>x.plan_id===plan_id).map(x=>x.revision));render();if(r.revision===revision)setStandaloneReview(scope,r);else if(r.result?.planning_review)$('pl-result').textContent='Historische Test-Bewertung (nicht auf aktuellen Entwurf übertragen): '+reviewExplanation(r.result.planning_review,currentLanguage());};root.append(b);}});

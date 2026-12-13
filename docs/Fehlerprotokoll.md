@@ -299,3 +299,9 @@ Vorher konnte restore() bereits vor der fachlichen Entwurfsvalidierung Schreib-/
 - Beide unterstützten szenariogebundenen Modellkopplungen verwenden gemeinsame Prüfbedingungen: historische und aktuelle Befunde, exakte nominale Einzelereignisse und Vorratsbedingungen. Ungeklärte Befunde bleiben blockierend. Keine Änderung physiologischer Gleichungen, chemischer Faktoren oder lokaler Entwurfsspeicherung.
 - Katalog AP11-research-6: 58 aktive Regeln, 81 aktuelle Fakten, 84 Faktenrevisionen, 22 Quellenrevisionen. 27 qualitative Regeln ergänzt; drei direkt gelesene Herstellerinformationen (siehe Quellen_AP11_dev33.md). Schema V7 unverändert; historische Revisionen erhalten.
 - Technische Tests: 300/301 Python, 107/107 JavaScript, 4/4 Struktur bestanden; ein aufwendiger Kalibrierungstest (test_noisy_and_persistence) nicht erneut ausgeführt, nach früheren Zeitüberschreitungen offen. Browser-/Mobil-/ARM-Abnahme und medizinische Validierung offen. Kein finales Release. Suchraum weiterhin begrenzt (max. zwei Wirkstoffe, 8/128 Muster, 3/6 Mengenvarianten, 4096 Vollprüfungen). Keine globale Optimalitätsgarantie. Ausschließlich künstliche Daten, medizinische Freigabesperren aktiv.
+
+## dev.34
+- Modellantwort konnte zuvor bei während des Laufs geänderten Vorräten/Regeln veralten: konsistente Eingangsprüfung vor/nach Lauf integriert; gezielte Tests bestanden.
+- Bisher getrennte Medikationspläne: nichtpersistente kalenderbasierte Projektion integriert; gezielte Tests bestanden.
+- Werkzeugzeitlimit beim Regressionstest: vollständige pytest-Ausgabe der 96er- und 38er-Gruppe vorhanden; zweite 38er-Gruppe unvollständig. Kein vollständiger Python-Abnahmenachweis.
+- Bekannte administrative Browserblockade, Geräteprüfung und rechenintensiver Kalibrierungstest bleiben offen.
