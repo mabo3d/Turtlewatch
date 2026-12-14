@@ -15,6 +15,7 @@ import {options,numericControl} from './controls.js';
 import {exists as privateVaultExists,save as savePrivateVault,unlock as unlockPrivateVault,exportEncrypted as exportPrivateVault,importEncrypted as importPrivateVault,clear as clearPrivateVault} from './secure_store.js';
 import {simulatePrivate} from './private_simulator.js';
 import {analyzePersonalZone} from './personal_zone.js';
+import {initWidgetLayout} from './widget_layout.js';
 const store=createStore(),$=id=>document.getElementById(id);
 let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null,privateSessionSave=null,privateSimulatorRestore=()=>{},privateJournalRestore=()=>{},privateZoneRefresh=()=>{};
 const chosen={records:'',simulations:''};
@@ -41,6 +42,7 @@ systemicUI(api);
 calibrationUI(api);
 $('shared-clock').onchange=()=>sharedCursor.setEnabled($('shared-clock').checked);
 observeModelDependencies(()=>sharedCursor.reset());
+initWidgetLayout();
 function navigate(p){generation++;page=p;$('lab-prev').value='';if(p==='planning')loadPlanning();if(p==='medications')loadMedication();if(p==='optimizer')loadOptimizer();if(p==='knowledge')loadKnowledge();if(p==='sandbox')loadSimulator();for(const e of document.querySelectorAll('.page'))e.hidden=e.id!==(isHealth()?'health':p);for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}document.dispatchEvent(new CustomEvent('tw-navigation',{detail:p}));if(!navigator.onLine&&!['overview','settings','sandbox'].includes(p))message('Offline: dieses Modul benötigt die Server-Testdaten und ist vorübergehend nicht verfügbar.');if(isHealth()){ $('health-title').textContent=p==='records'?'Test-Gesundheitsakte · Ausgangsdaten':'Test-Simulation · getrennte Kopie';$('baseline-box').hidden=p!=='simulations';$('events').replaceChildren();$('scope-info').textContent='';options($('scope'),[]);if(navigator.onLine)refresh();}}
 function organizeNavigation(){const nav=document.querySelector('nav[aria-label="Hauptnavigation"]');if(!nav||nav.dataset.organized)return;const groups=[['Start',['overview']],['Gesundheit & Simulator',['records','sandbox','simulations']],['Medikation & Planung',['medications','optimizer','planning']],['Wissen & Forschung',['knowledge','research']],['Einstellungen & Werkzeuge',['settings','controls']]],buttons=new Map([...nav.querySelectorAll(':scope > button')].map(button=>[button.dataset.page,button]));nav.replaceChildren();for(const [title,pages] of groups){const group=document.createElement('details');group.className='nav-group';if(title==='Start')group.open=true;const summary=document.createElement('summary');summary.textContent=title;group.append(summary,...pages.map(page=>buttons.get(page)).filter(Boolean));nav.append(group);}nav.dataset.organized='true';}
 organizeNavigation();
