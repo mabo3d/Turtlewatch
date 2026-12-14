@@ -2,6 +2,8 @@
 
 Turtlewatch ist ein Simulator und keine Diagnose-, Therapie- oder Dosierungssoftware. Die derzeitigen medizinischen Module arbeiten ausschließlich mit künstlichen Testdaten. Ein Optimierungsergebnis darf niemals als Einnahmeempfehlung ausgegeben werden.
 
+Der aktuelle Entwicklungsmeilenstein ist der eigenständige App-Betrieb ohne Raspberry Pi. RPi-Installation und Tests mit einem zweiten iPad sind zurückgestellt und keine Voraussetzung für die nächste lokale App-Abnahme.
+
 Jedes Gerät besitzt einen eigenen verschlüsselten Gerätespeicher. Es gibt keine automatische Synchronisierung, keine Telemetrie und keine Übertragung personenbezogener Daten an andere Geräte, den Raspberry Pi oder GitHub. Der Export/Import wird ausdrücklich ausgelöst und verwendet eine versionierte JSON-Hülle mit weiterhin AES-GCM-verschlüsseltem Inhalt. Ein Import ersetzt den lokalen Tresor erst nach erfolgreicher Passwort- und Integritätsprüfung; die Exportdatei enthält keine lesbaren Klartextdaten.
 
 Beim ersten Start öffnet sich ein Setup. Felder sind leer und enthalten nur graue Beispiel-Platzhalter. Der private Datensatz wird mit AES-GCM verschlüsselt; der Schlüssel wird aus dem Gerätepasswort per PBKDF2-SHA-256 abgeleitet. Falsche Passwörter werden abgewiesen. Das Passwort selbst wird nicht gespeichert.

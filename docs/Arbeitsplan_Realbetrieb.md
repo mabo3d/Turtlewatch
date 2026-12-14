@@ -4,6 +4,10 @@
 
 Turtlewatch hat zwei strikt getrennte Datenpfade: künstliche Forschungsdaten über Server/API/SQLite und private Gerätedaten im verschlüsselten Browser-Tresor. Private Daten werden nicht an Test-API, Raspberry Pi, GitHub oder andere Geräte übertragen.
 
+## Aktueller Meilenstein: eigenständige App ohne RPi
+
+Die Entwicklung konzentriert sich zunächst ausschließlich auf den Betrieb der App auf dem aktuellen Gerät. Raspberry-Pi-Installation, RPi-Netzwerkbetrieb und Tests mit einem zweiten iPad sind bis zu einem späteren Meilenstein zurückgestellt. Der RPi-Pfad bleibt dokumentiert, wird aber in dieser Phase weder als Voraussetzung noch als Abnahmekriterium verwendet.
+
 Der private Gerätemodus berechnet nur eine nominale Wirkstoff-Exposition. `clinical_ready=false` und `forecast=null` bleiben unveränderlich. Die Server-Sperre gegen `synthetic=false` bleibt deshalb bestehen.
 
 ## Erledigt
@@ -21,9 +25,9 @@ Der private Gerätemodus berechnet nur eine nominale Wirkstoff-Exposition. `clin
 
 - Verschlüsselten Export/Import des privaten Tresors mit Versionsformat und AES-GCM-Integritätsprüfung ergänzt. Die Importdatei wird vor dem Ersetzen des lokalen Tresors mit dem Passwort entschlüsselt geprüft.
 - Private Simulatorparameter, Benutzerfaktoren und ein verschlüsseltes Journal für Laborwerte, Medikamente, Symptome sowie Lebensmittel/Aktivitäten werden ausschließlich im Tresor gespeichert; eine Spiegelung in SQLite findet nicht statt. Fachliche Validierung und strukturierte Einheitenprüfung der privaten Einträge bleiben offen.
-- Offline-UI-Abnahme auf iPadOS in Hoch-/Querformat und Flugmodus durchführen.
+- Offline-UI-Abnahme auf dem aktuellen Gerät in Hoch-/Querformat und Flugmodus durchführen.
 - Service-Worker-Update mit signierten Releases und Wiederherstellung bei fehlgeschlagenem Update testen.
-- RPi-Installation auf echter ARM-Hardware mit unprivilegiertem Dienstkonto abnehmen.
+- **Zurückgestellt:** RPi-Installation auf echter ARM-Hardware mit unprivilegiertem Dienstkonto abnehmen.
 
 ## Voraussetzungen für medizinisch relevante Funktionen
 
