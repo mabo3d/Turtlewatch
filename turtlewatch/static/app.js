@@ -108,6 +108,17 @@ function addPrivateJournal(){
   privateJournalRestore();
 }
 
+function addPrivateDailyCheckin(){
+  const root=$('sandbox');if(!root||$('private-checkin-card'))return;
+  const card=document.createElement('details');card.id='private-checkin-card';card.open=true;
+  card.innerHTML='<summary>Heute kurz dokumentieren</summary><p>Wenige einfache Angaben reichen. Sie werden als persönliche Beobachtung gespeichert und nicht automatisch medizinisch bewertet.</p><div class="private-checkin-grid"><label>Emotion<select id="checkin-emotion"><option value="stabil">Stabil</option><option value="ruhig">Ruhig</option><option value="angespannt">Angespannt</option><option value="ängstlich">Ängstlich</option><option value="niedergeschlagen">Niedergeschlagen</option><option value="gereizt">Gereizt</option></select></label><label>Energie<select id="checkin-energy"><option value="sehr_gut">Sehr gut</option><option value="gut">Gut</option><option value="mittel">Mittel</option><option value="niedrig">Niedrig</option><option value="sehr_niedrig">Sehr niedrig</option></select></label><label>Schlaf<select id="checkin-sleep"><option value="erholsam">Erholsam</option><option value="okay">In Ordnung</option><option value="unruhig">Unruhig</option><option value="schlecht">Schlecht</option><option value="kaum">Kaum geschlafen</option></select></label><label>Stress<select id="checkin-stress"><option value="niedrig">Niedrig</option><option value="mittel">Mittel</option><option value="hoch">Hoch</option><option value="sehr_hoch">Sehr hoch</option></select></label><label>Beschwerden<select id="checkin-symptoms"><option value="keine">Keine</option><option value="leicht">Leicht</option><option value="mittel">Mittel</option><option value="stark">Stark</option></select></label><label>Zeitpunkt<input id="checkin-date" type="datetime-local"></label></div><label>Kurze Notiz (optional)<input id="checkin-note" maxlength="240" placeholder="z. B. ungewöhnlich müde am Vormittag"></label><button id="checkin-save" type="button">Tagescheck speichern</button><h3>Schnellaktionen</h3><div id="checkin-quick"><button type="button" data-quick="Medikament genommen">💊 Medikament genommen</button><button type="button" data-quick="Medikament verspätet genommen">⏱️ Verspätet genommen</button><button type="button" data-quick="Einnahme vergessen">⚠️ Einnahme vergessen</button><button type="button" data-quick="Kaffee oder Calcium/Eisen zeitnah">☕ Kaffee / Mineralstoff</button><button type="button" data-quick="Schlechter Schlaf">🌙 Schlechter Schlaf</button><button type="button" data-quick="Stress oder besondere Belastung">🧠 Stress / Belastung</button><button type="button" data-quick="Sport oder ungewöhnliche Aktivität">🚶 Aktivität</button><button type="button" data-quick="Infekt oder Magen-Darm-Beschwerden">🩺 Infekt / Magen-Darm</button></div><p id="checkin-status" role="status"></p>';
+  root.append(card);
+  $('checkin-date').value=new Date(new Date().getTime()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  async function append(entry){if(!privateSession||!privateSessionSave)throw Error('Privaten Gerätespeicher zuerst entsperren.');const next=[...(privateSession.journal||[]),{id:crypto.randomUUID(),...entry}];privateSession={...privateSession,journal:next};await privateSessionSave(privateSession);privateJournalRestore();}
+  $('checkin-save').onclick=async()=>{try{const summary=`Emotion: ${$('checkin-emotion').value}; Energie: ${$('checkin-energy').value}; Schlaf: ${$('checkin-sleep').value}; Stress: ${$('checkin-stress').value}; Beschwerden: ${$('checkin-symptoms').value}${$('checkin-note').value.trim()?'; Notiz: '+$('checkin-note').value.trim():''}`;await append({type:'daily_checkin',label:'Tagescheck',value:summary,unit:'Beobachtung',at:new Date($('checkin-date').value).toISOString()});$('checkin-note').value='';$('checkin-status').textContent='Tagescheck verschlüsselt gespeichert.';}catch(e){$('checkin-status').textContent=e.message;}};
+  for(const button of $('checkin-quick').querySelectorAll('[data-quick]'))button.onclick=async()=>{try{await append({type:'factor',label:button.dataset.quick,value:'Schnellaktion',unit:'Alltagsereignis',at:new Date().toISOString()});$('checkin-status').textContent=`Gespeichert: ${button.dataset.quick}`;}catch(e){$('checkin-status').textContent=e.message;}};
+}
+
 function showPrivateSetup(unlock){
   if($('private-setup-dialog')) $('private-setup-dialog').remove();
   const dialog=document.createElement('dialog'); dialog.id='private-setup-dialog';
@@ -137,6 +148,7 @@ async function checkForUpdate(){
 async function initPrivateDevice(){
   addPrivateSimulator();
   addPrivateJournal();
+  addPrivateDailyCheckin();
   addPrivateDeviceControls();
   try { if(await privateVaultExists()) showPrivateSetup(true); else showPrivateSetup(false); }
   catch(error) { message(error.message); }
