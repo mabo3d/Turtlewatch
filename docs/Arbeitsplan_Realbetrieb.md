@@ -27,7 +27,7 @@ Der private Gerätemodus berechnet nur eine nominale Wirkstoff-Exposition. `clin
 - Private Simulatorparameter, Benutzerfaktoren und ein verschlüsseltes Journal für Laborwerte, Medikamente, Symptome sowie Lebensmittel/Aktivitäten werden ausschließlich im Tresor gespeichert; eine Spiegelung in SQLite findet nicht statt. Fachliche Validierung und strukturierte Einheitenprüfung der privaten Einträge bleiben offen.
 - Offline-UI-Abnahme auf dem aktuellen Gerät in Hoch-/Querformat und Flugmodus durchführen.
 - Service-Worker-Update mit signierten Releases und Wiederherstellung bei fehlgeschlagenem Update testen.
-- **Zurückgestellt:** RPi-Installation auf echter ARM-Hardware mit unprivilegiertem Dienstkonto abnehmen.
+- **Späterer RPi-Meilenstein:** Installation auf echter ARM-Hardware mit unprivilegiertem Dienstkonto, lokales HTTPS-Zertifikat für `turtlewatch.local`/`192.168.0.70` und iPad-PWA-Abnahme.
 
 ## Voraussetzungen für medizinisch relevante Funktionen
 
