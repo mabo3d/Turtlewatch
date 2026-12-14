@@ -1,5 +1,11 @@
-const CACHE = 'turtlewatch-shell-v1';
-const SHELL = ['/', '/static/index.html', '/static/style.css', '/static/app.js', '/static/secure_store.js', '/static/manifest.webmanifest'];
+const CACHE = 'turtlewatch-shell-v2';
+const SHELL = ['/', '/static/index.html', '/static/style.css', '/static/manifest.webmanifest',
+  '/static/app.js', '/static/absorption.js', '/static/calibration_extended.js', '/static/controls.js',
+  '/static/cursor.js', '/static/draft_backup.js', '/static/draft_merge.js', '/static/language.js',
+  '/static/medication.js', '/static/model_dependencies.js', '/static/optimizer.js', '/static/planning.js',
+  '/static/planning_calendar.js', '/static/private_simulator.js', '/static/scenario_sync.js',
+  '/static/secure_store.js', '/static/simthyr.js', '/static/simulator.js', '/static/state.js',
+  '/static/systemic.js', '/static/timeline.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -12,8 +18,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.pathname.startsWith('/api/')) return;
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+    if (!response.ok) return response;
     const copy = response.clone();
     caches.open(CACHE).then(cache => cache.put(request, copy));
     return response;
-  }).catch(() => caches.match('/static/index.html'))));
+  }).catch(() => {
+    if (request.destination === 'script' || request.destination === 'style' || request.destination === 'document') return caches.match(request).then(hit => hit || caches.match('/static/index.html'));
+    return caches.match(request);
+  })));
 });

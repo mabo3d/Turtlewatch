@@ -18,10 +18,13 @@ const store=createStore(),$=id=>document.getElementById(id);
 let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null,privateSessionSave=null,privateSimulatorRestore=()=>{},privateJournalRestore=()=>{};
 const chosen={records:'',simulations:''};
 const message=t=>$('message').textContent=t;
+function connectivity(){const offline=!navigator.onLine;document.body.dataset.connection=offline?'offline':'online';if(offline)message('Offline: Private Daten, Simulator und verschlüsseltes Journal bleiben verfügbar; Server-Testmodule sind pausiert.');}
+window.addEventListener('online',()=>{connectivity();message('Online: Server-Testmodule können wieder geladen werden.');});
+window.addEventListener('offline',connectivity);
 async function api(url,body){const res=await fetch('/api/v1/'+url,body===undefined?{}:{method:url==='settings'?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok){const b=await res.json().catch(()=>({}));throw Error(b.error?.message||b.detail||`HTTP ${res.status}`);}return res.json();}
 function settingsLock(v){busy=v;$('level').disabled=v||!store.get().settings;$('save').disabled=v||!store.get().settings;$('reload').disabled=v;}
 store.subscribe(s=>{if(s.settings){$('level').value=String(s.settings.language_level);commitLanguage(s.settings.language_level);renderLanguage(document);document.dispatchEvent(new CustomEvent('tw-language-level',{detail:s.settings.language_level}));}if(s.status){$('version').textContent='Version '+s.status.version;$('modules').replaceChildren(...s.status.modules.map(m=>{const e=document.createElement('div');e.className='module';e.textContent=m.name;const note=document.createElement('small');note.textContent=moduleNote(m.name);e.append(note);return e;}));}});
-async function load(){if(busy)return;settingsLock(true);try{const [settings,status]=await Promise.all([api('settings'),api('status')]);store.set({settings,status});message('Einstellungen geladen.');}catch(e){store.set({settings:null});message(e.message);}finally{settingsLock(false);}}
+async function load(){if(busy)return;settingsLock(true);try{const [settings,status]=await Promise.all([api('settings'),api('status')]);store.set({settings,status});message('Einstellungen geladen.');}catch(e){store.set({settings:null});message(navigator.onLine?e.message:'Offline: private App-Funktionen bleiben verfügbar; Serverdaten sind nicht geladen.');}finally{settingsLock(false);}}
 $('level').onchange=()=>{$('description').textContent=explanation('settings',Number($('level').value));};
 $('save').onclick=async()=>{if(busy)return;settingsLock(true);try{store.set({settings:await api('settings',{language_level:Number($('level').value),revision:store.get().settings.revision})});message('Einstellungen gespeichert.');}catch(e){message(e.message);}finally{settingsLock(false);}};$('reload').onclick=load;
 const isHealth=()=>['records','simulations'].includes(page);
@@ -37,7 +40,7 @@ systemicUI(api);
 calibrationUI(api);
 $('shared-clock').onchange=()=>sharedCursor.setEnabled($('shared-clock').checked);
 observeModelDependencies(()=>sharedCursor.reset());
-function navigate(p){generation++;page=p;$('lab-prev').value='';if(p==='planning')loadPlanning();if(p==='medications')loadMedication();if(p==='optimizer')loadOptimizer();if(p==='knowledge')loadKnowledge();if(p==='sandbox')loadSimulator();for(const e of document.querySelectorAll('.page'))e.hidden=e.id!==(isHealth()?'health':p);for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}if(isHealth()){ $('health-title').textContent=p==='records'?'Test-Gesundheitsakte · Ausgangsdaten':'Test-Simulation · getrennte Kopie';$('baseline-box').hidden=p!=='simulations';$('events').replaceChildren();$('scope-info').textContent='';options($('scope'),[]);refresh();}}
+function navigate(p){generation++;page=p;$('lab-prev').value='';if(p==='planning')loadPlanning();if(p==='medications')loadMedication();if(p==='optimizer')loadOptimizer();if(p==='knowledge')loadKnowledge();if(p==='sandbox')loadSimulator();for(const e of document.querySelectorAll('.page'))e.hidden=e.id!==(isHealth()?'health':p);for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}if(!navigator.onLine&&!['overview','settings','sandbox'].includes(p))message('Offline: dieses Modul benötigt die Server-Testdaten und ist vorübergehend nicht verfügbar.');if(isHealth()){ $('health-title').textContent=p==='records'?'Test-Gesundheitsakte · Ausgangsdaten':'Test-Simulation · getrennte Kopie';$('baseline-box').hidden=p!=='simulations';$('events').replaceChildren();$('scope-info').textContent='';options($('scope'),[]);if(navigator.onLine)refresh();}}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>navigate(b.dataset.page);
 function field(parent,name,value){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value??'Nicht hinterlegt';parent.append(dt,dd);}
 const quantity=q=>q?`${q.value} ${q.unit}`:'–';const bounds=r=>r?`${quantity(r.low)} bis ${quantity(r.high)}`:'Nicht hinterlegt';
@@ -140,4 +143,5 @@ async function initPrivateDevice(){
   if('serviceWorker' in navigator) navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
   if(localStorage.getItem('turtlewatch-update-on-start')==='1') checkForUpdate();
 }
+connectivity();
 initPrivateDevice();
