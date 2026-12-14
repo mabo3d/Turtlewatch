@@ -65,11 +65,13 @@ export function initWidgetLayout() {
     if (!saved) return;
     const width = Math.max(280, Math.min(number(saved.width, page.offsetWidth), window.innerWidth - 8));
     const height = Math.max(220, Math.min(number(saved.height, page.offsetHeight), window.innerHeight - 8));
+    page.style.width = `${width}px`;
+    page.style.height = `${height}px`;
+    // Apply the stored size before clamping the position. Otherwise the
+    // normal-flow height can push a valid saved top value upward.
     const position = clampPosition(page, number(saved.left, 8), number(saved.top, 8));
     page.style.left = `${position.left}px`;
     page.style.top = `${position.top}px`;
-    page.style.width = `${width}px`;
-    page.style.height = `${height}px`;
   }
 
   function clearWindowStyles(page) {
@@ -80,6 +82,10 @@ export function initWidgetLayout() {
   }
 
   function setEditing(next) {
+    // Read the geometry while the fixed widget styles are still applied.
+    // Clearing them first would measure the normal document-flow position
+    // and overwrite the user's saved arrangement.
+    if (!next && activePage) savePage(pageFor(activePage));
     editing = next;
     document.body.classList.toggle('widget-layout-editing', editing);
     toggle.setAttribute('aria-pressed', String(editing));
@@ -92,7 +98,6 @@ export function initWidgetLayout() {
       if (!editing) clearWindowStyles(page);
     }
     if (editing) restorePage(pageFor(activePage));
-    else if (activePage) savePage(pageFor(activePage));
   }
 
   function move(x, y) {
@@ -148,13 +153,14 @@ export function initWidgetLayout() {
   }
 
   function activate(id) {
+    if (editing && id && id !== activePage) savePage(pageFor(activePage));
     activePage = id || activePage;
     for (const page of pages) {
       page.classList.toggle('widget-window', editing && page.id === activePage);
       const grip = page.querySelector('.widget-window-grip');
       if (grip) grip.hidden = !(editing && page.id === activePage);
       if (editing && page.id === activePage) restorePage(page);
-      else if (!editing) clearWindowStyles(page);
+      else clearWindowStyles(page);
     }
   }
 
