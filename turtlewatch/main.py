@@ -10,7 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from turtlewatch.db import migrate, SCHEMA_VERSION, connection
 from turtlewatch.services.state import settings, update_settings, Conflict
 
-VERSION = '0.10.0-dev.41'
+VERSION = '0.10.0-dev.42'
 STATIC = Path(__file__).parent / 'static'
 MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
 
@@ -68,8 +68,8 @@ def create_app(db_path=None):
     def version():
         latest = os.environ.get('TURTLEWATCH_LATEST_VERSION', VERSION)
         return {'version':VERSION,'latest_version':latest,'update_available':latest != VERSION,
-                'update_url':os.environ.get('TURTLEWATCH_UPDATE_URL',''),'update_check_enabled_by_default':False,
-                'update_source':'manual-or-configured','data_policy':'local-device-only'}
+                'update_check_enabled_by_default':False,
+                'update_source':'same-origin-service-worker','data_policy':'local-device-only'}
     @app.get('/api/v1/status')
     def status(): return {'version':VERSION,'schema_version':SCHEMA_VERSION,'clinical_ready':False,'health_api':'synthetic_only','health_ui':'synthetic_demo','medication_ui':'synthetic_only','simulator_ui':'synthetic_revisioned','forecast_ready':False,'modules':[{'name':m,'status':'planned'} for m in MODULES]}
     @app.get('/api/v1/settings',response_model=SettingsResponse)

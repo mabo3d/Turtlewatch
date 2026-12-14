@@ -1,4 +1,11 @@
 # Änderungsprotokoll
+## V0.10.0-dev.42 – Technischer Abschlussabgleich
+- Verschlüsselter Speicher für Tablettenteiler-Bestände und Szenarien; keine Gesundheitsdatenpersistenz im Optimierer-localStorage.
+- Korrekte getrennte Übernahme von T3-/T4-Szenarien in den privaten Simulator.
+- Touch-taugliche Modulhilfe mit Funktionsbeschreibung, Tipp und Datenschutz-Hinweis für jedes Widget-Fenster.
+- Service-Worker-Cache aktualisiert, CI-Prüfung ergänzt, RPi-Release-Prüfsummen und Rollback vorbereitet.
+- Automatisierte Suite: 125 JavaScript-Tests, 328 Python-Tests und 4 Projektprüfungen bestanden. Praktische iPad-/RPi-/ARM-Abnahme bleibt ausstehend.
+
 ## V0.2.1 – 12.12.2026
 - Unveränderte V0.2-Grundlagen in lokalem Git archiviert.
 - Arbeitsstand, Anforderungszuordnung, ergänzende Aufgaben, Entscheidungen, Fehlerregister und Abnahmekatalog angelegt.

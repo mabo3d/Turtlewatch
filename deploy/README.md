@@ -6,6 +6,6 @@ Der Installationspfad ist `/home/Turtlewatch`, der Dienst lauscht auf `0.0.0.0:8
 sudo -E ./deploy/install-rpi.sh
 ```
 
-`update-rpi.sh` erwartet ein entpacktes, geprüftes Release. Es legt vor dem Austausch eine Sicherung an und lässt `/home/Turtlewatch/data` unangetastet. GitHub-Releases müssen vor dem Entpacken über eine SHA-256-Prüfsumme und künftig zusätzlich über eine Signatur geprüft werden.
+Für ein Release erzeugt `create-release-manifest.sh /pfad/zum/release` ein deterministisches `SHA256SUMS`-Manifest. `update-rpi.sh` akzeptiert ausschließlich Releases mit diesem Manifest, verifiziert jede Datei vor dem Austausch, erstellt eine Sicherung und führt bei einem fehlschlagenden Dienststart automatisch ein Rollback durch. `/home/Turtlewatch/data` bleibt unangetastet. Eine Signaturprüfung muss vor einem produktiven GitHub-Release zusätzlich mit dem festgelegten Organisationsschlüssel ergänzt werden.
 
 Anwendungshülle und private verschlüsselte Geräteeinstellungen bleiben lokal; API-Module, die noch den Forschungsserver verwenden, sind bei fehlendem Netzwerk nicht verfügbar und bleiben gekennzeichnet. Für den vorgesehenen Betrieb ohne eigenen PC stellt der Pi die App bereit; der private Tresor bleibt trotzdem auf dem jeweiligen iPad.

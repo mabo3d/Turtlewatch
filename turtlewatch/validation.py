@@ -2,20 +2,8 @@
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.stats import binomtest
-from turtlewatch.personalized_reference import run, REFERENCE, configuration, initial_state, rhs
 from turtlewatch.calibration import trajectory, outputs
 from turtlewatch.systemic import INITIAL
-
-
-def solver_audit():
-    rows=[]
-    for case, grid in REFERENCE.items():
-        for rtf in grid:
-            base=run(case,rtf)
-            if base['matches_rounding']: continue
-            tight=run(case,rtf,rtol=2e-11,atol=2e-13,max_step=.25)
-            rows.append(dict(case=case,rtf=rtf,reference=base['stored_notebook_endpoint'],baseline=base['computed_endpoint'],tight=tight['computed_endpoint'],tight_matches=tight['matches_rounding'],solver_shift_tsh=tight['computed_endpoint'][-1]-base['computed_endpoint'][-1],last_day_scaled_state_difference=tight['last_day_scaled_state_difference']))
-    return rows
 
 
 def coverage(seeds=range(109,117)):

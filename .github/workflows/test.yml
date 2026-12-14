@@ -1,0 +1,27 @@
+name: Turtlewatch checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run project checks
+        run: python tests/check_project.py
+      - name: Compile Python package
+        run: python -m compileall -q turtlewatch
+      - name: Run JavaScript tests
+        run: npm test
+      - name: Run Python tests
+        run: python -m pytest -q
