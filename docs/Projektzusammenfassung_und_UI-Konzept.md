@@ -16,6 +16,7 @@ Der Simulator darf keine optimale Dosis auswählen oder eine Therapieänderung e
 - privates Journal für Laborwerte, Medikamente, Symptome, Lebensmittel und Aktivitäten
 - einfacher Tagescheck mit Emotion, Energie, Schlaf, Stress und Beschwerden
 - Schnellaktionen für wiederkehrende Alltagseinträge
+- beobachteter persönlicher Wohlfühlbereich aus zeitnah verknüpften Laborwerten und Tageschecks
 - privater nominaler LT4-/LT3-Verlauf mit Einflussfaktoren
 - Offline-Service-Worker für die lokale Anwendungshülle
 - künstliche Servermodule für Gesundheitsakte, Medikamente, Planung und Forschungsmodelle
@@ -57,6 +58,8 @@ Die Stufe wirkt modulübergreifend, die vollständige Abdeckung aller Detailtext
 Mehrere zeitlich passende Blutwertsätze können als persönliche Kalibrierpunkte verwendet werden. Die App kann daraus eine beobachtete Verlaufskurve und eine unsichere Modellkurve ableiten. Bei unveränderter Dosis kann sie außerdem Veränderungspunkte erkennen und zeitnahe persönliche Ereignisse als mögliche Erklärungen anzeigen.
 
 Die Ausgabe lautet ausdrücklich „mögliche Erklärung“, nicht „nachgewiesene Ursache“. Mögliche Kandidaten werden nach zeitlicher Nähe, wissenschaftlicher Evidenz, persönlichem Wiederholungsmuster und Datenqualität sortiert.
+
+Der persönliche Wohlfühlbereich wird als beobachtete Zone berechnet: Laborwerte werden mit Tageschecks innerhalb eines kleinen Zeitfensters verbunden; gute Beobachtungen werden zusammengefasst und mit einer niedrigen, mittleren oder hohen Vertrauensstufe versehen. Die Zone ist niemals ein medizinischer Zielbereich. Bei zu wenigen oder zeitlich nicht passenden Einträgen bleibt die Auswertung nicht ausreichend bewertbar.
 
 ## Sicherheitsgrenzen
 

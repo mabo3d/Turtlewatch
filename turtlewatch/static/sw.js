@@ -4,7 +4,7 @@ const SHELL = ['/', '/static/index.html', '/static/style.css', '/static/manifest
   '/static/cursor.js', '/static/draft_backup.js', '/static/draft_merge.js', '/static/language.js',
   '/static/medication.js', '/static/model_dependencies.js', '/static/optimizer.js', '/static/planning.js',
   '/static/planning_calendar.js', '/static/private_simulator.js', '/static/scenario_sync.js',
-  '/static/secure_store.js', '/static/simthyr.js', '/static/simulator.js', '/static/state.js',
+  '/static/personal_zone.js', '/static/secure_store.js', '/static/simthyr.js', '/static/simulator.js', '/static/state.js',
   '/static/systemic.js', '/static/timeline.js'];
 
 self.addEventListener('install', event => {
