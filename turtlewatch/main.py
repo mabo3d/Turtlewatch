@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from turtlewatch.db import migrate, SCHEMA_VERSION
+from turtlewatch.db import migrate, SCHEMA_VERSION, connection
 from turtlewatch.services.state import settings, update_settings, Conflict
 
 VERSION = '0.10.0-dev.41'
@@ -22,6 +22,10 @@ class SettingsUpdate(BaseModel):
 class SettingsResponse(SettingsUpdate):
     pass
 
+class ResetRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    confirm: bool
+
 def create_app(db_path=None):
     path = Path(db_path or os.environ.get('TURTLEWATCH_DB', str(Path.home()/'.turtlewatch'/'turtlewatch.sqlite3')))
     @asynccontextmanager
@@ -29,7 +33,7 @@ def create_app(db_path=None):
         migrate(path)
         yield
     app = FastAPI(title='Turtlewatch', version=VERSION, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url='/api/v1/schema')
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1','[::1]','testserver'])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1','[::1]','192.168.0.70','testserver'])
     @app.middleware('http')
     async def protect(request: Request, call_next):
         # No cross-origin writes, no external scripts, no caching of application data.
@@ -58,12 +62,31 @@ def create_app(db_path=None):
         return JSONResponse({'error':{'code':'internal','message':'Interner Fehler'}},500)
     @app.get('/')
     def index(): return FileResponse(STATIC/'index.html')
+    @app.get('/manifest.webmanifest')
+    def manifest(): return FileResponse(STATIC/'manifest.webmanifest', media_type='application/manifest+json')
+    @app.get('/version.json')
+    def version():
+        latest = os.environ.get('TURTLEWATCH_LATEST_VERSION', VERSION)
+        return {'version':VERSION,'latest_version':latest,'update_available':latest != VERSION,
+                'update_url':os.environ.get('TURTLEWATCH_UPDATE_URL',''),'update_check_enabled_by_default':False,
+                'update_source':'manual-or-configured','data_policy':'local-device-only'}
     @app.get('/api/v1/status')
     def status(): return {'version':VERSION,'schema_version':SCHEMA_VERSION,'clinical_ready':False,'health_api':'synthetic_only','health_ui':'synthetic_demo','medication_ui':'synthetic_only','simulator_ui':'synthetic_revisioned','forecast_ready':False,'modules':[{'name':m,'status':'planned'} for m in MODULES]}
     @app.get('/api/v1/settings',response_model=SettingsResponse)
     def read_settings(): return settings(path)
     @app.put('/api/v1/settings',response_model=SettingsResponse)
     def write_settings(body: SettingsUpdate): return update_settings(path,body.language_level,body.revision)
+    @app.post('/api/v1/app/reset')
+    def reset_local_app(body: ResetRequest):
+        if body.confirm is not True:
+            return JSONResponse({'error':{'code':'confirmation_required','message':'Reset nicht bestätigt'}},400)
+        # Deliberately limited to locally generated records. Catalog and source
+        # evidence remain available after a reset.
+        with connection(path) as db:
+            for table in ('health_event','health_scope','med_entry','med_plan','planning_revision','research_run','sim_revision','sim_workspace'):
+                db.execute(f'DELETE FROM {table}')
+            db.execute('UPDATE settings SET language_level=2, revision=0 WHERE id=1')
+        return {'reset':True,'preserved':['ingredient','product','knowledge_fact','knowledge_model_assumption','knowledge_source']}
     from turtlewatch.health import router
     app.include_router(router(path))
     from turtlewatch.medication import router as medication_router

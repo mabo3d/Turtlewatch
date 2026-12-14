@@ -1,0 +1,11 @@
+{
+  "name": "Turtlewatch",
+  "short_name": "Turtlewatch",
+  "description": "Offlinefähiger Simulator mit ausschließlich künstlichen Testdaten",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#1769aa",
+  "lang": "de"
+}

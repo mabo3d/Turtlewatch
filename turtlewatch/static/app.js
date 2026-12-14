@@ -12,8 +12,10 @@ import {optimizerUI} from './optimizer.js';
 import {medicationUI} from './medication.js';
 import {createStore} from './state.js';
 import {options,numericControl} from './controls.js';
+import {exists as privateVaultExists,save as savePrivateVault,load as loadPrivateVault,clear as clearPrivateVault} from './secure_store.js';
+import {simulatePrivate} from './private_simulator.js';
 const store=createStore(),$=id=>document.getElementById(id);
-let busy=false,page='overview',generation=0,offset=0,entries=[];
+let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null;
 const chosen={records:'',simulations:''};
 const message=t=>$('message').textContent=t;
 async function api(url,body){const res=await fetch('/api/v1/'+url,body===undefined?{}:{method:url==='settings'?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok){const b=await res.json().catch(()=>({}));throw Error(b.error?.message||b.detail||`HTTP ${res.status}`);}return res.json();}
@@ -54,3 +56,68 @@ $('know-filter').onchange=loadKnowledge;
 numericControl($('demo'),{id:'demo-value',label:'Test-Stellgröße',min:0,max:10,step:.5,original:5,onChange:v=>{$('derived').textContent=`Abhängige Anzeige: ${v*2}`;}});renderLanguage(document);navigate('overview');load();
 
 $("research-fit").onclick=async()=>{try{const points=Array.from({length:7},(_,i)=>({hour:i,x:i,y:2*i+1+(i===2?1:0)}));$("research-result").textContent=JSON.stringify(await api("research/benchmark",{synthetic:true,train:points.slice(0,5),holdout:points.slice(5)}),null,2);}catch(e){$("research-result").textContent=e.message;}};
+
+function addPrivateDeviceControls(){
+  const settingsPage=$('settings');
+  if(!settingsPage || $('private-device-card')) return;
+  const card=document.createElement('div'); card.id='private-device-card'; card.className='private-card';
+  card.innerHTML='<h3>Privater Gerätespeicher</h3><p>Persönliche Angaben werden nur auf diesem Gerät verschlüsselt gespeichert. Es gibt keine automatische Synchronisierung oder Übertragung an andere Geräte.</p>'+
+    '<p id="private-status">Status wird geprüft …</p><label><input id="update-on-start" type="checkbox"> Beim Programmstart nach einer verfügbaren Version fragen</label><br>'+
+    '<button id="private-setup">Geräte-Setup öffnen</button> <button id="private-reset">App zurücksetzen</button> <button id="update-check">Nach Update suchen</button>';
+  settingsPage.append(card);
+  $('private-setup').onclick=()=>showPrivateSetup(false);
+  $('private-reset').onclick=async()=>{if(!confirm('Alle privaten Angaben, Einstellungen und lokalen Testdaten auf diesem Gerät löschen und das Setup neu starten?'))return;try{await api('app/reset',{confirm:true});}catch{}await clearPrivateVault();localStorage.clear();location.reload();};
+  $('update-check').onclick=checkForUpdate;
+  $('update-on-start').checked=localStorage.getItem('turtlewatch-update-on-start')==='1';
+  $('update-on-start').onchange=e=>localStorage.setItem('turtlewatch-update-on-start',e.target.checked?'1':'0');
+  privateVaultExists().then(v=>$('private-status').textContent=v?'Verschlüsselter Gerätespeicher eingerichtet.':'Noch nicht eingerichtet – das Setup startet automatisch.').catch(e=>$('private-status').textContent=e.message);
+}
+
+function addPrivateSimulator(){
+  const root=$('sandbox'); if(!root || $('private-simulator-card')) return;
+  const card=document.createElement('details'); card.id='private-simulator-card'; card.open=true;
+  card.innerHTML='<summary>Privater Gerätesimulator · lokal verschlüsselte Angaben</summary><p>Der Lauf ist erst nach dem Entsperren des privaten Gerätespeichers möglich. Medikamente, Lebensmittel und Aktivitäten werden als zeitabhängige Szenariofaktoren bewertet. Unbekannte Faktoren bleiben Kontext. Es werden keine TSH-, fT4- oder fT3-Werte und keine Dosisempfehlungen berechnet.</p><label>LT4-Menge je Einnahme (µg)<input id="private-t4" type="number" min="0" step="0.001" placeholder="z. B. 50"></label><label>LT3-Menge je Einnahme (µg)<input id="private-t3" type="number" min="0" step="0.001" placeholder="z. B. 5"></label><label>Intervall (Stunden)<input id="private-interval" type="number" min="1" max="720" value="24"></label><label>Zeitraum (Stunden)<input id="private-duration" type="number" min="1" max="8760" value="168"></label><h3>Benutzerdefinierte Einflüsse</h3><p>Beispiele: Calcium, Eisen, Kaffee, Soja, Biotin, PPI, Schlaf, Stress oder Sport. Die Bewertung ist ein Forschungs-/Testmodell.</p><div id="private-factors"></div><button id="private-add-factor" type="button">Einfluss hinzufügen</button><br><button id="private-run">Privaten Testlauf berechnen</button><output id="private-result" aria-live="polite"></output><svg id="private-chart" viewBox="0 0 640 220" width="100%" aria-label="Nominaler und kontextangepasster Verlauf"></svg>';
+  root.append(card);
+  const factors=$('private-factors');
+  function addFactor(){const row=document.createElement('fieldset');row.className='private-factor';row.innerHTML='<legend>Einfluss</legend><label>Art<select class="factor-type"><option value="medication">Medikament</option><option value="food">Lebensmittel</option><option value="activity">Aktivität</option><option value="other">Sonstiges</option></select></label><label>Name<input class="factor-name" maxlength="120" placeholder="z. B. Calcium"></label><label>Startzeit (h)<input class="factor-start" type="number" min="0" max="8760" value="0"></label><label>Dauer (h)<input class="factor-duration" type="number" min="0" max="8760" value="1"></label><label>Menge/Intensität<input class="factor-magnitude" type="number" min="0" max="100000" step="any" value="1"></label><label>Einheit<input class="factor-unit" maxlength="30" placeholder="z. B. mg oder Portion"></label><button type="button" class="factor-remove">Entfernen</button><output class="factor-rating"></output>';row.querySelector('.factor-remove').onclick=()=>row.remove();factors.append(row);}
+  $('private-add-factor').onclick=addFactor;addFactor();
+  function readFactors(){return [...factors.querySelectorAll('.private-factor')].map(row=>({type:row.querySelector('.factor-type').value,name:row.querySelector('.factor-name').value,startHour:row.querySelector('.factor-start').value,durationHours:row.querySelector('.factor-duration').value,magnitude:row.querySelector('.factor-magnitude').value,unit:row.querySelector('.factor-unit').value}));}
+  function draw(result){const svg=$('private-chart');svg.replaceChildren();if(!result.points.length)return;const max=Math.max(1,...result.points.map(p=>Math.max(p.combined_nominal,p.t4_effective_nominal+p.t3_effective_nominal))),w=620,h=180;const line=(key,color)=>{const p=result.points.map(x=>`${10+610*x.hour/result.points.at(-1).hour},${h-10-160*x[key]/max}`).join(' ');const e=document.createElementNS('http://www.w3.org/2000/svg','polyline');e.setAttribute('points',p);e.setAttribute('fill','none');e.setAttribute('stroke',color);e.setAttribute('stroke-width','2');svg.append(e);};line('combined_nominal','#64748b');svg.querySelector('polyline').setAttribute('aria-label','Nominal');const adjusted=result.points.map(p=>({...p,adjusted:p.t4_effective_nominal+p.t3_effective_nominal}));const p=adjusted.map(x=>`${10+610*x.hour/result.points.at(-1).hour},${h-10-160*x.adjusted/max}`).join(' '),e=document.createElementNS('http://www.w3.org/2000/svg','polyline');e.setAttribute('points',p);e.setAttribute('fill','none');e.setAttribute('stroke','#c05621');e.setAttribute('stroke-width','2');svg.append(e);}
+  $('private-run').onclick=()=>{try{if(!privateSession)throw Error('Privaten Gerätespeicher zuerst entsperren.');const result=simulatePrivate({t4Dose:$('private-t4').value,t3Dose:$('private-t3').value,intervalHours:$('private-interval').value,durationHours:$('private-duration').value,factors:readFactors()});$('private-result').textContent=`${result.points.length} lokale Modellpunkte. ${result.factors.length} Einflüsse bewertet. ${result.warnings.join(' ')} Keine Blutwert- oder Therapieprognose.`;draw(result);}catch(error){$('private-result').textContent=error.message;}}
+}
+
+function showPrivateSetup(unlock){
+  if($('private-setup-dialog')) $('private-setup-dialog').remove();
+  const dialog=document.createElement('dialog'); dialog.id='private-setup-dialog';
+  dialog.innerHTML='<form method="dialog" class="private-form"><h2>'+ (unlock?'Gerätespeicher entsperren':'Gerät einrichten') +'</h2>'+
+    '<p>Beispiele erscheinen nur als Platzhalter. Keine Angabe ist im Programm vorgegeben.</p>'+
+    (unlock?'':'<label>Anzeigename (optional)<input id="private-name" placeholder="z. B. Testperson A"></label><label>Diagnose/Notiz (optional)<input id="private-note" placeholder="z. B. Hashimoto – nur Testeintrag"></label>')+
+    '<label>Gerätepasswort<input id="private-password" type="password" autocomplete="new-password" required minlength="8" placeholder="mindestens 8 Zeichen"></label>'+
+    (unlock?'':'<label>Passwort wiederholen<input id="private-password2" type="password" autocomplete="new-password" required minlength="8"></label>')+
+    '<p id="private-error" role="alert"></p><button value="cancel">Abbrechen</button><button id="private-submit" value="default">Speichern</button></form>';
+  document.body.append(dialog); dialog.showModal();
+  $('private-submit').onclick=async e=>{e.preventDefault();const password=$('private-password').value;
+    try { if(!unlock && password!==$('private-password2').value) throw Error('Die Passwörter stimmen nicht überein.');
+      const payload=unlock?await loadPrivateVault(password):{version:1,profile:{name:$('private-name').value.trim(),note:$('private-note').value.trim()},preferences:{},created_at:new Date().toISOString()};
+      if(!unlock) await savePrivateVault(payload,password); privateSession=payload; dialog.close(); $('private-status').textContent='Verschlüsselter Gerätespeicher eingerichtet.'; message('Privater Gerätespeicher geöffnet.');
+    } catch(error) {$('private-error').textContent=error.message;}
+  };
+}
+
+async function checkForUpdate(){
+  try { const result=await fetch('/version.json',{cache:'no-store'}); if(!result.ok) throw Error('Versionsprüfung nicht verfügbar.'); const info=await result.json();
+    if(!info.update_available){ message('Aktuelle Version '+info.version+'. Keine neue Version verfügbar.'); if(navigator.serviceWorker?.getRegistration) (await navigator.serviceWorker.getRegistration())?.update(); return; }
+    const dialog=document.createElement('dialog'); dialog.id='update-dialog'; dialog.innerHTML='<form method="dialog" class="private-form"><h2>Neue Version verfügbar</h2><p>Version '+info.latest_version+' kann installiert werden. Persönliche Gerätedaten bleiben erhalten.</p><button value="discard">Verwerfen</button><button id="update-install" value="install">Update installieren</button></form>'; document.body.append(dialog); dialog.showModal();
+    $('update-install').onclick=async e=>{e.preventDefault(); const registration=await navigator.serviceWorker?.getRegistration(); if(registration){await registration.update(); if(registration.waiting) registration.waiting.postMessage('SKIP_WAITING');} dialog.close(); location.reload();};
+  } catch(error) { message(error.message); }
+}
+
+async function initPrivateDevice(){
+  addPrivateSimulator();
+  addPrivateDeviceControls();
+  try { if(await privateVaultExists()) showPrivateSetup(true); else showPrivateSetup(false); }
+  catch(error) { message(error.message); }
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
+  if(localStorage.getItem('turtlewatch-update-on-start')==='1') checkForUpdate();
+}
+initPrivateDevice();

@@ -86,7 +86,14 @@ export function withDraftWriteLock(backup,getLocks=()=>globalThis.navigator?.loc
   discardOwned(editor,id){return write(()=>backup.discardOwned(editor,id));}
  };
 }
-const browserStorage={getItem:k=>globalThis.localStorage.getItem(k),setItem:(k,v)=>globalThis.localStorage.setItem(k,v),removeItem:k=>globalThis.localStorage.removeItem(k)};
+// Node-based controller tests do not provide localStorage. Keep a process-local
+// fallback there; browsers always use their device-local localStorage.
+const memoryStorage=new Map();
+const browserStorage={
+ getItem:k=>globalThis.localStorage?.getItem(k)??memoryStorage.get(k)??null,
+ setItem:(k,v)=>globalThis.localStorage?.setItem(k,v)??memoryStorage.set(k,v),
+ removeItem:k=>globalThis.localStorage?.removeItem(k)??memoryStorage.delete(k)
+};
 export const draftBackup=withDraftWriteLock(createDraftBackup(browserStorage,globalThis,e=>{try{return e.storageArea===globalThis.localStorage;}catch{return false;}}));
 // Keep recovery status separate from calculation status and server persistence.
 // A newer status supersedes an older asynchronous completion.

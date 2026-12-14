@@ -1,0 +1,37 @@
+# Arbeitsplan: privater Simulator und späterer Realbetrieb
+
+## Aktueller Stand
+
+Turtlewatch hat zwei strikt getrennte Datenpfade: künstliche Forschungsdaten über Server/API/SQLite und private Gerätedaten im verschlüsselten Browser-Tresor. Private Daten werden nicht an Test-API, Raspberry Pi, GitHub oder andere Geräte übertragen.
+
+Der private Gerätemodus berechnet nur eine nominale Wirkstoff-Exposition. `clinical_ready=false` und `forecast=null` bleiben unveränderlich. Die Server-Sperre gegen `synthetic=false` bleibt deshalb bestehen.
+
+## Erledigt
+
+- Erststart-Setup mit leeren Feldern und Beispiel-Platzhaltern
+- AES-GCM-Verschlüsselung und Passwortprüfung
+- Geräteweise Isolation ohne automatische Synchronisierung
+- Reset des privaten Tresors, lokaler Entwürfe und künstlicher Serverdaten
+- PWA-Manifest und Offline-Anwendungshülle
+- Update-Prüfung ohne Push-Nachrichten
+- RPi-Pfad `/home/Turtlewatch`, Port `8765`, Adresse `192.168.0.70`
+- JavaScript- und Python-Regression ohne Testfehler
+
+## Nächste technische Schritte
+
+- Verschlüsselten Export/Import des privaten Tresors mit Versionsformat und Integritätsprüfung ergänzen.
+- Private Medikamenten-, Labor- und Symptomdaten ausschließlich im Tresor strukturieren; keine Spiegelung in SQLite.
+- Offline-UI-Abnahme auf iPadOS in Hoch-/Querformat und Flugmodus durchführen.
+- Service-Worker-Update mit signierten Releases und Wiederherstellung bei fehlgeschlagenem Update testen.
+- RPi-Installation auf echter ARM-Hardware mit unprivilegiertem Dienstkonto abnehmen.
+
+## Voraussetzungen für medizinisch relevante Funktionen
+
+- fachlich geprüfte Präparate-, Einheiten-, Interaktions- und Laborregeln
+- validiertes PK/PD-Modell mit dokumentierten Populationen, Unsicherheiten und Grenzen
+- getrennte Modelle für Restfunktion, Hashimoto-Verlauf, Antikörper und relevante Einflussfaktoren
+- externe Verifikation durch medizinische Fachpersonen und unabhängige Testdaten
+- Datenschutz-/Sicherheitsprüfung, Bedrohungsmodell, Schlüsselverwaltung und Recovery-Konzept
+- klare Produktklassifikation, Gebrauchshinweise und Freigabeprozess
+
+Bis alle Voraussetzungen erfüllt und dokumentiert sind, darf Turtlewatch keine optimale Tablettendosis, Blutwertprognose oder Therapieänderung ausgeben.

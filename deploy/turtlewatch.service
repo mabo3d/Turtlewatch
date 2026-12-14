@@ -1,0 +1,21 @@
+[Unit]
+Description=Turtlewatch local application
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/Turtlewatch
+Environment=TURTLEWATCH_DB=/home/Turtlewatch/data/turtlewatch.sqlite3
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/Turtlewatch/.venv/bin/uvicorn turtlewatch.main:app --host 0.0.0.0 --port 8765
+Restart=on-failure
+RestartSec=5
+User=turtlewatch
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=false
+ReadWritePaths=/home/Turtlewatch/data
+
+[Install]
+WantedBy=multi-user.target
