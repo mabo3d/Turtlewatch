@@ -10,4 +10,6 @@ Beim ersten Start öffnet sich ein Setup. Felder sind leer und enthalten nur gra
 
 Der Service Worker aktualisiert nur die Programmhülle. Beim Start wird nur dann nach einer Version gefragt, wenn die Option aktiviert wurde; zusätzlich gibt es eine manuelle Prüfung in den Einstellungen. Es gibt keine Push-Nachricht bei geschlossener App. Eine Installation erfolgt erst nach Bestätigung, und Benutzerdaten dürfen bei einem Versionswechsel nicht überschrieben werden.
 
+Das private Journal speichert Laborwerte, Medikamente, Symptome sowie Lebensmittel/Aktivitäten als verschlüsselte Beobachtungseinträge. Die Anwendung bewertet diese Einträge nicht automatisch als Diagnose oder Therapieentscheidung; Einheiten-, Assay- und fachliche Plausibilitätsprüfungen müssen vor einem Realbetrieb noch ergänzt werden.
+
 Auf jedem weiteren iPad wird Turtlewatch separat über Safari und „Zum Home-Bildschirm“ installiert. Das Gerät erhält einen eigenen privaten Tresor. Daten werden nur über den ausdrücklich ausgelösten verschlüsselten Export/Import übertragen; die Installation selbst übernimmt keine Daten von einem anderen iPad.

@@ -15,7 +15,7 @@ import {options,numericControl} from './controls.js';
 import {exists as privateVaultExists,save as savePrivateVault,unlock as unlockPrivateVault,exportEncrypted as exportPrivateVault,importEncrypted as importPrivateVault,clear as clearPrivateVault} from './secure_store.js';
 import {simulatePrivate} from './private_simulator.js';
 const store=createStore(),$=id=>document.getElementById(id);
-let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null,privateSessionSave=null,privateSimulatorRestore=()=>{};
+let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null,privateSessionSave=null,privateSimulatorRestore=()=>{},privateJournalRestore=()=>{};
 const chosen={records:'',simulations:''};
 const message=t=>$('message').textContent=t;
 async function api(url,body){const res=await fetch('/api/v1/'+url,body===undefined?{}:{method:url==='settings'?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok){const b=await res.json().catch(()=>({}));throw Error(b.error?.message||b.detail||`HTTP ${res.status}`);}return res.json();}
@@ -92,6 +92,19 @@ function addPrivateSimulator(){
   privateSimulatorRestore();
 }
 
+function addPrivateJournal(){
+  const root=$('sandbox');if(!root||$('private-journal-card'))return;
+  const card=document.createElement('details');card.id='private-journal-card';card.open=false;
+  card.innerHTML='<summary>Private Gesundheitsdaten · verschlüsselt auf diesem Gerät</summary><p>Diese Einträge werden nur im verschlüsselten Gerätespeicher abgelegt und nicht an den Raspberry Pi, GitHub oder andere Geräte übertragen. Sie sind Beobachtungen und keine automatische Diagnose.</p><div id="private-journal-entries"></div><fieldset><legend>Eintrag hinzufügen</legend><label>Art<select id="private-journal-type"><option value="lab">Laborwert</option><option value="medication">Medikament</option><option value="symptom">Symptom / Befinden</option><option value="factor">Lebensmittel / Aktivität</option></select></label><label>Bezeichnung<input id="private-journal-label" maxlength="120" placeholder="z. B. TSH, Schlafqualität oder Medikament"></label><label>Wert / Notiz<input id="private-journal-value" maxlength="200" placeholder="z. B. 2,1 oder müde"></label><label>Einheit / Zusatzinfo<input id="private-journal-unit" maxlength="40" placeholder="z. B. mIU/L oder morgens"></label><label>Zeitpunkt<input id="private-journal-date" type="datetime-local"></label><button id="private-journal-add" type="button">Eintrag verschlüsselt speichern</button></fieldset><p id="private-journal-status" role="status"></p>';
+  root.append(card);
+  const out=$('private-journal-entries');
+  const read=()=>[...out.querySelectorAll('.private-journal-entry')].map(row=>({id:row.dataset.id,type:row.dataset.type,label:row.dataset.label,value:row.dataset.value,unit:row.dataset.unit,at:row.dataset.at}));
+  function render(items=[]){out.replaceChildren();for(const item of items){const row=document.createElement('fieldset');row.className='private-journal-entry';Object.entries(item).forEach(([k,v])=>row.dataset[k]=v??'');const text=document.createElement('span');text.textContent=`${item.at||'ohne Zeitpunkt'} · ${item.type}: ${item.label} · ${item.value}${item.unit?' · '+item.unit:''}`;const remove=document.createElement('button');remove.type='button';remove.textContent='Entfernen';remove.onclick=async()=>{try{if(!privateSessionSave)throw Error('Privaten Gerätespeicher zuerst entsperren.');const next=read().filter(x=>x.id!==item.id);privateSession={...privateSession,journal:next};await privateSessionSave(privateSession);render(next);$('private-journal-status').textContent='Eintrag entfernt und Tresor aktualisiert.';}catch(e){$('private-journal-status').textContent=e.message;}};row.append(text,remove);out.append(row);}}
+  privateJournalRestore=()=>render(privateSession?.journal||[]);
+  $('private-journal-add').onclick=async()=>{try{if(!privateSession||!privateSessionSave)throw Error('Privaten Gerätespeicher zuerst entsperren.');const label=$('private-journal-label').value.trim();if(!label)throw Error('Bezeichnung fehlt.');const next=[...read(),{id:crypto.randomUUID(),type:$('private-journal-type').value,label,value:$('private-journal-value').value.trim(),unit:$('private-journal-unit').value.trim(),at:$('private-journal-date').value||new Date().toISOString()}];privateSession={...privateSession,journal:next};await privateSessionSave(privateSession);render(next);$('private-journal-label').value=$('private-journal-value').value=$('private-journal-unit').value=$('private-journal-date').value='';$('private-journal-status').textContent='Eintrag verschlüsselt gespeichert.';}catch(e){$('private-journal-status').textContent=e.message;}};
+  privateJournalRestore();
+}
+
 function showPrivateSetup(unlock){
   if($('private-setup-dialog')) $('private-setup-dialog').remove();
   const dialog=document.createElement('dialog'); dialog.id='private-setup-dialog';
@@ -105,7 +118,7 @@ function showPrivateSetup(unlock){
   $('private-submit').onclick=async e=>{e.preventDefault();const password=$('private-password').value;
     try { if(!unlock && password!==$('private-password2').value) throw Error('Die Passwörter stimmen nicht überein.');
       const session=unlock?await unlockPrivateVault(password):await savePrivateVault({version:1,profile:{name:$('private-name').value.trim(),note:$('private-note').value.trim()},preferences:{},created_at:new Date().toISOString()},password);
-      privateSession=session.payload;privateSessionSave=session.save;dialog.close();privateSimulatorRestore(); $('private-status').textContent='Verschlüsselter Gerätespeicher eingerichtet.'; message('Privater Gerätespeicher geöffnet.');
+      privateSession=session.payload;privateSessionSave=session.save;dialog.close();privateSimulatorRestore();privateJournalRestore(); $('private-status').textContent='Verschlüsselter Gerätespeicher eingerichtet.'; message('Privater Gerätespeicher geöffnet.');
     } catch(error) {$('private-error').textContent=error.message;}
   };
 }
@@ -120,6 +133,7 @@ async function checkForUpdate(){
 
 async function initPrivateDevice(){
   addPrivateSimulator();
+  addPrivateJournal();
   addPrivateDeviceControls();
   try { if(await privateVaultExists()) showPrivateSetup(true); else showPrivateSetup(false); }
   catch(error) { message(error.message); }
