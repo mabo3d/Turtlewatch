@@ -17,6 +17,7 @@ Der Simulator darf keine optimale Dosis auswählen oder eine Therapieänderung e
 - einfacher Tagescheck mit Emotion, Energie, Schlaf, Stress und Beschwerden
 - Schnellaktionen für wiederkehrende Alltagseinträge
 - beobachteter persönlicher Wohlfühlbereich aus zeitnah verknüpften Laborwerten und Tageschecks
+- zeitliche Wiedergabe des privaten Simulationsverlaufs mit Play/Pause/Stopp, Richtung, Geschwindigkeit und Positionsmarker
 - privater nominaler LT4-/LT3-Verlauf mit Einflussfaktoren
 - Offline-Service-Worker für die lokale Anwendungshülle
 - künstliche Servermodule für Gesundheitsakte, Medikamente, Planung und Forschungsmodelle
