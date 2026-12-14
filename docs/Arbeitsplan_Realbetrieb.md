@@ -19,8 +19,8 @@ Der private Gerätemodus berechnet nur eine nominale Wirkstoff-Exposition. `clin
 
 ## Nächste technische Schritte
 
-- Verschlüsselten Export/Import des privaten Tresors mit Versionsformat und Integritätsprüfung ergänzen.
-- Private Medikamenten-, Labor- und Symptomdaten ausschließlich im Tresor strukturieren; keine Spiegelung in SQLite.
+- Verschlüsselten Export/Import des privaten Tresors mit Versionsformat und AES-GCM-Integritätsprüfung ergänzt. Die Importdatei wird vor dem Ersetzen des lokalen Tresors mit dem Passwort entschlüsselt geprüft.
+- Private Simulatorparameter und Benutzerfaktoren werden ausschließlich im verschlüsselten Tresor gespeichert; eine Spiegelung in SQLite findet nicht statt. Eine vollständige private Labor-/Symptomakte bleibt als nächster Datenstruktur-Schritt offen.
 - Offline-UI-Abnahme auf iPadOS in Hoch-/Querformat und Flugmodus durchführen.
 - Service-Worker-Update mit signierten Releases und Wiederherstellung bei fehlgeschlagenem Update testen.
 - RPi-Installation auf echter ARM-Hardware mit unprivilegiertem Dienstkonto abnehmen.
