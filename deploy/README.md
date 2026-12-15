@@ -9,3 +9,16 @@ sudo -E ./deploy/install-rpi.sh
 Für ein Release erzeugt `create-release-manifest.sh /pfad/zum/release` ein deterministisches `SHA256SUMS`-Manifest. `update-rpi.sh` akzeptiert ausschließlich Releases mit diesem Manifest, verifiziert jede Datei vor dem Austausch, erstellt eine Sicherung und führt bei einem fehlschlagenden Dienststart automatisch ein Rollback durch. `/home/Turtlewatch/data` bleibt unangetastet. Eine Signaturprüfung muss vor einem produktiven GitHub-Release zusätzlich mit dem festgelegten Organisationsschlüssel ergänzt werden.
 
 Anwendungshülle und private verschlüsselte Geräteeinstellungen bleiben lokal; API-Module, die noch den Forschungsserver verwenden, sind bei fehlendem Netzwerk nicht verfügbar und bleiben gekennzeichnet. Für den vorgesehenen Betrieb ohne eigenen PC stellt der Pi die App bereit; der private Tresor bleibt trotzdem auf dem jeweiligen iPad.
+
+## GitHub-Pages-PWA
+
+Der Workflow `.github/workflows/pages.yml` baut aus `turtlewatch/static` eine
+statische Offline-PWA. GitHub Pages liefert nur HTML, JavaScript, CSS und den
+Service Worker aus; persönliche Daten werden nicht hochgeladen. Die private
+PWA speichert Daten verschlüsselt im jeweiligen iPad. Serverabhängige
+Testmodule werden im Pages-Betrieb ausgeblendet.
+
+Nach dem einmaligen Aktivieren von GitHub Pages mit „GitHub Actions“ als
+Quelle ist die Projektseite unter
+`https://mabo3d.github.io/Turtlewatch/` erreichbar. Der Raspberry Pi bleibt
+eine optionale alternative Bereitstellung für die serverabhängigen Module.

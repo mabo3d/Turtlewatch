@@ -1,4 +1,10 @@
 # Änderungsprotokoll
+## V0.10.0-dev.48 – Offline-first PWA und GitHub Pages
+- Statischer GitHub-Pages-Build mit relativen Projektpfaden, eigenem Service-Worker-Stamm und PWA-Manifest ergänzt.
+- Private Funktionen bleiben lokal verschlüsselt; serverabhängige Testmodule werden im statischen Betrieb ausgeblendet.
+- GitHub Pages wird ausschließlich für HTTPS-Bereitstellung und Updates verwendet; persönliche Daten werden nicht veröffentlicht.
+- Der Raspberry Pi bleibt als optionale serverseitige Bereitstellung erhalten.
+
 ## V0.10.0-dev.47 – Fokussierter Forschungs- und Testprototyp
 - Historische Browser-Abnahmeskripte und der einmalige Solververgleich aus dem Entwicklungsarchiv entfernt.
 - Der CI-Lauf prüft weiterhin die Kernfunktionalität, Datenvalidierung, Verschlüsselung, Offline-Isolation und Revisionslogik.

@@ -10,7 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from turtlewatch.db import migrate, SCHEMA_VERSION, connection
 from turtlewatch.services.state import settings, update_settings, Conflict
 
-VERSION = '0.10.0-dev.47'
+VERSION = '0.10.0-dev.48'
 STATIC = Path(__file__).parent / 'static'
 MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
 
@@ -62,6 +62,8 @@ def create_app(db_path=None):
         return JSONResponse({'error':{'code':'internal','message':'Interner Fehler'}},500)
     @app.get('/')
     def index(): return FileResponse(STATIC/'index.html')
+    @app.get('/sw.js')
+    def service_worker(): return FileResponse(STATIC/'sw.js', media_type='application/javascript')
     @app.get('/manifest.webmanifest')
     def manifest(): return FileResponse(STATIC/'manifest.webmanifest', media_type='application/manifest+json')
     @app.get('/version.json')
