@@ -1,4 +1,8 @@
 # Änderungsprotokoll
+## V0.10.0-dev.46 – Nachvollziehbarkeit der Beobachtungszone
+- Persönliche Laborverläufe zeigen die zugrunde liegenden zeitlich verbundenen Messpunkte und eine technische Datenqualitätsangabe.
+- Keine medizinische Bewertung, Kausalitätsbehauptung oder Dosisempfehlung.
+
 ## V0.10.0-dev.45 – Beobachteter Laborverlauf
 - Persönliche Beobachtungszonen zeigen zusätzlich einen rein rechnerischen Verlauf aus mindestens zwei zeitlich verbundenen Laborwerten.
 - Trend und Delta werden ausdrücklich als Messwertbeschreibung, nicht als Wirkungs- oder Kausalitätsnachweis gekennzeichnet.

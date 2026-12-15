@@ -17,6 +17,8 @@ test('personal zone links nearby labs with good daily observations',()=>{
   assert.deepEqual(result.zones.tsh.observed_range,{low:1.1,high:1.4});
   assert.equal(result.zones.tsh.trend.label,'steigend');
   assert.equal(result.zones.tsh.trend.delta,0.3);
+  assert.equal(result.zones.tsh.data_quality.label,'gut dokumentiert');
+  assert.equal(result.zones.tsh.points.length,4);
   assert.equal(result.zones.ft4.observed_range,null);
 });
 
