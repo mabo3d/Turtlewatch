@@ -1,4 +1,9 @@
 # Änderungsprotokoll
+## V0.10.0-dev.47 – Fokussierter Forschungs- und Testprototyp
+- Historische Browser-Abnahmeskripte und der einmalige Solververgleich aus dem Entwicklungsarchiv entfernt.
+- Der CI-Lauf prüft weiterhin die Kernfunktionalität, Datenvalidierung, Verschlüsselung, Offline-Isolation und Revisionslogik.
+- Medizinische Freigabesperren und Hinweise gegen Dosisempfehlungen bleiben unverändert.
+
 ## V0.10.0-dev.46 – Nachvollziehbarkeit der Beobachtungszone
 - Persönliche Laborverläufe zeigen die zugrunde liegenden zeitlich verbundenen Messpunkte und eine technische Datenqualitätsangabe.
 - Keine medizinische Bewertung, Kausalitätsbehauptung oder Dosisempfehlung.

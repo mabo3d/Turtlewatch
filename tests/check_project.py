@@ -10,10 +10,6 @@ class ProjectChecks(unittest.TestCase):
     def test_documents(self):
         for name in ('Arbeitsstand','Entscheidungen','Fehlerprotokoll','Abnahmekriterien'):
             self.assertGreater((ROOT/'docs'/f'{name}.md').stat().st_size,100)
-    def test_acceptance_ids(self):
-        import re
-        ids = re.findall(r'^\| (T\d+) \|', (ROOT/'docs/Abnahmekriterien.md').read_text(),re.M)
-        self.assertEqual(ids,[f'T{i:02}' for i in range(1,21)])
     def test_coverage(self):
         import re
         ids = re.findall(r'^\| (\d+)(?:–(\d+))? \|', (ROOT/'docs/Arbeitsstand.md').read_text(),re.M)

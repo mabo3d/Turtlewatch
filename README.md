@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.46 – AP-11 (Integrationsstand; keine Endabnahme)
+# Turtlewatch V0.10.0-dev.47 – Forschungs- und Testprototyp
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 **dev.38:** Numerische Laufzeitoptimierung der unskalierten systemischen Modellfunktion. Unveränderte Gleichungen, Parameter, Integrationsverfahren und Toleranzen. Der aufwendige Kalibrierungs-/Persistenztest ist vollständig bestanden. [Laufzeitprüfung](docs/Laufzeit_AP11_dev38.md) · [Testprotokoll](docs/Testprotokoll_AP11_dev38.txt) · [Abschlussabgleich](docs/Abschlussabgleich_AP11_dev38.md).
@@ -25,6 +25,14 @@ python tests/check_project.py
 npm test
 ```
 Node.js nur für JS-Tests nötig; kein npm install nötig. Getestet mit Python 3.13.5, Node 22.16.0, x86_64, bereits vorhandenen Paketen. Neuinstallation nicht geprüft. `docs/Architektur.md` beschreibt API und Grenzen; `docs/Testprotokoll_AP02.txt` enthält Testergebnisse. Git-Historie und AP-01-Dokumente sind enthalten. Originale Aufgabenliste im Chat bleibt gültig.
+
+## Aktueller Prototypumfang dev.47
+
+Die ausführbare Zielversion ist der lokale Forschungs- und Testprototyp. Die
+aktuellen Kernprüfungen laufen über `pytest`, `tests/check_project.py` und
+`npm test`. Historische Entwicklungsabschnitte weiter unten können auf
+frühere Browser-Abnahmeskripte verweisen; diese Skripte gehören nicht mehr zum
+aktuellen Repositoryumfang und werden nicht als aktuelle Abnahme ausgegeben.
 
 ## V0.3.1 – synthetische Gesundheitsakte
 Schema V2 wird beim Start automatisch aus V1 migriert; Einstellungen bleiben erhalten. Vor Migration eine lokale Sicherung der geschlossenen Datenbank anfertigen. Die Gesundheitsakte ist als Test-API implementiert, noch nicht als Eingabemaske. Details: [docs/Gesundheitsakte.md](docs/Gesundheitsakte.md). Ausschließlich künstliche Testdaten verwenden; keine echten Gesundheitsdaten. Tests: `python -m pytest -q tests/test_core.py tests/test_health.py`, `python tests/check_project.py`, `npm test`.
