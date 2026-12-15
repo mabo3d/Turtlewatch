@@ -1,4 +1,8 @@
 # Änderungsprotokoll
+## V0.10.0-dev.43 – CI-Basis für die weitere Entwicklung
+- GitHub Actions verwendet die vollständige Git-Historie (`fetch-depth: 0`), damit historische Baseline-Tags wie `v0.2` für die Projektprüfung verfügbar sind.
+- Keine fachlichen oder medizinischen Modelländerungen.
+
 ## V0.10.0-dev.42 – Technischer Abschlussabgleich
 - Verschlüsselter Speicher für Tablettenteiler-Bestände und Szenarien; keine Gesundheitsdatenpersistenz im Optimierer-localStorage.
 - Korrekte getrennte Übernahme von T3-/T4-Szenarien in den privaten Simulator.
