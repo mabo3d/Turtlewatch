@@ -1,4 +1,9 @@
 # Änderungsprotokoll
+## V0.10.0-dev.44 – Strukturierte private Beobachtungen
+- Private Journal-Einträge werden vor der verschlüsselten Speicherung typisiert, zeitlich normalisiert und validiert.
+- Laborwerte benötigen eine numerische Zahl und Einheit; Tageschecks werden auf bekannte Auswahlwerte geprüft.
+- Die Offline-App-Shell enthält die neue Validierungslogik. Keine Dosisempfehlung und keine klinische Bewertung.
+
 ## V0.10.0-dev.43 – CI-Basis für die weitere Entwicklung
 - GitHub Actions verwendet die vollständige Git-Historie (`fetch-depth: 0`), damit historische Baseline-Tags wie `v0.2` für die Projektprüfung verfügbar sind.
 - Keine fachlichen oder medizinischen Modelländerungen.
