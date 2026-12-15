@@ -10,7 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from turtlewatch.db import migrate, SCHEMA_VERSION, connection
 from turtlewatch.services.state import settings, update_settings, Conflict
 
-VERSION = '0.10.0-dev.44'
+VERSION = '0.10.0-dev.45'
 STATIC = Path(__file__).parent / 'static'
 MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
 

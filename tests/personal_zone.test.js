@@ -15,6 +15,8 @@ test('personal zone links nearby labs with good daily observations',()=>{
   assert.equal(result.sufficient,true);
   assert.equal(result.zones.tsh.good_observations,4);
   assert.deepEqual(result.zones.tsh.observed_range,{low:1.1,high:1.4});
+  assert.equal(result.zones.tsh.trend.label,'steigend');
+  assert.equal(result.zones.tsh.trend.delta,0.3);
   assert.equal(result.zones.ft4.observed_range,null);
 });
 
@@ -25,6 +27,7 @@ test('personal zone stays uncertain with too few or distant observations',()=>{
   ]);
   assert.equal(result.sufficient,false);
   assert.equal(result.zones.tsh.paired_observations,0);
+  assert.equal(result.zones.tsh.trend.label,'nicht bestimmbar');
   assert.ok(result.warnings.some(w=>w.includes('zeitlich')));
 });
 

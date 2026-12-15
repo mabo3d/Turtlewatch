@@ -1,4 +1,9 @@
 # Änderungsprotokoll
+## V0.10.0-dev.45 – Beobachteter Laborverlauf
+- Persönliche Beobachtungszonen zeigen zusätzlich einen rein rechnerischen Verlauf aus mindestens zwei zeitlich verbundenen Laborwerten.
+- Trend und Delta werden ausdrücklich als Messwertbeschreibung, nicht als Wirkungs- oder Kausalitätsnachweis gekennzeichnet.
+- Keine Änderung an Dosislogik, medizinischer Freigabe oder Verschlüsselung.
+
 ## V0.10.0-dev.44 – Strukturierte private Beobachtungen
 - Private Journal-Einträge werden vor der verschlüsselten Speicherung typisiert, zeitlich normalisiert und validiert.
 - Laborwerte benötigen eine numerische Zahl und Einheit; Tageschecks werden auf bekannte Auswahlwerte geprüft.
