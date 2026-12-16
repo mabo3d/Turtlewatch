@@ -1,4 +1,9 @@
 # Änderungsprotokoll
+## V0.10.0-dev.49 – Widget-Positionen sicher begrenzen
+- Gespeicherte Widget-Fenster werden beim Laden und bei Größenänderungen unterhalb von Kopfbereich und Navigation gehalten.
+- Veraltete oder zu große lokale Fensterlayouts werden automatisch an die aktuelle Bildschirmgröße angepasst.
+- Eine bereinigte Position wird wieder lokal gespeichert, damit der Fehler nicht bei jedem Start erneut erscheint.
+
 ## V0.10.0-dev.48 – Offline-first PWA und GitHub Pages
 - Statischer GitHub-Pages-Build mit relativen Projektpfaden, eigenem Service-Worker-Stamm und PWA-Manifest ergänzt.
 - Private Funktionen bleiben lokal verschlüsselt; serverabhängige Testmodule werden im statischen Betrieb ausgeblendet.

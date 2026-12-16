@@ -44,16 +44,33 @@ export function initWidgetLayout() {
 
   const pageFor = id => pages.find(page => page.id === id);
   const pageTitle = page => page?.querySelector('h2')?.textContent?.trim() || page?.id || 'Modul';
-  const clampPosition = (page, left, top) => ({
-    left: Math.max(4, Math.min(left, Math.max(4, window.innerWidth - page.offsetWidth - 4))),
-    top: Math.max(4, Math.min(top, Math.max(4, window.innerHeight - Math.min(page.offsetHeight, window.innerHeight) - 4))),
-  });
+  const viewportBounds = page => {
+    const headerBottom = Math.max(0, header.getBoundingClientRect().bottom);
+    const width = Math.min(page.offsetWidth, Math.max(1, window.innerWidth - 8));
+    const height = Math.min(page.offsetHeight, Math.max(1, window.innerHeight - headerBottom - 8));
+    return {
+      minLeft: 4,
+      maxLeft: Math.max(4, window.innerWidth - width - 4),
+      minTop: Math.min(headerBottom + 8, Math.max(4, window.innerHeight - height - 4)),
+      maxTop: Math.max(4, window.innerHeight - height - 4),
+    };
+  };
+  const clampPosition = (page, left, top) => {
+    const bounds = viewportBounds(page);
+    return {
+      left: Math.max(bounds.minLeft, Math.min(left, bounds.maxLeft)),
+      top: Math.max(bounds.minTop, Math.min(top, bounds.maxTop)),
+    };
+  };
 
   function savePage(page) {
     if (!page) return;
     const rect = page.getBoundingClientRect();
+    const position = clampPosition(page, rect.left, rect.top);
+    page.style.left = `${position.left}px`;
+    page.style.top = `${position.top}px`;
     layout[page.id] = {
-      left: Math.round(rect.left), top: Math.round(rect.top),
+      left: Math.round(position.left), top: Math.round(position.top),
       width: Math.round(rect.width), height: Math.round(rect.height),
     };
     writeLayout(layout);
@@ -63,8 +80,10 @@ export function initWidgetLayout() {
     if (!page) return;
     const saved = layout[page.id];
     if (!saved) return;
-    const width = Math.max(280, Math.min(number(saved.width, page.offsetWidth), window.innerWidth - 8));
-    const height = Math.max(220, Math.min(number(saved.height, page.offsetHeight), window.innerHeight - 8));
+    const availableWidth = Math.max(1, window.innerWidth - 8);
+    const availableHeight = Math.max(1, window.innerHeight - Math.max(0, header.getBoundingClientRect().bottom) - 8);
+    const width = Math.min(availableWidth, Math.max(Math.min(280, availableWidth), Math.min(number(saved.width, page.offsetWidth), availableWidth)));
+    const height = Math.min(availableHeight, Math.max(Math.min(220, availableHeight), Math.min(number(saved.height, page.offsetHeight), availableHeight)));
     page.style.width = `${width}px`;
     page.style.height = `${height}px`;
     // Apply the stored size before clamping the position. Otherwise the
