@@ -1,4 +1,8 @@
 # Änderungsprotokoll
+## V0.10.0-dev.51 – Widget-Abstand zur Navigation
+- Die obere Widget-Grenze berücksichtigt jetzt Kopfzeile, Warnhinweis, Navigation und Statuszeile.
+- Damit überdecken angeordnete Fenster keine festen Bedienelemente der App mehr.
+
 ## V0.10.0-dev.50 – Layout-Neuberechnung beim Simulatorwechsel
 - Widget-Geometrie wird nach Navigation und globaler Simulator-Umschaltung erneut begrenzt.
 - Widgets ohne gespeicherte Position erhalten ebenfalls eine sichere sichtbare Ausgangsposition.

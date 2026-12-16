@@ -44,14 +44,15 @@ export function initWidgetLayout() {
 
   const pageFor = id => pages.find(page => page.id === id);
   const pageTitle = page => page?.querySelector('h2')?.textContent?.trim() || page?.id || 'Modul';
+  const chrome = [header, document.querySelector('main > aside'), document.querySelector('main > nav'), document.getElementById('message')].filter(Boolean);
   const viewportBounds = page => {
-    const headerBottom = Math.max(0, header.getBoundingClientRect().bottom);
+    const chromeBottom = Math.max(0, ...chrome.map(node => node.getBoundingClientRect().bottom));
     const width = Math.min(page.offsetWidth, Math.max(1, window.innerWidth - 8));
-    const height = Math.min(page.offsetHeight, Math.max(1, window.innerHeight - headerBottom - 8));
+    const height = Math.min(page.offsetHeight, Math.max(1, window.innerHeight - chromeBottom - 8));
     return {
       minLeft: 4,
       maxLeft: Math.max(4, window.innerWidth - width - 4),
-      minTop: Math.min(headerBottom + 8, Math.max(4, window.innerHeight - height - 4)),
+      minTop: Math.min(chromeBottom + 8, Math.max(4, window.innerHeight - height - 4)),
       maxTop: Math.max(4, window.innerHeight - height - 4),
     };
   };
@@ -80,7 +81,8 @@ export function initWidgetLayout() {
     if (!page) return;
     const saved = layout[page.id];
     const availableWidth = Math.max(1, window.innerWidth - 8);
-    const availableHeight = Math.max(1, window.innerHeight - Math.max(0, header.getBoundingClientRect().bottom) - 8);
+    const chromeBottom = Math.max(0, ...chrome.map(node => node.getBoundingClientRect().bottom));
+    const availableHeight = Math.max(1, window.innerHeight - chromeBottom - 8);
     if (!saved) {
       const rect = page.getBoundingClientRect();
       const position = clampPosition(page, rect.left, rect.top);
