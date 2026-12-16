@@ -1,4 +1,9 @@
 # Änderungsprotokoll
+## V0.10.0-dev.52 – Eingabesperre beim Anordnen
+- Während „Fenster anordnen“ sind Modul-Eingaben, Links, Aufklappbereiche und Tastaturfokus gesperrt.
+- Verschiebegriff, Größenänderung und „Anordnung fertig“ bleiben bedienbar.
+- Vorherige `disabled`- und Tabulatorzustände werden beim Beenden vollständig wiederhergestellt.
+
 ## V0.10.0-dev.51 – Widget-Abstand zur Navigation
 - Die obere Widget-Grenze berücksichtigt jetzt Kopfzeile, Warnhinweis, Navigation und Statuszeile.
 - Damit überdecken angeordnete Fenster keine festen Bedienelemente der App mehr.

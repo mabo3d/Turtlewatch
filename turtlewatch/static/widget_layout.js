@@ -108,6 +108,33 @@ export function initWidgetLayout() {
     page.style.height = '';
   }
 
+  function lockPageContent(page, locked) {
+    if (!page) return;
+    page.classList.toggle('widget-window-content-locked', locked);
+    for (const element of page.querySelectorAll('input, select, textarea, button:not(.widget-window-grip), summary, a')) {
+      if (locked) {
+        if (!Object.prototype.hasOwnProperty.call(element.dataset, 'widgetPreviousTabindex')) {
+          element.dataset.widgetPreviousTabindex = element.getAttribute('tabindex') ?? '';
+        }
+        if ('disabled' in element) {
+          element.dataset.widgetPreviousDisabled = String(element.disabled);
+          element.disabled = true;
+        }
+        element.tabIndex = -1;
+      } else {
+        if ('disabled' in element && Object.prototype.hasOwnProperty.call(element.dataset, 'widgetPreviousDisabled')) {
+          element.disabled = element.dataset.widgetPreviousDisabled === 'true';
+          delete element.dataset.widgetPreviousDisabled;
+        }
+        const previous = element.dataset.widgetPreviousTabindex;
+        if (previous === '') element.removeAttribute('tabindex');
+        else if (previous !== undefined) element.setAttribute('tabindex', previous);
+        delete element.dataset.widgetPreviousTabindex;
+      }
+    }
+    if (locked && page.contains(document.activeElement)) document.activeElement.blur();
+  }
+
   function setEditing(next) {
     // Read the geometry while the fixed widget styles are still applied.
     // Clearing them first would measure the normal document-flow position
@@ -122,6 +149,7 @@ export function initWidgetLayout() {
       page.classList.toggle('widget-window', editing && page.id === activePage);
       const grip = page.querySelector('.widget-window-grip');
       if (grip) grip.hidden = !(editing && page.id === activePage);
+      lockPageContent(page, editing && page.id === activePage);
       if (!editing) clearWindowStyles(page);
     }
     if (editing) restorePage(pageFor(activePage));
@@ -186,6 +214,7 @@ export function initWidgetLayout() {
       page.classList.toggle('widget-window', editing && page.id === activePage);
       const grip = page.querySelector('.widget-window-grip');
       if (grip) grip.hidden = !(editing && page.id === activePage);
+      lockPageContent(page, editing && page.id === activePage);
       if (editing && page.id === activePage) restorePage(page);
       else clearWindowStyles(page);
     }
