@@ -17,6 +17,9 @@ synthetische Testdaten und temporäre Build-/ZIP-Verzeichnisse verwendet.
 | ZIP-Integrität | bestanden; `unzip -t` ohne Fehler |
 | Version im Pages-Artefakt | `0.10.0-dev.55` |
 
+Der Artefaktstand ist ein lokaler Clean-Build. Er ist nicht gleichbedeutend
+mit einer bereits verifizierten Live-Bereitstellung auf GitHub Pages.
+
 ## Reproduzierbare Befehle
 
 ```bash

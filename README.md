@@ -30,6 +30,12 @@ Node.js nur für JS-Tests nötig; kein npm install nötig. Getestet mit Python 3
 
 Die Anzeige-Sprache kann dauerhaft als Deutsch, English oder Original gewählt werden. Die Auswahl wird neben der Verständlichkeitsstufe gespeichert; im Offline-PWA-Modus bleibt sie lokal auf dem Gerät. Die vollständige Übersetzung aller bisher fest im Modultext enthaltenen Beschriftungen ist ein nachgelagerter Arbeitspunkt.
 
+Der aktuelle SQLite-Schemastand ist V8. Der letzte lokale Prüfstand umfasst
+328 Python-Tests, 128 JavaScript-Tests und 3 Projektstrukturprüfungen. Syntax-
+prüfung, Clean-Build und ZIP-Integrität wurden erfolgreich geprüft. Der lokale
+Pages-Build erzeugt `0.10.0-dev.55`; eine praktische Pages-, iPad-,
+Raspberry-Pi- und ARM-Abnahme ist damit nicht ersetzt.
+
 Die ausführbare Zielversion ist der lokale Forschungs- und Testprototyp. Die
 aktuellen Kernprüfungen laufen über `pytest`, `tests/check_project.py` und
 `npm test`. Historische Entwicklungsabschnitte weiter unten können auf

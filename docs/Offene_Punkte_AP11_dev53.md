@@ -17,6 +17,9 @@
 
 ## Technische Weiterentwicklung
 
+- Vollständige Übersetzung aller sichtbaren Modul-, Dialog-, Status- und
+  Fehlermeldungen für Deutsch, English und Original; die persistente Auswahl
+  selbst ist umgesetzt.
 - Vollständige freie Mehrwirkstoff- und Zeitkopplung
 - Vollständiger Export, Import und Wiederherstellung aller privaten Datenzustände
 - End-to-End-Prüfung der lokalen Verschlüsselung mit echten, aber kontrollierten Testprofilen
