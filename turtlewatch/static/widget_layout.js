@@ -79,9 +79,15 @@ export function initWidgetLayout() {
   function restorePage(page) {
     if (!page) return;
     const saved = layout[page.id];
-    if (!saved) return;
     const availableWidth = Math.max(1, window.innerWidth - 8);
     const availableHeight = Math.max(1, window.innerHeight - Math.max(0, header.getBoundingClientRect().bottom) - 8);
+    if (!saved) {
+      const rect = page.getBoundingClientRect();
+      const position = clampPosition(page, rect.left, rect.top);
+      page.style.left = `${position.left}px`;
+      page.style.top = `${position.top}px`;
+      return;
+    }
     const width = Math.min(availableWidth, Math.max(Math.min(280, availableWidth), Math.min(number(saved.width, page.offsetWidth), availableWidth)));
     const height = Math.min(availableHeight, Math.max(Math.min(220, availableHeight), Math.min(number(saved.height, page.offsetHeight), availableHeight)));
     page.style.width = `${width}px`;
@@ -181,6 +187,9 @@ export function initWidgetLayout() {
       if (editing && page.id === activePage) restorePage(page);
       else clearWindowStyles(page);
     }
+    // Scenario mode can change the active page's content while navigation is
+    // still being laid out. Reapply the viewport clamp after that reflow.
+    if (editing) requestAnimationFrame(() => restorePage(pageFor(activePage)));
   }
 
   pages.forEach(addGrip);
@@ -188,6 +197,10 @@ export function initWidgetLayout() {
   document.addEventListener('tw-navigation', event => activate(event.detail));
   window.addEventListener('resize', () => {
     if (editing) restorePage(pageFor(activePage));
+  });
+  document.addEventListener('tw-scenario-mode', () => {
+    if (!editing) return;
+    requestAnimationFrame(() => restorePage(pageFor(activePage)));
   });
   window.addEventListener('beforeunload', () => { if (editing) savePage(pageFor(activePage)); });
   activate(activePage);

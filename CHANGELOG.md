@@ -1,4 +1,9 @@
 # Änderungsprotokoll
+## V0.10.0-dev.50 – Layout-Neuberechnung beim Simulatorwechsel
+- Widget-Geometrie wird nach Navigation und globaler Simulator-Umschaltung erneut begrenzt.
+- Widgets ohne gespeicherte Position erhalten ebenfalls eine sichere sichtbare Ausgangsposition.
+- Verhindert, dass der Simulator beim Wechsel des globalen Szenariomodus über Kopfbereich oder Navigation liegt.
+
 ## V0.10.0-dev.49 – Widget-Positionen sicher begrenzen
 - Gespeicherte Widget-Fenster werden beim Laden und bei Größenänderungen unterhalb von Kopfbereich und Navigation gehalten.
 - Veraltete oder zu große lokale Fensterlayouts werden automatisch an die aktuelle Bildschirmgröße angepasst.
