@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.52 – Offline-first Forschungs- und Testprototyp
+# Turtlewatch V0.10.0-dev.53 – Offline-first Forschungs- und Testprototyp
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 **dev.38:** Numerische Laufzeitoptimierung der unskalierten systemischen Modellfunktion. Unveränderte Gleichungen, Parameter, Integrationsverfahren und Toleranzen. Der aufwendige Kalibrierungs-/Persistenztest ist vollständig bestanden. [Laufzeitprüfung](docs/Laufzeit_AP11_dev38.md) · [Testprotokoll](docs/Testprotokoll_AP11_dev38.txt) · [Abschlussabgleich](docs/Abschlussabgleich_AP11_dev38.md).

@@ -1,4 +1,9 @@
 # Änderungsprotokoll
+## V0.10.0-dev.53 – Globale Eingabesperre im Anordnungsmodus
+- Interaktionen werden im Capture-Phase-Ereignisfilter zusätzlich global blockiert.
+- Damit bleiben auch dynamisch nachgeladene Dropdowns, `details`, Eingabefelder und Navigation gesperrt.
+- Erlaubt bleiben ausschließlich Anordnungsschalter, Verschiebegriff und native Größenänderung.
+
 ## V0.10.0-dev.52 – Eingabesperre beim Anordnen
 - Während „Fenster anordnen“ sind Modul-Eingaben, Links, Aufklappbereiche und Tastaturfokus gesperrt.
 - Verschiebegriff, Größenänderung und „Anordnung fertig“ bleiben bedienbar.

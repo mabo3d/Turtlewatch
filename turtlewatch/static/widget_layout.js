@@ -135,6 +135,17 @@ export function initWidgetLayout() {
     if (locked && page.contains(document.activeElement)) document.activeElement.blur();
   }
 
+  function blockEditingInteraction(event) {
+    if (!editing) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.closest('#widget-layout-toggle, .widget-window-grip')) return;
+    // The browser's native resize handle belongs to the active fixed page.
+    if (event.type === 'pointerdown' && target === pageFor(activePage)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   function setEditing(next) {
     // Read the geometry while the fixed widget styles are still applied.
     // Clearing them first would measure the normal document-flow position
@@ -224,6 +235,9 @@ export function initWidgetLayout() {
   }
 
   pages.forEach(addGrip);
+  for (const type of ['pointerdown', 'click', 'dblclick', 'input', 'change', 'keydown', 'keyup', 'beforeinput']) {
+    document.addEventListener(type, blockEditingInteraction, true);
+  }
   toggle.addEventListener('click', () => setEditing(!editing));
   document.addEventListener('tw-navigation', event => activate(event.detail));
   window.addEventListener('resize', () => {
