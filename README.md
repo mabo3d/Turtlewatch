@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.53 – Offline-first Forschungs- und Testprototyp
+# Turtlewatch V0.10.0-dev.54 – Offline-first Forschungs- und Testprototyp
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 **dev.38:** Numerische Laufzeitoptimierung der unskalierten systemischen Modellfunktion. Unveränderte Gleichungen, Parameter, Integrationsverfahren und Toleranzen. Der aufwendige Kalibrierungs-/Persistenztest ist vollständig bestanden. [Laufzeitprüfung](docs/Laufzeit_AP11_dev38.md) · [Testprotokoll](docs/Testprotokoll_AP11_dev38.txt) · [Abschlussabgleich](docs/Abschlussabgleich_AP11_dev38.md).
@@ -14,7 +14,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m turtlewatch
 ```
-Windows: `py -m venv .venv`, `.venv\Scripts\activate`, danach dieselben pip-/Python-Befehle. Windows nicht getestet. Browser öffnen: http://127.0.0.1:8000. Beenden mit Strg+C. Befehle im Projektordner ausführen.
+Windows: `py -m venv .venv`, `.venv\Scripts\activate`, danach dieselben pip-/Python-Befehle. Windows nicht getestet. Browser öffnen: http://127.0.0.1:8765. Beenden mit Strg+C. Befehle im Projektordner ausführen.
 Datenbank: ~/.turtlewatch/turtlewatch.sqlite3; optional Pfad über TURTLEWATCH_DB setzen. Einstellungen und ausschließlich künstliche Gesundheitsdaten/Forschungsläufe. Keine Datenbank im Archiv.
 
 ## Tests
@@ -26,7 +26,7 @@ npm test
 ```
 Node.js nur für JS-Tests nötig; kein npm install nötig. Getestet mit Python 3.13.5, Node 22.16.0, x86_64, bereits vorhandenen Paketen. Neuinstallation nicht geprüft. `docs/Architektur.md` beschreibt API und Grenzen; `docs/Testprotokoll_AP02.txt` enthält Testergebnisse. Git-Historie und AP-01-Dokumente sind enthalten. Originale Aufgabenliste im Chat bleibt gültig.
 
-## Aktueller Prototypumfang dev.47
+## Aktueller Prototypumfang dev.54
 
 Die ausführbare Zielversion ist der lokale Forschungs- und Testprototyp. Die
 aktuellen Kernprüfungen laufen über `pytest`, `tests/check_project.py` und

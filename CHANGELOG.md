@@ -1,4 +1,9 @@
 # Änderungsprotokoll
+## V0.10.0-dev.54 – Build-, Status- und Startkonsistenz
+- Lokaler Standardstart auf `0.0.0.0:8765` angepasst.
+- Aktuellen Arbeitsstand, Buildbericht und offene Punkte ergänzt.
+- Syntax-, Clean-Build-, Test- und ZIP-Prüfungen dokumentiert.
+
 ## V0.10.0-dev.53 – Globale Eingabesperre im Anordnungsmodus
 - Interaktionen werden im Capture-Phase-Ereignisfilter zusätzlich global blockiert.
 - Damit bleiben auch dynamisch nachgeladene Dropdowns, `details`, Eingabefelder und Navigation gesperrt.

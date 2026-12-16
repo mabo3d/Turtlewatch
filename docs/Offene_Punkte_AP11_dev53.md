@@ -1,0 +1,24 @@
+# Turtlewatch – Offene Punkte V0.10.0-dev.54
+
+## Praktische Abnahmen
+
+- iPad Safari: Hoch-/Querformat, PWA-Neustart, Flugmodus und Touchbedienung
+- Widget-Anordnung auf kleinen und großen Bildschirmgrößen
+- Installation und HTTPS-Zertifikat auf dem Raspberry Pi unter Port 8765
+- Updateprüfung und Service-Worker-Aktualisierung auf mindestens zwei Geräten
+
+## Fachliche und wissenschaftliche Grenzen
+
+- Keine klinisch validierte Dosis- oder Blutwertprognose
+- Keine automatische Dosisempfehlung
+- Physiologische Modelle sind Forschungs-/Testmodelle ohne individuelle Freigabe
+- Medizinische Quellen, Parameter, Wechselwirkungen und Ernährungsfaktoren benötigen weitere fachliche Prüfung
+- Der individuelle Sweet-Spot darf nur als beobachteter, unsicherer Datenbereich dargestellt werden
+
+## Technische Weiterentwicklung
+
+- Vollständige freie Mehrwirkstoff- und Zeitkopplung
+- Vollständiger Export, Import und Wiederherstellung aller privaten Datenzustände
+- End-to-End-Prüfung der lokalen Verschlüsselung mit echten, aber kontrollierten Testprofilen
+- Vollständige Berichte und Versionsvergleich
+- Weitere Barrierefreiheits- und Bildschirmgrößenprüfungen

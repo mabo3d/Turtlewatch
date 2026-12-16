@@ -1,4 +1,28 @@
-# Arbeitsstand V0.2.1 – 12.12.2026
+# Arbeitsstand V0.10.0-dev.54 – aktueller Nachtrag
+
+Der aktuelle technische Ausgangspunkt ist `V0.10.0-dev.54` auf `main`. Die
+Offline-PWA wird über GitHub Pages bereitgestellt; private Gerätesimulatordaten
+bleiben lokal und verschlüsselt. Der aktuelle automatisierte Prüfstand umfasst
+328 Python-Tests, 128 JavaScript-Tests und 3 Projektstrukturprüfungen. Ein
+Clean-Build der Pages-Dateien und eine ZIP-Integritätsprüfung wurden bestanden.
+
+Die folgenden historischen AP-Abschnitte bleiben als Entwicklungsarchiv
+erhalten und sind nicht als aktueller Versionsstand zu lesen.
+
+## Aktuelle technische Aufgaben
+
+- [x] Offline-first Pages-Build mit relativem PWA-Pfad
+- [x] Lokale Widget-Anordnung mit Begrenzung unterhalb der Navigation
+- [x] Eingabesperre während „Fenster anordnen“
+- [x] Modulhilfe mit Funktionen, Tipp und Datenschutzhinweis
+- [x] Lokaler Simulator mit verschlüsseltem Gerätespeicher als Testprototyp
+- [ ] Echte End-to-End-Abnahme auf iPad/Safari mit mehreren Bildschirmgrößen
+- [ ] Raspberry-Pi-Installation und Zertifikat praktisch abnehmen
+- [ ] Medizinische, physiologische und individuelle Validierung
+- [ ] Vollständige freie Mehrwirkstoff- und Modellkopplung
+- [ ] Vollständige Berichts-, Export- und Wiederherstellungsabnahme mit realen Testprofilen
+
+# Historischer Arbeitsstand
 AP-01: 01.01–01.07 erledigt auf Organisationsebene; 01.08 Abnahmekriterien definiert, fachliche Grenzwerte offen. AP-02 bis AP-17 unverändert offen. Keine App-Implementierung oder medizinische Validierung nachgewiesen.
 Nächster Schritt: AP-02 technische Grundstruktur. Bestehende Aufgaben-IDs und Anforderungen bleiben gültig.
 
