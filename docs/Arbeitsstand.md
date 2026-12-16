@@ -1,6 +1,6 @@
-# Arbeitsstand V0.10.0-dev.54 – aktueller Nachtrag
+# Arbeitsstand V0.10.0-dev.55 – aktueller Nachtrag
 
-Der aktuelle technische Ausgangspunkt ist `V0.10.0-dev.54` auf `main`. Die
+Der aktuelle technische Ausgangspunkt ist `V0.10.0-dev.55` auf `main`. Die
 Offline-PWA wird über GitHub Pages bereitgestellt; private Gerätesimulatordaten
 bleiben lokal und verschlüsselt. Der aktuelle automatisierte Prüfstand umfasst
 328 Python-Tests, 128 JavaScript-Tests und 3 Projektstrukturprüfungen. Ein

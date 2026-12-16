@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from typing import Literal
 from pathlib import Path
 import os
 from fastapi import FastAPI, Request
@@ -10,13 +11,14 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from turtlewatch.db import migrate, SCHEMA_VERSION, connection
 from turtlewatch.services.state import settings, update_settings, Conflict
 
-VERSION = '0.10.0-dev.54'
+VERSION = '0.10.0-dev.55'
 STATIC = Path(__file__).parent / 'static'
 MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
 
 class SettingsUpdate(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     language_level: int = Field(ge=1,le=3)
+    display_language: Literal['de','en','original'] = 'de'
     revision: int = Field(ge=0)
 
 class SettingsResponse(SettingsUpdate):
@@ -77,7 +79,7 @@ def create_app(db_path=None):
     @app.get('/api/v1/settings',response_model=SettingsResponse)
     def read_settings(): return settings(path)
     @app.put('/api/v1/settings',response_model=SettingsResponse)
-    def write_settings(body: SettingsUpdate): return update_settings(path,body.language_level,body.revision)
+    def write_settings(body: SettingsUpdate): return update_settings(path,body.language_level,body.display_language,body.revision)
     @app.post('/api/v1/app/reset')
     def reset_local_app(body: ResetRequest):
         if body.confirm is not True:
@@ -87,7 +89,7 @@ def create_app(db_path=None):
         with connection(path) as db:
             for table in ('health_event','health_scope','med_entry','med_plan','planning_revision','research_run','sim_revision','sim_workspace'):
                 db.execute(f'DELETE FROM {table}')
-            db.execute('UPDATE settings SET language_level=2, revision=0 WHERE id=1')
+            db.execute("UPDATE settings SET language_level=2, display_language='de', revision=0 WHERE id=1")
         return {'reset':True,'preserved':['ingredient','product','knowledge_fact','knowledge_model_assumption','knowledge_source']}
     from turtlewatch.health import router
     app.include_router(router(path))

@@ -44,7 +44,7 @@ def test_migration(setup):
         db.execute('DROP TABLE planning_revision');db.execute('PRAGMA user_version=6')
     migrate(p)
     with connection(p) as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0]==7
+        assert db.execute('PRAGMA user_version').fetchone()[0]==8
         assert db.execute('select count(*) from health_scope').fetchone()[0]==2
 
 def test_time_search(setup):

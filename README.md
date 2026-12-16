@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.54 – Offline-first Forschungs- und Testprototyp
+# Turtlewatch V0.10.0-dev.55 – Offline-first Forschungs- und Testprototyp
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 **dev.38:** Numerische Laufzeitoptimierung der unskalierten systemischen Modellfunktion. Unveränderte Gleichungen, Parameter, Integrationsverfahren und Toleranzen. Der aufwendige Kalibrierungs-/Persistenztest ist vollständig bestanden. [Laufzeitprüfung](docs/Laufzeit_AP11_dev38.md) · [Testprotokoll](docs/Testprotokoll_AP11_dev38.txt) · [Abschlussabgleich](docs/Abschlussabgleich_AP11_dev38.md).
@@ -26,7 +26,9 @@ npm test
 ```
 Node.js nur für JS-Tests nötig; kein npm install nötig. Getestet mit Python 3.13.5, Node 22.16.0, x86_64, bereits vorhandenen Paketen. Neuinstallation nicht geprüft. `docs/Architektur.md` beschreibt API und Grenzen; `docs/Testprotokoll_AP02.txt` enthält Testergebnisse. Git-Historie und AP-01-Dokumente sind enthalten. Originale Aufgabenliste im Chat bleibt gültig.
 
-## Aktueller Prototypumfang dev.54
+## Aktueller Prototypumfang dev.55
+
+Die Anzeige-Sprache kann dauerhaft als Deutsch, English oder Original gewählt werden. Die Auswahl wird neben der Verständlichkeitsstufe gespeichert; im Offline-PWA-Modus bleibt sie lokal auf dem Gerät. Die vollständige Übersetzung aller bisher fest im Modultext enthaltenen Beschriftungen ist ein nachgelagerter Arbeitspunkt.
 
 Die ausführbare Zielversion ist der lokale Forschungs- und Testprototyp. Die
 aktuellen Kernprüfungen laufen über `pytest`, `tests/check_project.py` und

@@ -1,4 +1,4 @@
-# Turtlewatch – Buildbericht V0.10.0-dev.54
+# Turtlewatch – Buildbericht V0.10.0-dev.55
 
 ## Ergebnis
 
@@ -15,7 +15,7 @@ synthetische Testdaten und temporäre Build-/ZIP-Verzeichnisse verwendet.
 | Python-Test-Suite | bestanden, 328/328; 1 Deprecation-Warnung von Starlette/httpx |
 | Clean-Build | bestanden; Pages-Artefakt mit `index.html`, `sw.js`, Manifest und `version.json` |
 | ZIP-Integrität | bestanden; `unzip -t` ohne Fehler |
-| Version im Pages-Artefakt | `0.10.0-dev.54` |
+| Version im Pages-Artefakt | `0.10.0-dev.55` |
 
 ## Reproduzierbare Befehle
 

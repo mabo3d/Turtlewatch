@@ -3,10 +3,19 @@
 export const levelIndex=level=>[1,2,3].includes(level)?level-1:1;
 export const wording=(level,...choices)=>choices[levelIndex(level)];
 let committedLevel=2;
+let committedDisplayLanguage='de';
 export const currentLanguage=()=>committedLevel;
+export const displayLanguage=()=>committedDisplayLanguage;
 export function commitLanguage(level){
  if(![1,2,3].includes(level))throw Error('Ungültige Verständlichkeitsstufe');
  const changed=committedLevel!==level;committedLevel=level;return changed;
+}
+export function commitDisplayLanguage(value){
+ if(!['de','en','original'].includes(value))throw Error('Ungültige Anzeigesprache');
+ const changed=committedDisplayLanguage!==value;committedDisplayLanguage=value;
+ document.documentElement.lang=value==='en'?'en':'de';
+ document.documentElement.dataset.twDisplayLanguage=value;
+ return changed;
 }
 const descriptions={
  settings:['Alltagssprache mit bildhaften Hilfsbegriffen.','Medizinische Begriffe mit verständlichen Erläuterungen.','Fachlich differenzierte Erläuterungen.'],

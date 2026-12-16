@@ -1,4 +1,10 @@
 # Änderungsprotokoll
+## V0.10.0-dev.55 – Persistente Anzeigesprache
+- Separate Einstellung für Deutsch, English oder Original ergänzt; die Verständlichkeitsstufe bleibt unabhängig.
+- Speicherung im SQLite-Backend und lokal im Offline-PWA-Modus ergänzt.
+- Datenbankschema auf Version 8 migriert; Reset setzt die Sprache auf Deutsch zurück.
+- Hinweis dokumentiert: Die vollständige Auslagerung aller Modultexte in Übersetzungskataloge folgt separat.
+
 ## V0.10.0-dev.54 – Build-, Status- und Startkonsistenz
 - Lokaler Standardstart auf `0.0.0.0:8765` angepasst.
 - Aktuellen Arbeitsstand, Buildbericht und offene Punkte ergänzt.
