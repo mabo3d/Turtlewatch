@@ -42,6 +42,10 @@ aktuellen Kernprüfungen laufen über `pytest`, `tests/check_project.py` und
 frühere Browser-Abnahmeskripte verweisen; diese Skripte gehören nicht mehr zum
 aktuellen Repositoryumfang und werden nicht als aktuelle Abnahme ausgegeben.
 
+Das neutrale, wiederverwendbare Prompt-Template für künftige lokale
+Offline-PWAs steht unter
+[`docs/Template_PWA_Installationsauftrag.md`](docs/Template_PWA_Installationsauftrag.md).
+
 ## V0.3.1 – synthetische Gesundheitsakte
 Schema V2 wird beim Start automatisch aus V1 migriert; Einstellungen bleiben erhalten. Vor Migration eine lokale Sicherung der geschlossenen Datenbank anfertigen. Die Gesundheitsakte ist als Test-API implementiert, noch nicht als Eingabemaske. Details: [docs/Gesundheitsakte.md](docs/Gesundheitsakte.md). Ausschließlich künstliche Testdaten verwenden; keine echten Gesundheitsdaten. Tests: `python -m pytest -q tests/test_core.py tests/test_health.py`, `python tests/check_project.py`, `npm test`.
 
