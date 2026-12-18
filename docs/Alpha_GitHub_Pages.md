@@ -13,9 +13,9 @@ Unter **Gerätespeicher → Tresor auf diesem Gerät löschen** kann ein entsper
 ## Vor einer Freigabe
 
 - Die Originalbeschlüsse DEC-007/008 und ADR-10 sowie das beschriebene frühere Alpha-Paket waren in diesem Checkout nicht auffindbar; ihre Inhalte und Vereinbarkeit mit dieser Implementierung müssen vor Veröffentlichung geprüft werden.
-- Der Zugang bestätigt `mabo3d/Turtlewatch` als privates Entwicklungsrepository. Die angegebenen Repositories `Turtlewatch-App` und `Turtlewatch-Testlabor` waren mit dem verfügbaren Zugang nicht lesbar; Ziel, Rechte, Pages-Status und tatsächliche URL sind unbestätigt.
+- Das Entwicklungsrepository `mabo3d/Turtlewatch` ist öffentlich erreichbar. Zielrepository, Berechtigungen, Pages-Status und tatsächliche Release-URL für die Alpha bleiben vor Veröffentlichung separat zu bestätigen.
 - Testlabor und Anwendung benötigen unterschiedliche **Origins** (Schema, Host und Port). Zwei Pfade auf `mabo3d.github.io` sind dieselbe Origin und trennen IndexedDB nicht zuverlässig. Vor Veröffentlichung geeignete getrennte Hosts und ihre tatsächliche Konfiguration nachweisen.
-- Kein Kopieren des privaten Repositories in ein öffentliches Ziel. Der Build enthält nur explizit erlaubte Programmdateien. Ein geeignetes Ziel und dessen Inhalt müssen vor der Veröffentlichung separat überprüft und freigegeben werden.
+- Kein ungeprüftes Kopieren des Entwicklungsstandes in ein Release-Ziel. Der Build enthält nur explizit erlaubte Programmdateien. Ein geeignetes Ziel und dessen Inhalt müssen vor der Veröffentlichung separat überprüft und freigegeben werden.
 - Praktische Tests auf beiden iPads mit Safari und installierter Home-Bildschirm-App, einschließlich Offline-Start, Speicher, Sicherung und Update, stehen aus. Die technischen Prüfungen ersetzen keine Datenschutz-, Sicherheits- oder medizinische Abnahme.
 
 ## Build und Veröffentlichung

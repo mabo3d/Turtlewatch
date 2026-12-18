@@ -3,6 +3,10 @@ Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Kei
 
 **Statische Alpha in Vorbereitung:** [`pages/`](pages/) enthält eine getrennte, eingeschränkte PWA ohne Backend. Sie ist noch nicht veröffentlicht oder auf iPad abgenommen; bisherige API-/Python-Module sind darin nicht verfügbar. Freigabevoraussetzungen, GitHub Pages und Installation: [Alpha-Anleitung](docs/Alpha_GitHub_Pages.md). Die nachfolgenden historischen Start- und RPi-Anweisungen beschreiben die ältere Entwicklungsumgebung, nicht den vorgesehenen Alpha-Betrieb.
 
+Der konsolidierte Projektstand mit Architektur, Funktionsgrenzen, Datenschutz,
+Deployment, iPad-Installation und offenen Nachweisen steht in
+[`docs/Konsolidierter_Projektstand.md`](docs/Konsolidierter_Projektstand.md).
+
 Daneben existiert der umfangreichere Entwicklungsbuild `deploy/build-pages.py` aus `turtlewatch/static`. Er ist nicht identisch mit der Alpha; beide Builds sind ungeprüft für eine Veröffentlichung. Ihre Pages-Workflows starten nur manuell mit `confirm: deploy`. Unterschiedliche Pfade auf derselben Origin trennen den lokalen Tresor nicht.
 
 **dev.38:** Numerische Laufzeitoptimierung der unskalierten systemischen Modellfunktion. Unveränderte Gleichungen, Parameter, Integrationsverfahren und Toleranzen. Der aufwendige Kalibrierungs-/Persistenztest ist vollständig bestanden. [Laufzeitprüfung](docs/Laufzeit_AP11_dev38.md) · [Testprotokoll](docs/Testprotokoll_AP11_dev38.txt) · [Abschlussabgleich](docs/Abschlussabgleich_AP11_dev38.md).
