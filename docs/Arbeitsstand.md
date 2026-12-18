@@ -3,7 +3,8 @@
 Der aktuelle technische Ausgangspunkt ist `V0.10.0-dev.55` auf `main`. Die
 Offline-PWA wird über GitHub Pages bereitgestellt; private Gerätesimulatordaten
 bleiben lokal und verschlüsselt. Der aktuelle automatisierte Prüfstand umfasst
-328 Python-Tests, 129 JavaScript-Tests und 3 Projektstrukturprüfungen. Ein
+328 Python-Tests, 134 JavaScript-Tests und 2 von 3 Projektstrukturprüfungen
+im aktuellen Checkout. Ein
 Clean-Build der Pages-Dateien und eine ZIP-Integritätsprüfung wurden bestanden.
 Der Datenbankstand ist SQLite V8. Java-Syntaxprüfung ist nicht anwendbar, weil
 das Repository keinen Java-Code enthält. Der lokale Pages-Build trägt
@@ -12,6 +13,18 @@ separat zu verifizieren.
 
 Die folgenden historischen AP-Abschnitte bleiben als Entwicklungsarchiv
 erhalten und sind nicht als aktueller Versionsstand zu lesen.
+
+## Aktueller Ergänzungsstand: Hashimoto-Simulator
+
+Die lokale Simulatoransicht enthält einen synthetischen Hashimoto-Kontext mit
+fiktiven Personen, auswählbaren Laborwertmustern, dem Button zur Generierung
+neuer Blutwert-Szenarien, Regelkonsistenzprüfung, qualitativen Beleg-Hinweisen
+und einer 📉 Vergleichsansicht. TSH/fT4/fT3 werden nur gegen interne
+Testgrenzen geprüft; anti-TPO/anti-Tg werden angezeigt, aber nicht
+diagnostisch bewertet. Szenarien können im verschlüsselten lokalen Tresor
+gespeichert und verglichen werden. Die vollständige Funktionsbeschreibung ist
+in `docs/Hashimoto_Simulator.md` dokumentiert. Keine Diagnose, Prognose,
+Dosisempfehlung oder klinische Freigabe.
 
 ## Aktuelle technische Aufgaben
 
@@ -22,6 +35,7 @@ erhalten und sind nicht als aktueller Versionsstand zu lesen.
 - [x] Lokaler Simulator mit verschlüsseltem Gerätespeicher als Testprototyp
 - [x] Persistente Anzeige-Sprachpräferenz Deutsch/English/Original im Backend und Offline-PWA-Modus
 - [x] Zentrale UI-Übersetzung für sichtbare Texte, Labels, Hinweise, Erklärungen und dynamisch erzeugte Ansichten; Originalwerte und Quellen bleiben unverändert
+- [x] Synthetischer Hashimoto-Simulator mit Regenerierung, Regelkonsistenz, qualitativen Kontextbelegen und Vergleichsansicht
 - [ ] Echte End-to-End-Abnahme auf iPad/Safari mit mehreren Bildschirmgrößen
 - [ ] Raspberry-Pi-Installation und Zertifikat praktisch abnehmen
 - [ ] Medizinische, physiologische und individuelle Validierung

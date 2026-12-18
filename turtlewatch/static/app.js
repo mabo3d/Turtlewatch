@@ -19,10 +19,11 @@ import {initWidgetLayout} from './widget_layout.js';
 import {initWidgetHelp} from './widget_help.js';
 import {savedScenarioDoses} from './scenario_transfer.js';
 import {normalizePrivateEntry} from './private_data.js';
+import {HASHIMOTO_PROFILES,HASHIMOTO_PATTERNS,generateHashimotoScenario,analyzeHashimotoScenario,compareHashimotoScenarios} from './hashimoto_analysis.js';
 const STATIC_MODE=document.documentElement.dataset.twStaticMode==='true';
 const SERVER_PAGES=new Set(['records','simulations','medications','optimizer','knowledge','research','planning']);
 const store=createStore(),$=id=>document.getElementById(id);
-let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null,privateSessionSave=null,privateSimulatorRestore=()=>{},privateJournalRestore=()=>{},privateZoneRefresh=()=>{};
+let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null,privateSessionSave=null,privateSimulatorRestore=()=>{},privateJournalRestore=()=>{},privateZoneRefresh=()=>{},privateHashimotoRestore=()=>{};
 const chosen={records:'',simulations:''};
 const message=t=>$('message').textContent=t;
 if(!$('display-language')){const level=$('level');const label=document.createElement('label');label.htmlFor='display-language';label.textContent='Sprache';const select=document.createElement('select');select.id='display-language';select.disabled=true;[['de','Deutsch'],['en','English'],['original','Original']].forEach(([value,text])=>{const option=document.createElement('option');option.value=value;option.textContent=text;select.append(option);});level.parentElement.insertBefore(label,level);level.parentElement.insertBefore(select,level);}
@@ -118,6 +119,45 @@ function addPrivateSimulator(){
   privateSimulatorRestore();
 }
 
+function addHashimotoAnalysis(){
+  const root=$('sandbox');if(!root||$('hashimoto-analysis-card'))return;
+  const card=document.createElement('details');card.id='hashimoto-analysis-card';card.className='private-card';card.open=true;
+  card.innerHTML='<summary>🧬 Hashimoto-Simulator · fiktive Blutwerte und Vergleichsanalyse</summary><p>Diese Ansicht erzeugt ausschließlich fiktive Personen und synthetische Testwerte. Sie prüft Regelkonsistenz, verknüpft ausgewählte Kontextfaktoren mit der versionierten Wissensbasis und zeigt mögliche Erklärungsrichtungen – keine Diagnose, Prognose oder Therapieempfehlung.</p><div class="hashimoto-controls"><label>Fiktive Person<select id="hashimoto-profile"></select></label><label>Laborwert-Konstellation<select id="hashimoto-pattern"></select></label><button id="hashimoto-generate" type="button">🧪 Neue synthetische Blutwerte generieren</button><button id="hashimoto-save" type="button">Szenario im verschlüsselten Tresor speichern</button></div><p id="hashimoto-status" role="status"></p><div id="hashimoto-current" aria-live="polite"></div><h3>Analyse und mögliche Kontexte</h3><div id="hashimoto-findings" aria-live="polite"></div><h3>📉 Vergleichsdarstellung</h3><label>Mit früherem Szenario vergleichen<select id="hashimoto-compare"></select></label><div id="hashimoto-comparison" aria-live="polite"></div><svg id="hashimoto-chart" viewBox="0 0 640 290" width="100%" role="img" aria-label="Vergleich synthetischer Laborwerte"></svg><details><summary>Regelbasis und Grenzen</summary><p>Verknüpfte qualitative Hinweise: Calcium/Eisen/Kaffee/Soja, PPI, Biotin, iodhaltige Kontexte/Amiodaron, Östrogen sowie die zeitliche T3-Rückkopplung aus dem vorhandenen Wissenskatalog. Diese Hinweise werden nicht zu individuellen Prozentwerten oder Ursachenbeweisen umgerechnet.</p><p>TSH, fT4 und fT3 werden im synthetischen Testmodell auf interne Testgrenzen bezogen. anti-TPO und anti-Tg werden nur angezeigt; es gibt dafür in dieser Version keine diagnostische Regel.</p><p>Alle erzeugten Werte tragen die Modellversion und bleiben von der echten Gesundheitsakte getrennt.</p></details>';
+  root.append(card);
+  const profileSelect=$('hashimoto-profile'),patternSelect=$('hashimoto-pattern'),status=$('hashimoto-status'),currentOut=$('hashimoto-current'),findingsOut=$('hashimoto-findings'),compareSelect=$('hashimoto-compare'),comparisonOut=$('hashimoto-comparison'),svg=$('hashimoto-chart');
+  for(const p of HASHIMOTO_PROFILES){const option=document.createElement('option');option.value=p.id;option.textContent=`${p.name} · ${p.age} Jahre · ${p.note}`;profileSelect.append(option);}
+  for(const p of HASHIMOTO_PATTERNS){const option=document.createElement('option');option.value=p.id;option.textContent=p.label;patternSelect.append(option);}
+  let current=null,history=[];
+  const fmt=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:2});
+  function tableFor(scenario){
+    const table=document.createElement('table');table.className='hashimoto-values';const head=document.createElement('tr');for(const text of ['Messgröße','Wert','Einheit','Synthetische Testgrenze']){const th=document.createElement('th');th.textContent=text;head.append(th);}table.append(head);
+    for(const [key,range] of Object.entries(scenario.test_ranges)){const tr=document.createElement('tr');const state=key==='antiTPO'||key==='antiTG'?'nur Anzeige':(scenario.values[key]<range.low?'unter Testgrenze':scenario.values[key]>range.high?'über Testgrenze':'innerhalb');for(const text of [key,fmt(scenario.values[key]),range.unit,`${fmt(range.low)}–${fmt(range.high)} · ${state}`]){const cell=document.createElement('td');cell.textContent=text;tr.append(cell);}table.append(tr);}return table;
+  }
+  function renderCurrent(){
+    currentOut.replaceChildren();if(!current){currentOut.textContent='Noch kein Szenario erzeugt.';return;}
+    const title=document.createElement('p');title.textContent=`${current.profile.name} · ${current.profile.age} Jahre · ${current.pattern.label} · Seed ${current.seed}`;const note=document.createElement('p');note.textContent='Fiktive Person / synthetische Werte · Modell '+current.rule_version;currentOut.append(title,note,tableFor(current));
+  }
+  function renderFindings(){
+    findingsOut.replaceChildren();if(!current)return;const result=analyzeHashimotoScenario(current);const summary=document.createElement('p');summary.textContent=`Status: ${result.status==='coherent'?'synthetisch regelkonsistent':result.status==='discordant'?'unstimmig / klärungsbedürftig':'nicht ausreichend bewertbar'} · Keine klinische Freigabe`;findingsOut.append(summary);
+    for(const finding of result.findings){const d=document.createElement('details');const s=document.createElement('summary');s.textContent=`${finding.title} · ${finding.severity}`;const p=document.createElement('p');p.textContent=finding.text;d.append(s,p);if(finding.fact_ids?.length){const evidence=document.createElement('small');evidence.textContent=' Wissensbasis-Fakten: '+finding.fact_ids.join(', ')+' · qualitativ, nicht freigegeben.';d.append(evidence);}findingsOut.append(d);}
+    const limits=document.createElement('p');limits.textContent='Grenzen: '+result.limits.join(' ');findingsOut.append(limits);
+  }
+  function drawComparison(other){
+    svg.replaceChildren();comparisonOut.replaceChildren();if(!current||!other){comparisonOut.textContent='Erzeuge mindestens zwei synthetische Szenarien, um sie zu vergleichen.';return;}
+    const comparison=compareHashimotoScenarios(current,other),p=document.createElement('p');p.textContent=`Aktuell: ${current.pattern.label} · Vergleich: ${other.pattern.label}. Werte sind Differenzen zwischen zwei synthetischen Läufen, keine klinische Veränderung.`;comparisonOut.append(p);
+    const table=document.createElement('table');table.className='hashimoto-values';const head=document.createElement('tr');for(const text of ['Messgröße','Aktuell','Vergleich','Differenz']){const th=document.createElement('th');th.textContent=text;head.append(th);}table.append(head);for(const row of comparison.rows){const tr=document.createElement('tr');for(const text of [row.analyte,`${fmt(row.current)} ${row.unit}`,`${fmt(row.other)} ${row.unit}`,`${row.delta>=0?'+':''}${fmt(row.delta)} ${row.unit}`]){const td=document.createElement('td');td.textContent=text;tr.append(td);}table.append(tr);}comparisonOut.append(table);
+    const ns='http://www.w3.org/2000/svg',width=640,base=250,groupWidth=width/comparison.rows.length;for(const [index,row] of comparison.rows.entries()){const max=Math.max(1,row.current,row.other),x=groupWidth*index+groupWidth/2;for(const [offset,value,color,label] of [[-13,row.current,'#2563eb','aktuell'],[13,row.other,'#f59e0b','Vergleich']]){const bar=document.createElementNS(ns,'rect');bar.setAttribute('x',String(x+offset-8));bar.setAttribute('y',String(base-170*value/max));bar.setAttribute('width','16');bar.setAttribute('height',String(170*value/max));bar.setAttribute('fill',color);bar.setAttribute('aria-label',`${label} ${row.analyte} ${fmt(value)} ${row.unit}`);svg.append(bar);}const labelNode=document.createElementNS(ns,'text');labelNode.setAttribute('x',String(x));labelNode.setAttribute('y','270');labelNode.setAttribute('text-anchor','middle');labelNode.textContent=row.analyte;svg.append(labelNode);}const legend=document.createElementNS(ns,'text');legend.setAttribute('x','12');legend.setAttribute('y','18');legend.textContent='Blau: aktuell · Orange: Vergleich · je Messgröße eigene relative Säule';svg.append(legend);
+  }
+  function renderCompareOptions(){compareSelect.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent='Kein Vergleich';compareSelect.append(empty);history.filter(s=>s.id!==current?.id).forEach(s=>{const option=document.createElement('option');option.value=s.id;option.textContent=`${s.profile.name} · ${s.pattern.label} · ${s.seed}`;compareSelect.append(option);});const other=history.find(s=>s.id===compareSelect.value);drawComparison(other);}
+  function renderAll(){renderCurrent();renderFindings();renderCompareOptions();}
+  privateHashimotoRestore=()=>{history=Array.isArray(privateSession?.hashimoto_scenarios)?privateSession.hashimoto_scenarios:[];current=privateSession?.hashimoto_current||history[0]||null;renderAll();};
+  async function persist(){if(!privateSessionSave){status.textContent='Vorschau erzeugt. Zum verschlüsselten Speichern zuerst den privaten Gerätespeicher entsperren.';return;}privateSession={...privateSession,hashimoto_current:current,hashimoto_scenarios:history.slice(0,8)};await privateSessionSave(privateSession);status.textContent='Synthetisches Szenario verschlüsselt lokal gespeichert.';}
+  $('hashimoto-generate').onclick=async()=>{try{const seed=`${Date.now()}-${Math.random()}`;current=generateHashimotoScenario({profileId:profileSelect.value,patternId:patternSelect.value,seed});history=[current,...history.filter(s=>s.id!==current.id)].slice(0,8);renderAll();await persist();}catch(error){status.textContent=error.message;}};
+  $('hashimoto-save').onclick=async()=>{try{if(!current)throw Error('Zuerst ein synthetisches Szenario erzeugen.');await persist();}catch(error){status.textContent=error.message;}};
+  compareSelect.onchange=()=>drawComparison(history.find(s=>s.id===compareSelect.value));
+  privateHashimotoRestore();
+}
+
 function addPrivateJournal(){
   const root=$('sandbox');if(!root||$('private-journal-card'))return;
   const card=document.createElement('details');card.id='private-journal-card';card.open=false;
@@ -167,7 +207,7 @@ function showPrivateSetup(unlock){
   $('private-submit').onclick=async e=>{e.preventDefault();const password=$('private-password').value;
     try { if(!unlock && password!==$('private-password2').value) throw Error('Die Passwörter stimmen nicht überein.');
       const session=unlock?await unlockPrivateVault(password):await savePrivateVault({version:1,profile:{name:$('private-name').value.trim(),note:$('private-note').value.trim()},preferences:{},created_at:new Date().toISOString()},password);
-      privateSession=session.payload;privateSessionSave=session.save;dialog.close();privateSimulatorRestore();privateJournalRestore();privateZoneRefresh(); $('private-status').textContent='Verschlüsselter Gerätespeicher eingerichtet.'; message('Privater Gerätespeicher geöffnet.');
+      privateSession=session.payload;privateSessionSave=session.save;dialog.close();privateSimulatorRestore();privateJournalRestore();privateZoneRefresh();privateHashimotoRestore(); $('private-status').textContent='Verschlüsselter Gerätespeicher eingerichtet.'; message('Privater Gerätespeicher geöffnet.');
     } catch(error) {$('private-error').textContent=error.message;}
   };
 }
@@ -182,6 +222,7 @@ async function checkForUpdate(){
 
 async function initPrivateDevice(){
   addPrivateSimulator();
+  addHashimotoAnalysis();
   addPrivateJournal();
   addPrivateDailyCheckin();
   addPersonalZone();

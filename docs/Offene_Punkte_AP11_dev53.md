@@ -26,3 +26,14 @@
 - End-to-End-Prüfung der lokalen Verschlüsselung mit echten, aber kontrollierten Testprofilen
 - Vollständige Berichte und Versionsvergleich
 - Weitere Barrierefreiheits- und Bildschirmgrößenprüfungen
+
+## Hashimoto-Simulator – offen
+
+- Medizinische und klinische Prüfung der Musterlogik, Testgrenzen und aller
+  Kontext-Hinweise
+- Fachliche Verifikation von Antikörperwerten, Messmethoden und Laborgrenzen;
+  aktuell werden anti-TPO/anti-Tg nur angezeigt
+- iPad-/Safari-/Raspberry-Pi-Abnahme der neuen Analyseansicht
+- Ausbau der Wissensbasis nur nach Quellenprüfung; qualitative Hinweise dürfen
+  weiterhin nicht automatisch in individuelle Ursachen, Prognosen oder Dosen
+  umgerechnet werden

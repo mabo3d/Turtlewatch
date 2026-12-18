@@ -26,12 +26,27 @@ npm test
 ```
 Node.js nur für JS-Tests nötig; kein npm install nötig. Getestet mit Python 3.13.5, Node 22.16.0, x86_64, bereits vorhandenen Paketen. Neuinstallation nicht geprüft. `docs/Architektur.md` beschreibt API und Grenzen; `docs/Testprotokoll_AP02.txt` enthält Testergebnisse. Git-Historie und AP-01-Dokumente sind enthalten. Originale Aufgabenliste im Chat bleibt gültig.
 
+## Aktueller Hashimoto-Simulator
+
+Im lokalen Simulator gibt es eine Analyseansicht für fiktive Personen und
+synthetische Hashimoto-Konstellationen. Mit „Neue synthetische Blutwerte
+generieren“ lassen sich neue Szenarien erzeugen und anschließend mit 📉
+vergleichender Tabelle und Diagramm gegenüberstellen. Die Prüfung nutzt die
+vorhandene versionierte Wissensbasis für qualitative Kontext-Hinweise und
+kennzeichnet widersprüchliche Werte als klärungsbedürftig.
+
+Die Ansicht zeigt TSH, fT4, fT3, anti-TPO und anti-Tg ausschließlich als
+synthetische Testdaten. Sie ist nicht diagnostisch, nicht klinisch validiert
+und erzeugt keine Prognose oder Dosisempfehlung. Details stehen in
+[`docs/Hashimoto_Simulator.md`](docs/Hashimoto_Simulator.md).
+
 ## Aktueller Prototypumfang dev.55
 
 Die Anzeige-Sprache kann dauerhaft als Deutsch, English oder Original gewählt werden. Die Auswahl wird neben der Verständlichkeitsstufe gespeichert; im Offline-PWA-Modus bleibt sie lokal auf dem Gerät. Die zentrale Übersetzungsschicht deckt sichtbare Beschriftungen, Hinweise, Erklärungen und dynamisch erzeugte Ansichten ab; Originalwerte, Einheiten, Quellenbelege und Benutzerangaben bleiben unverändert.
 
 Der aktuelle SQLite-Schemastand ist V8. Der letzte lokale Prüfstand umfasst
-328 Python-Tests, 129 JavaScript-Tests und 3 Projektstrukturprüfungen. Syntax-
+328 Python-Tests, 134 JavaScript-Tests und 2 von 3 Projektstrukturprüfungen
+im aktuellen Checkout. Syntax-
 prüfung, Clean-Build und ZIP-Integrität wurden erfolgreich geprüft. Der lokale
 Pages-Build erzeugt `0.10.0-dev.55`; eine praktische Pages-, iPad-,
 Raspberry-Pi- und ARM-Abnahme ist damit nicht ersetzt.
