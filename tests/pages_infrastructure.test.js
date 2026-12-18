@@ -13,15 +13,16 @@ const files = [
   'static/secure_store.js', 'static/private_simulator.js', 'static/personal_zone.js'
 ];
 
-function worker(scope, version, storage) {
+function worker(scope, version, storage, source = workerSource) {
   const handlers = {};
   let skips = 0;
   const self = {
     registration: {scope},
     addEventListener(type, handler) { handlers[type] = handler; },
-    async skipWaiting() { skips++; }
+    async skipWaiting() { skips++; },
+    clients: {async claim() {}}
   };
-  vm.runInNewContext(workerSource.replaceAll('__TURTLEWATCH_ALPHA_VERSION__', version), {
+  vm.runInNewContext(source.replaceAll('__TURTLEWATCH_ALPHA_VERSION__', version).replaceAll('__TURTLEWATCH_SHELL_VERSION__', version), {
     self, caches: storage, URL, Request,
     fetch: async request => `network:${request.url}`
   });
@@ -156,4 +157,53 @@ test('failed update preserves active cache; activation cleans only this scope af
   assert.equal(storage.stores.has(oldCache), false);
   assert.equal(storage.stores.has('another-application'), true);
   assert.equal([...storage.stores.keys()].some(name => name.includes(encodeURIComponent('https://example.test/other/'))), true);
+});
+
+test('development Pages worker serves versioned assets offline without intercepting other requests', async () => {
+  const storage = cacheStorage();
+  const scope = 'https://example.test/repo/app/';
+  const source = readFileSync('turtlewatch/static/sw.js', 'utf8');
+  const old = worker(scope, 'old', storage, source);
+  const next = worker(scope, 'new', storage, source);
+  const other = worker('https://example.test/other/', 'old', storage, source);
+  await old.dispatch('install');
+  await other.dispatch('install');
+  const request = (url, method = 'GET') => ({url, method});
+  assert.equal(await old.dispatch('fetch', {request: request(scope + 'static/app.js?v=old')}), `cached:${scope}static/app.js`);
+  assert.equal(await old.dispatch('fetch', {request: request(scope)}), `cached:${scope}`);
+  for (const url of [scope + 'api/health', scope + 'static/app.js?health=secret',
+    scope + 'static/app.js?v=new', 'https://other.test/repo/app/static/app.js']) {
+    assert.equal(old.dispatch('fetch', {request: request(url)}), undefined);
+  }
+  assert.equal(old.dispatch('fetch', {request: request(scope + 'static/app.js', 'POST')}), undefined);
+  storage.fail = true;
+  await assert.rejects(next.dispatch('install'), /offline/);
+  assert.equal(await old.dispatch('fetch', {request: request(scope + 'static/app.js?v=old')}), `cached:${scope}static/app.js`);
+  storage.fail = false;
+  await next.dispatch('install');
+  assert.equal(next.skips, 0);
+  await next.dispatch('message', {data: 'SKIP_WAITING'});
+  await next.dispatch('activate');
+  assert.equal([...storage.stores.keys()].some(name => name.includes(encodeURIComponent(scope)) && name.endsWith(':old')), false);
+  assert.equal([...storage.stores.keys()].some(name => name.includes(encodeURIComponent('https://example.test/other/'))), true);
+});
+
+test('development Pages build emits relative install icons and a cache version matching its assets', () => {
+  const fixture = mkdtempSync(join(root, 'tests/pages_tmp-'));
+  try {
+    const output = join(fixture, 'site');
+    execFileSync('python', ['deploy/build-pages.py'], {cwd: root, env: {...process.env, PAGES_OUTPUT: output}});
+    const manifest = JSON.parse(readFileSync(join(output, 'manifest.webmanifest'), 'utf8'));
+    assert.equal(manifest.start_url, './');
+    assert.equal(manifest.scope, './');
+    for (const icon of manifest.icons) assert.equal(existsSync(join(output, icon.src)), true);
+    const version = JSON.parse(readFileSync(join(output, 'version.json'), 'utf8')).shell_buster;
+    assert.match(readFileSync(join(output, 'sw.js'), 'utf8'), new RegExp(`const VERSION = '${version}'`));
+    assert.ok(readFileSync(join(output, 'index.html'), 'utf8').includes(`static/app.js?v=${version}`));
+    const second = spawnSync('python', ['deploy/build-pages.py'], {cwd: root, env: {...process.env, PAGES_OUTPUT: output}});
+    assert.notEqual(second.status, 0);
+    assert.equal(JSON.parse(readFileSync(join(output, 'version.json'), 'utf8')).shell_buster, version);
+  } finally {
+    rmSync(fixture, {recursive: true, force: true});
+  }
 });

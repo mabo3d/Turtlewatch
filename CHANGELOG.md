@@ -1,4 +1,10 @@
 # Änderungsprotokoll
+## Integrationsstand nach dev.55
+- Die beiden Entwicklungszweige und ihre unterschiedlichen statischen Builds sind zusammengeführt; beide Pages-Workflows erfordern einen manuellen Start mit ausdrücklicher Bestätigung.
+- Der umfangreichere Entwicklungsbuild startet wieder einschließlich privater Funktionen; sein Service Worker speichert nur die eigene Programmhülle je Scope, einschließlich versionierter Dateien. Updates warten auf Bestätigung oder das Schließen alter Seiten.
+- Der Reset des lokalen Forschungsservers löscht Testdaten transaktional und erhält bestehende Katalog- und Wissensdaten. Im statischen Betrieb ist dafür kein Server erforderlich; ein vorhandener Tresor muss zuerst entsperrt werden.
+- Zwei Builds sind keine Freigabe und dürfen nicht auf derselben Origin als isolierte Umgebungen behandelt werden. Geräte-, Freigabe- und Zielprüfungen stehen weiterhin aus.
+
 ## Unveröffentlichte statische Alpha
 - Separater GitHub-Pages-Build mit relativen Pfaden, Manifest, App-Symbolen und auf das Unterverzeichnis begrenztem Service Worker. Der Veröffentlichungsworkflow wird ausschließlich manuell und nach ausdrücklicher Bestätigung ausgelöst.
 - Lokal nutzbar sind ein verschlüsselter IndexedDB-Tresor mit Export/Import, ein einfaches Testjournal und ein nominaler Testsimulator. Bisherige Server-/Forschungsmodule sind nicht Bestandteil der Alpha; keine medizinische Freigabe.
@@ -6,13 +12,13 @@
 - Der entsperrte lokale Tresor kann nach Sicherungshinweis und Bestätigung gelöscht werden. Eine zwischenzeitliche Änderung oder auch der erneute Import derselben Sicherung verhindert das Löschen bzw. Speichern aus einer veralteten Ansicht.
 - Beschlüsse DEC-007/008 und ADR-10, Alpha-Vorgängerpaket, Zielrepository, Pages-Einstellungen, Origin-Trennung und iPad-Abnahme konnten nicht vollständig überprüft werden; keine Veröffentlichung erfolgt.
 
-## V0.10.0-dev.43 – Stabilisierung und Hilfe-Sprachstufen
+## Separater dev.43-Zweig – Stabilisierung und Hilfe-Sprachstufen
 - Modulhilfe vollständig auf drei Verständlichkeitsstufen erweitert (Stufe 1/2/3 für Titel, Beschreibung, Funktionen und Tipps je Modul).
 - Hilfe-Buttons aktualisieren ihre Modulbezeichnung jetzt bei Sprachstufenwechsel ohne Neuladen.
 - Host-Freigaben für den lokalen Zugriff über mehrere Geräte konfigurierbar (`TURTLEWATCH_ALLOWED_HOSTS`, kommasepariert) statt fest an eine einzelne LAN-IP gebunden.
 - Hostliste robust erweitert: `TURTLEWATCH_ALLOWED_HOSTS` akzeptiert auch URL-/Port-Formate und normalisiert auf reine Hostnamen/IPs.
 - Hostnormalisierung erweitert: IPv6-Hosteinträge mit Port (z. B. `[::1]:8765`) werden korrekt akzeptiert.
-- `POST /api/v1/app/reset` baut die lokale Datenbank jetzt aus Schema/Seeds neu auf; dadurch schlagen Resets trotz append-only Triggern in Simulator-/Planungstabellen nicht fehl.
+- `POST /api/v1/app/reset` wurde gegen append-only Trigger abgesichert; der Integrationsstand verwendet dafür einen transaktionalen Reset statt eines Datenbank-Neubaus.
 - Simulator-Kontextabfrage gegen fehlende DOM-Elemente gehärtet (kein Nullzugriff auf `sim-toggle`/`sim-workspace`).
 - Privater Reset-Flow zeigt Server-/Lokalfehler explizit statt Fehler still zu verwerfen.
 - Kryptoprüfung im privaten Tresor vor Zufalls- und Schlüsseloperationen vereinheitlicht (klare Fehlermeldung bei fehlender WebCrypto-Unterstützung).
@@ -22,6 +28,69 @@
 - Serverausfall im UI robuster behandelt: Netz-/Fetch-Fehler liefern jetzt eine klare Offline-Meldung statt technischer Browser-Fehlertexte.
 - Bei Serverausfall lädt die Oberfläche den zuletzt lokal gespeicherten Einstellungs-/Statusstand und hält die Sprachstufe lokal nutzbar.
 - Automatisierte Suite nach Stand dieser Änderung: 127 JavaScript-Tests bestanden.
+## V0.10.0-dev.55 – Persistente Anzeigesprache
+- Separate Einstellung für Deutsch, English oder Original ergänzt; die Verständlichkeitsstufe bleibt unabhängig.
+- Speicherung im SQLite-Backend und lokal im Offline-PWA-Modus ergänzt.
+- Datenbankschema auf Version 8 migriert; Reset setzt die Sprache auf Deutsch zurück.
+- Hinweis dokumentiert: Die vollständige Auslagerung aller Modultexte in Übersetzungskataloge folgt separat.
+
+## V0.10.0-dev.54 – Build-, Status- und Startkonsistenz
+- Lokaler Standardstart auf `0.0.0.0:8765` angepasst.
+- Aktuellen Arbeitsstand, Buildbericht und offene Punkte ergänzt.
+- Syntax-, Clean-Build-, Test- und ZIP-Prüfungen dokumentiert.
+
+## V0.10.0-dev.53 – Globale Eingabesperre im Anordnungsmodus
+- Interaktionen werden im Capture-Phase-Ereignisfilter zusätzlich global blockiert.
+- Damit bleiben auch dynamisch nachgeladene Dropdowns, `details`, Eingabefelder und Navigation gesperrt.
+- Erlaubt bleiben ausschließlich Anordnungsschalter, Verschiebegriff und native Größenänderung.
+
+## V0.10.0-dev.52 – Eingabesperre beim Anordnen
+- Während „Fenster anordnen“ sind Modul-Eingaben, Links, Aufklappbereiche und Tastaturfokus gesperrt.
+- Verschiebegriff, Größenänderung und „Anordnung fertig“ bleiben bedienbar.
+- Vorherige `disabled`- und Tabulatorzustände werden beim Beenden vollständig wiederhergestellt.
+
+## V0.10.0-dev.51 – Widget-Abstand zur Navigation
+- Die obere Widget-Grenze berücksichtigt jetzt Kopfzeile, Warnhinweis, Navigation und Statuszeile.
+- Damit überdecken angeordnete Fenster keine festen Bedienelemente der App mehr.
+
+## V0.10.0-dev.50 – Layout-Neuberechnung beim Simulatorwechsel
+- Widget-Geometrie wird nach Navigation und globaler Simulator-Umschaltung erneut begrenzt.
+- Widgets ohne gespeicherte Position erhalten ebenfalls eine sichere sichtbare Ausgangsposition.
+- Verhindert, dass der Simulator beim Wechsel des globalen Szenariomodus über Kopfbereich oder Navigation liegt.
+
+## V0.10.0-dev.49 – Widget-Positionen sicher begrenzen
+- Gespeicherte Widget-Fenster werden beim Laden und bei Größenänderungen unterhalb von Kopfbereich und Navigation gehalten.
+- Veraltete oder zu große lokale Fensterlayouts werden automatisch an die aktuelle Bildschirmgröße angepasst.
+- Eine bereinigte Position wird wieder lokal gespeichert, damit der Fehler nicht bei jedem Start erneut erscheint.
+
+## V0.10.0-dev.48 – Offline-first PWA und GitHub Pages
+- Statischer GitHub-Pages-Build mit relativen Projektpfaden, eigenem Service-Worker-Stamm und PWA-Manifest ergänzt.
+- Private Funktionen bleiben lokal verschlüsselt; serverabhängige Testmodule werden im statischen Betrieb ausgeblendet.
+- GitHub Pages wird ausschließlich für HTTPS-Bereitstellung und Updates verwendet; persönliche Daten werden nicht veröffentlicht.
+- Der Raspberry Pi bleibt als optionale serverseitige Bereitstellung erhalten.
+
+## V0.10.0-dev.47 – Fokussierter Forschungs- und Testprototyp
+- Historische Browser-Abnahmeskripte und der einmalige Solververgleich aus dem Entwicklungsarchiv entfernt.
+- Der CI-Lauf prüft weiterhin die Kernfunktionalität, Datenvalidierung, Verschlüsselung, Offline-Isolation und Revisionslogik.
+- Medizinische Freigabesperren und Hinweise gegen Dosisempfehlungen bleiben unverändert.
+
+## V0.10.0-dev.46 – Nachvollziehbarkeit der Beobachtungszone
+- Persönliche Laborverläufe zeigen die zugrunde liegenden zeitlich verbundenen Messpunkte und eine technische Datenqualitätsangabe.
+- Keine medizinische Bewertung, Kausalitätsbehauptung oder Dosisempfehlung.
+
+## V0.10.0-dev.45 – Beobachteter Laborverlauf
+- Persönliche Beobachtungszonen zeigen zusätzlich einen rein rechnerischen Verlauf aus mindestens zwei zeitlich verbundenen Laborwerten.
+- Trend und Delta werden ausdrücklich als Messwertbeschreibung, nicht als Wirkungs- oder Kausalitätsnachweis gekennzeichnet.
+- Keine Änderung an Dosislogik, medizinischer Freigabe oder Verschlüsselung.
+
+## V0.10.0-dev.44 – Strukturierte private Beobachtungen
+- Private Journal-Einträge werden vor der verschlüsselten Speicherung typisiert, zeitlich normalisiert und validiert.
+- Laborwerte benötigen eine numerische Zahl und Einheit; Tageschecks werden auf bekannte Auswahlwerte geprüft.
+- Die Offline-App-Shell enthält die neue Validierungslogik. Keine Dosisempfehlung und keine klinische Bewertung.
+
+## V0.10.0-dev.43 – CI-Basis für die weitere Entwicklung
+- GitHub Actions verwendet die vollständige Git-Historie (`fetch-depth: 0`), damit historische Baseline-Tags wie `v0.2` für die Projektprüfung verfügbar sind.
+- Keine fachlichen oder medizinischen Modelländerungen.
 
 ## V0.10.0-dev.42 – Technischer Abschlussabgleich
 - Verschlüsselter Speicher für Tablettenteiler-Bestände und Szenarien; keine Gesundheitsdatenpersistenz im Optimierer-localStorage.

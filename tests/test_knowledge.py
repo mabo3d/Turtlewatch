@@ -52,7 +52,7 @@ def test_migration_v3(setup):
         db.execute('PRAGMA user_version=3')
     migrate(p); migrate(p)
     with connection(p) as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0]==7
+        assert db.execute('PRAGMA user_version').fetchone()[0]==8
         assert tuple(db.execute('SELECT language_level,revision FROM settings').fetchone())==(3,9)
         assert db.execute('SELECT count(*) FROM knowledge_fact').fetchone()[0]==84
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
@@ -128,7 +128,7 @@ def test_dev21_v7_upgrade_preserves_prior_evidence_and_plans(setup):
     before=c.get(history_url).json();assert before[0]['result']['rule_version']=='AP11-research-3'
     migrate(p);migrate(p)
     with connection(p) as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0]==7
+        assert db.execute('PRAGMA user_version').fetchone()[0]==8
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
         for old,table in ((old_facts,'knowledge_fact'),(old_sources,'knowledge_source')):
             for row in old:assert tuple(db.execute(f'SELECT * FROM {table} WHERE id=? AND revision=?',row[:2]).fetchone())==row

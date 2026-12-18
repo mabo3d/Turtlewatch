@@ -19,29 +19,29 @@ def test_static(client):
         assert client.get('/static/'+name).status_code==200
     assert client.get('/').headers['cache-control']=='no-store'
 def test_settings(client):
-    assert client.get('/api/v1/settings').json()=={'language_level':2,'revision':0}
-    assert client.put('/api/v1/settings',json={'language_level':3,'revision':0}).json()=={'language_level':3,'revision':1}
+    assert client.get('/api/v1/settings').json()=={'language_level':2,'display_language':'de','revision':0}
+    assert client.put('/api/v1/settings',json={'language_level':3,'display_language':'en','revision':0}).json()=={'language_level':3,'display_language':'en','revision':1}
     assert client.get('/api/v1/settings').json()['language_level']==3
 @pytest.mark.parametrize('body',[{'language_level':0,'revision':0},{'language_level':4,'revision':0},{'language_level':'2','revision':0},{'language_level':True,'revision':0},{'language_level':2,'revision':-1},{'language_level':2,'revision':0,'clinical_ready':True},{}])
 def test_validation(client,body):
     assert client.put('/api/v1/settings',json=body).status_code==422
     assert client.get('/api/v1/settings').json()['revision']==0
 def test_conflict(client):
-    assert client.put('/api/v1/settings',json={'language_level':1,'revision':0}).status_code==200
-    assert client.put('/api/v1/settings',json={'language_level':3,'revision':0}).status_code==409
+    assert client.put('/api/v1/settings',json={'language_level':1,'display_language':'original','revision':0}).status_code==200
+    assert client.put('/api/v1/settings',json={'language_level':3,'display_language':'de','revision':0}).status_code==409
     assert client.get('/api/v1/settings').json()['language_level']==1
 def test_origin(client):
-    assert client.put('/api/v1/settings',json={'language_level':1,'revision':0},headers={'Origin':'https://foreign.example'}).status_code==403
-    assert client.put('/api/v1/settings',json={'language_level':1,'revision':0},headers={'Origin':'http://testserver'}).status_code==200
+    assert client.put('/api/v1/settings',json={'language_level':1,'display_language':'de','revision':0},headers={'Origin':'https://foreign.example'}).status_code==403
+    assert client.put('/api/v1/settings',json={'language_level':1,'display_language':'de','revision':0},headers={'Origin':'http://testserver'}).status_code==200
     assert client.get('/',headers={'Host':'foreign.example'}).status_code==400
 def test_content_type(client):
     assert client.put('/api/v1/settings',content='{}').status_code==415
 def test_persistence(tmp_path):
     path=tmp_path/'db.sqlite3'
     with TestClient(create_app(path)) as c:
-        c.put('/api/v1/settings',json={'language_level':1,'revision':0})
+        c.put('/api/v1/settings',json={'language_level':1,'display_language':'de','revision':0})
     with TestClient(create_app(path)) as c:
-        assert c.get('/api/v1/settings').json()=={'language_level':1,'revision':1}
+        assert c.get('/api/v1/settings').json()=={'language_level':1,'display_language':'de','revision':1}
 def test_future_schema(tmp_path):
     path=tmp_path/'db.sqlite3'; migrate(path)
     with connection(path) as db: db.execute('PRAGMA user_version=999')
@@ -81,8 +81,13 @@ def test_normalize_host():
     assert normalize_host('IPAD-A.LOCAL')=='ipad-a.local'
     assert normalize_host('')==''
 
-def test_app_reset_clears_synthetic_state_but_keeps_catalog(client):
+def test_app_reset_clears_synthetic_state_but_keeps_catalog(client, tmp_path):
+    with connection(tmp_path/'test.sqlite3') as db:
+        db.execute("INSERT INTO ingredient VALUES ('test-custom', 'Custom', 'test')")
     baseline=client.post('/api/v1/health/records',json={'synthetic':True,'label':'TEST-RESET'}).json()['id']
+    event={'synthetic':True,'effective_at':'2026-01-02T12:00:00+01:00','source':{'kind':'synthetic_manual','reference':'TEST-SOURCE'},'data':{'kind':'lab','analyte':'TEST-ANALYTE','quantity':{'value':'2.50','unit':'mIU/L'}}}
+    assert client.post(f'/api/v1/health/records/{baseline}/events',json=event).status_code==201
+    assert client.post('/api/v1/health/simulations',json={'synthetic':True,'label':'TEST-COPY','baseline_id':baseline}).status_code==201
     client.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-SIM','baseline_id':baseline}).json()['id']
     assert client.put('/api/v1/settings',json={'language_level':3,'revision':0}).status_code==200
     assert client.post('/api/v1/app/reset',json={'confirm':False}).status_code==400
@@ -92,5 +97,13 @@ def test_app_reset_clears_synthetic_state_but_keeps_catalog(client):
     assert 'ingredient' in reset.json()['preserved']
     assert client.get('/api/v1/health/records').json()==[]
     assert client.get('/api/v1/simulator/workspaces').json()==[]
-    assert client.get('/api/v1/settings').json()=={'language_level':2,'revision':0}
+    assert client.get('/api/v1/settings').json()=={'language_level':2,'display_language':'de','revision':0}
     assert len(client.get('/api/v1/medications/catalog').json())>=1
+    with connection(tmp_path/'test.sqlite3') as db:
+        assert db.execute("SELECT COUNT(*) FROM ingredient WHERE id='test-custom'").fetchone()[0]==1
+        assert db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name='health_event_no_delete'").fetchone()[0]==1
+    new_record=client.post('/api/v1/health/records',json={'synthetic':True,'label':'TEST-AFTER'}).json()['id']
+    assert client.post(f'/api/v1/health/records/{new_record}/events',json=event).status_code==201
+    with pytest.raises(sqlite3.IntegrityError):
+        with connection(tmp_path/'test.sqlite3') as db:
+            db.execute('DELETE FROM health_event')

@@ -1,6 +1,61 @@
-# Arbeitsstand V0.2.1 – 12.12.2026
 **Aktueller Alpha-Stand:** Eine getrennte statische Fassung wird in `pages/` vorbereitet; sie ersetzt den nachfolgenden historischen Server-/RPi-Entwicklungsstand nicht vollständig. Funktionsumfang, ausstehende Beschlüsse und Abnahme siehe [Alpha_GitHub_Pages.md](Alpha_GitHub_Pages.md).
 
+# Arbeitsstand V0.10.0-dev.55 – aktueller Nachtrag
+
+Der aktuelle technische Ausgangspunkt ist `V0.10.0-dev.55` auf `main`. Die
+Offline-PWA wird über GitHub Pages bereitgestellt; private Gerätesimulatordaten
+bleiben lokal und verschlüsselt. Der aktuelle automatisierte Prüfstand umfasst
+328 Python-Tests, 139 JavaScript-Tests und 2 von 3 Projektstrukturprüfungen
+im aktuellen Checkout. Ein
+Clean-Build der Pages-Dateien und eine ZIP-Integritätsprüfung wurden bestanden.
+Der Datenbankstand ist SQLite V8. Java-Syntaxprüfung ist nicht anwendbar, weil
+das Repository keinen Java-Code enthält. Der lokale Pages-Build trägt
+`0.10.0-dev.55`; die Live-Bereitstellung und die praktische Geräteabnahme sind
+separat zu verifizieren.
+
+Die folgenden historischen AP-Abschnitte bleiben als Entwicklungsarchiv
+erhalten und sind nicht als aktueller Versionsstand zu lesen.
+
+## Laufzeitmodi
+
+Der GitHub-Pages-Build ist eine Offline-PWA. Dort sind der lokale Simulator,
+der private Gerätespeicher, Tageschecks/Beobachtungszone und verschlüsselter
+Export/Import verfügbar. Gesundheitsakte, Medikation, Wirkungsdatenbank und
+Forschungs-APIs benötigen den lokalen Python-Server. Die Statuskarten der
+lokalen Module zeigen nun „verfügbar“ statt fälschlich „Offen – nicht
+implementiert“.
+
+## Aktueller Ergänzungsstand: Hashimoto-Simulator
+
+Die lokale Simulatoransicht enthält einen synthetischen Hashimoto-Kontext mit
+fiktiven Personen, auswählbaren Laborwertmustern, dem Button zur Generierung
+neuer Blutwert-Szenarien, Regelkonsistenzprüfung, qualitativen Beleg-Hinweisen
+und einer 📉 Vergleichsansicht. TSH/fT4/fT3 werden nur gegen interne
+Testgrenzen geprüft; anti-TPO/anti-Tg werden angezeigt, aber nicht
+diagnostisch bewertet. Szenarien können im verschlüsselten lokalen Tresor
+gespeichert und verglichen werden. Die vollständige Funktionsbeschreibung ist
+in `docs/Hashimoto_Simulator.md` dokumentiert. Keine Diagnose, Prognose,
+Dosisempfehlung oder klinische Freigabe.
+
+## Aktuelle technische Aufgaben
+
+- [x] Offline-first Pages-Build mit relativem PWA-Pfad
+- [x] Lokale Widget-Anordnung mit Begrenzung unterhalb der Navigation
+- [x] Eingabesperre während „Fenster anordnen“
+- [x] Modulhilfe mit Funktionen, Tipp und Datenschutzhinweis
+- [x] Lokaler Simulator mit verschlüsseltem Gerätespeicher als Testprototyp
+- [x] Persistente Anzeige-Sprachpräferenz Deutsch/English/Original im Backend und Offline-PWA-Modus
+- [x] Zentrale UI-Übersetzung für sichtbare Texte, Labels, Hinweise, Erklärungen und dynamisch erzeugte Ansichten; Originalwerte und Quellen bleiben unverändert
+- [x] Synthetischer Hashimoto-Simulator mit Regenerierung, Regelkonsistenz, qualitativen Kontextbelegen und Vergleichsansicht
+- [x] Lokaler synthetischer Berichtsexport für privaten Tresor als HTML und JSON
+- [x] Gesamtpaket-Ausarbeitung mit mathematischer Kandidatenrangliste und rot/grün/blau Vergleichsgraphik
+- [ ] Echte End-to-End-Abnahme auf iPad/Safari mit mehreren Bildschirmgrößen
+- [ ] Raspberry-Pi-Installation und Zertifikat praktisch abnehmen
+- [ ] Medizinische, physiologische und individuelle Validierung
+- [ ] Vollständige freie Mehrwirkstoff- und Modellkopplung
+- [ ] Vollständige Berichts-, Export- und Wiederherstellungsabnahme; lokaler synthetischer HTML-/JSON-Bericht ist umgesetzt
+
+# Historischer Arbeitsstand
 AP-01: 01.01–01.07 erledigt auf Organisationsebene; 01.08 Abnahmekriterien definiert, fachliche Grenzwerte offen. AP-02 bis AP-17 unverändert offen. Keine App-Implementierung oder medizinische Validierung nachgewiesen.
 Nächster Schritt: AP-02 technische Grundstruktur. Bestehende Aufgaben-IDs und Anforderungen bleiben gültig.
 

@@ -37,7 +37,7 @@ def test_migration(tmp_path):
  p=tmp_path/'x.db';migrate(p)
  with connection(p) as db:db.execute('DROP TABLE planning_revision');db.execute('DROP TABLE research_run');db.execute('PRAGMA user_version=5');db.execute('UPDATE settings SET language_level=3')
  migrate(p);migrate(p)
- with connection(p) as db:assert db.execute('PRAGMA user_version').fetchone()[0]==7;assert db.execute('SELECT language_level FROM settings').fetchone()[0]==3
+ with connection(p) as db:assert db.execute('PRAGMA user_version').fetchone()[0]==8;assert db.execute('SELECT language_level FROM settings').fetchone()[0]==3
 
 def test_context(tmp_path):
  with TestClient(create_app(tmp_path/'x.db')) as c:

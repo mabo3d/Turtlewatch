@@ -24,6 +24,8 @@ Zum lokalen Prüfen: `sh pages/build.sh /pfad/zu/neuem-verzeichnis`. Das Ziel da
 
 `.github/workflows/pages-alpha.yml` erstellt aus einer expliziten Dateiliste ein GitHub-Pages-Artefakt und veröffentlicht es **nur** nach manuellem Workflow-Start mit `confirm: deploy`; ein Push veröffentlicht nichts. Der Workflow ist auf GitHub Pages mit Quelle **GitHub Actions** ausgelegt, nicht auf „Deploy from a branch“. Er veröffentlicht in dem Repository, in dem er ausgeführt wird; er überträgt nichts automatisch nach `Turtlewatch-App`. Vor seiner Verwendung müssen Zielrepository, getrennte Origins, Beschlüsse und ausdrückliche Veröffentlichungsfreigabe geklärt sein. Pages-Aktivierung und Repository-Einstellungen erfolgen durch den Nutzer.
 
+Daneben existiert ein anderer, umfangreicherer Entwicklungsbuild aus `turtlewatch/static` mit `deploy/build-pages.py` und `.github/workflows/pages.yml`. Auch dieser Workflow erfordert einen manuellen Start mit `confirm: deploy`. Die beiden Builds sind nicht identisch und stellen keine gegenseitige Freigabe dar; für eine spätere Veröffentlichung muss ein Build ausdrücklich ausgewählt und geprüft werden.
+
 ## Installation und Datensicherung auf jedem iPad
 
 1. Erst nach Freigabe und Bereitstellung die bestätigte HTTPS-Adresse in Safari öffnen. Beim ersten Besuch muss eine Internetverbindung bestehen; warten, bis unter „Programmaktualisierung“ die gespeicherte Offline-Programmhülle gemeldet wird.

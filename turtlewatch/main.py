@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from typing import Literal
 from pathlib import Path
 import os
 from urllib.parse import urlparse
@@ -8,10 +9,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from turtlewatch.db import migrate, SCHEMA_VERSION
+from turtlewatch.db import connection, migrate, SCHEMA_VERSION
 from turtlewatch.services.state import settings, update_settings, Conflict
 
-VERSION = '0.10.0-dev.43'
+VERSION = '0.10.0-dev.55'
 STATIC = Path(__file__).parent / 'static'
 MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
 
@@ -49,6 +50,7 @@ def allowed_hosts():
 class SettingsUpdate(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     language_level: int = Field(ge=1,le=3)
+    display_language: Literal['de','en','original'] = 'de'
     revision: int = Field(ge=0)
 
 class SettingsResponse(SettingsUpdate):
@@ -94,6 +96,8 @@ def create_app(db_path=None):
         return JSONResponse({'error':{'code':'internal','message':'Interner Fehler'}},500)
     @app.get('/')
     def index(): return FileResponse(STATIC/'index.html')
+    @app.get('/sw.js')
+    def service_worker(): return FileResponse(STATIC/'sw.js', media_type='application/javascript')
     @app.get('/manifest.webmanifest')
     def manifest(): return FileResponse(STATIC/'manifest.webmanifest', media_type='application/manifest+json')
     @app.get('/version.json')
@@ -107,22 +111,25 @@ def create_app(db_path=None):
     @app.get('/api/v1/settings',response_model=SettingsResponse)
     def read_settings(): return settings(path)
     @app.put('/api/v1/settings',response_model=SettingsResponse)
-    def write_settings(body: SettingsUpdate): return update_settings(path,body.language_level,body.revision)
+    def write_settings(body: SettingsUpdate): return update_settings(path,body.language_level,body.display_language,body.revision)
     @app.post('/api/v1/app/reset')
     def reset_local_app(body: ResetRequest):
         if body.confirm is not True:
             return JSONResponse({'error':{'code':'confirmation_required','message':'Reset nicht bestätigt'}},400)
-        # Rebuild from schema/seeds to avoid partial reset failures caused by
-        # append-only protection triggers on synthetic revision tables.
-        tmp = path.with_suffix(path.suffix + '.reset')
-        if tmp.exists():
-            tmp.unlink()
-        try:
-            migrate(tmp)
-            os.replace(tmp, path)
-        finally:
-            if tmp.exists():
-                tmp.unlink()
+        tables = ('planning_revision','sim_revision','sim_workspace','med_entry','med_plan','health_event','research_run','health_scope')
+        with connection(path) as db:
+            db.execute('BEGIN IMMEDIATE')
+            placeholders = ','.join('?' for _ in tables)
+            triggers = db.execute(f"SELECT name, sql FROM sqlite_master WHERE type='trigger' AND tbl_name IN ({placeholders})", tables).fetchall()
+            for trigger in triggers:
+                db.execute('DROP TRIGGER "' + trigger['name'].replace('"', '""') + '"')
+            for table in tables:
+                if table == 'health_scope':
+                    db.execute("DELETE FROM health_scope WHERE kind='simulation'")
+                db.execute(f'DELETE FROM {table}')
+            db.execute("UPDATE settings SET language_level=2, display_language='de', revision=0 WHERE id=1")
+            for trigger in triggers:
+                db.execute(trigger['sql'])
         return {'reset':True,'preserved':['ingredient','product','knowledge_fact','knowledge_model_assumption','knowledge_source']}
     from turtlewatch.health import router
     app.include_router(router(path))

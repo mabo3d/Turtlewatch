@@ -32,9 +32,9 @@ const HELP_CONTENT = {
       ['Globale Sprachstufe transaktionssicher setzen.', 'Privaten Vault-Lebenszyklus steuern (Provisionierung, Unlock, Export/Import, Reset).', 'Geräte bleiben Tresor-seitig unabhängig; bei Serverausfall wird der letzte lokale Einstellungsstand verwendet.']
     ],
     tip: [
-      'Tipp: Vor einem Reset am besten erst exportieren.',
-      'Tipp: Führen Sie den Reset nur mit vorhandener Sicherung aus.',
-      'Tipp: Der Reset sollte nur nach erfolgreichem Vault-Export durchgeführt werden; auf jedem iPad separat.'
+      'Tipp: Vor Reset oder Update den Tresor sichern. Zum Löschen zuerst entsperren.',
+      'Tipp: Vor Reset oder Update exportieren; ein wartendes Update kann unter „Nach Update suchen“ bestätigt werden.',
+      'Tipp: Vor Reset und Versionswechsel eine Wiederherstellungssicherung exportieren; ein Update kann nach Bestätigung oder Schließen alter App-Seiten aktiviert werden.'
     ]
   },
   controls: {

@@ -3,7 +3,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 @contextmanager
 def connection(path: Path):
@@ -56,6 +56,11 @@ def migrate(path: Path):
             from turtlewatch.planning import DDL
             for statement in DDL: db.execute(statement)
             db.execute('PRAGMA user_version=7')
+        if version <= 7:
+            columns={row[1] for row in db.execute('PRAGMA table_info(settings)')}
+            if 'display_language' not in columns:
+                db.execute("ALTER TABLE settings ADD COLUMN display_language TEXT NOT NULL DEFAULT 'de' CHECK(display_language IN ('de','en','original'))")
+            db.execute('PRAGMA user_version=8')
         from turtlewatch.knowledge import seed_ap11, seed_ap11_dev10, seed_ap11_dev21, seed_ap11_dev22, seed_ap11_dev33
         seed_ap11(db)
         seed_ap11_dev10(db)

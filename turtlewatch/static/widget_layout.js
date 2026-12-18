@@ -44,16 +44,34 @@ export function initWidgetLayout() {
 
   const pageFor = id => pages.find(page => page.id === id);
   const pageTitle = page => page?.querySelector('h2')?.textContent?.trim() || page?.id || 'Modul';
-  const clampPosition = (page, left, top) => ({
-    left: Math.max(4, Math.min(left, Math.max(4, window.innerWidth - page.offsetWidth - 4))),
-    top: Math.max(4, Math.min(top, Math.max(4, window.innerHeight - Math.min(page.offsetHeight, window.innerHeight) - 4))),
-  });
+  const chrome = [header, document.querySelector('main > aside'), document.querySelector('main > nav'), document.getElementById('message')].filter(Boolean);
+  const viewportBounds = page => {
+    const chromeBottom = Math.max(0, ...chrome.map(node => node.getBoundingClientRect().bottom));
+    const width = Math.min(page.offsetWidth, Math.max(1, window.innerWidth - 8));
+    const height = Math.min(page.offsetHeight, Math.max(1, window.innerHeight - chromeBottom - 8));
+    return {
+      minLeft: 4,
+      maxLeft: Math.max(4, window.innerWidth - width - 4),
+      minTop: Math.min(chromeBottom + 8, Math.max(4, window.innerHeight - height - 4)),
+      maxTop: Math.max(4, window.innerHeight - height - 4),
+    };
+  };
+  const clampPosition = (page, left, top) => {
+    const bounds = viewportBounds(page);
+    return {
+      left: Math.max(bounds.minLeft, Math.min(left, bounds.maxLeft)),
+      top: Math.max(bounds.minTop, Math.min(top, bounds.maxTop)),
+    };
+  };
 
   function savePage(page) {
     if (!page) return;
     const rect = page.getBoundingClientRect();
+    const position = clampPosition(page, rect.left, rect.top);
+    page.style.left = `${position.left}px`;
+    page.style.top = `${position.top}px`;
     layout[page.id] = {
-      left: Math.round(rect.left), top: Math.round(rect.top),
+      left: Math.round(position.left), top: Math.round(position.top),
       width: Math.round(rect.width), height: Math.round(rect.height),
     };
     writeLayout(layout);
@@ -62,9 +80,18 @@ export function initWidgetLayout() {
   function restorePage(page) {
     if (!page) return;
     const saved = layout[page.id];
-    if (!saved) return;
-    const width = Math.max(280, Math.min(number(saved.width, page.offsetWidth), window.innerWidth - 8));
-    const height = Math.max(220, Math.min(number(saved.height, page.offsetHeight), window.innerHeight - 8));
+    const availableWidth = Math.max(1, window.innerWidth - 8);
+    const chromeBottom = Math.max(0, ...chrome.map(node => node.getBoundingClientRect().bottom));
+    const availableHeight = Math.max(1, window.innerHeight - chromeBottom - 8);
+    if (!saved) {
+      const rect = page.getBoundingClientRect();
+      const position = clampPosition(page, rect.left, rect.top);
+      page.style.left = `${position.left}px`;
+      page.style.top = `${position.top}px`;
+      return;
+    }
+    const width = Math.min(availableWidth, Math.max(Math.min(280, availableWidth), Math.min(number(saved.width, page.offsetWidth), availableWidth)));
+    const height = Math.min(availableHeight, Math.max(Math.min(220, availableHeight), Math.min(number(saved.height, page.offsetHeight), availableHeight)));
     page.style.width = `${width}px`;
     page.style.height = `${height}px`;
     // Apply the stored size before clamping the position. Otherwise the
@@ -81,6 +108,44 @@ export function initWidgetLayout() {
     page.style.height = '';
   }
 
+  function lockPageContent(page, locked) {
+    if (!page) return;
+    page.classList.toggle('widget-window-content-locked', locked);
+    for (const element of page.querySelectorAll('input, select, textarea, button:not(.widget-window-grip), summary, a')) {
+      if (locked) {
+        if (!Object.prototype.hasOwnProperty.call(element.dataset, 'widgetPreviousTabindex')) {
+          element.dataset.widgetPreviousTabindex = element.getAttribute('tabindex') ?? '';
+        }
+        if ('disabled' in element) {
+          element.dataset.widgetPreviousDisabled = String(element.disabled);
+          element.disabled = true;
+        }
+        element.tabIndex = -1;
+      } else {
+        if ('disabled' in element && Object.prototype.hasOwnProperty.call(element.dataset, 'widgetPreviousDisabled')) {
+          element.disabled = element.dataset.widgetPreviousDisabled === 'true';
+          delete element.dataset.widgetPreviousDisabled;
+        }
+        const previous = element.dataset.widgetPreviousTabindex;
+        if (previous === '') element.removeAttribute('tabindex');
+        else if (previous !== undefined) element.setAttribute('tabindex', previous);
+        delete element.dataset.widgetPreviousTabindex;
+      }
+    }
+    if (locked && page.contains(document.activeElement)) document.activeElement.blur();
+  }
+
+  function blockEditingInteraction(event) {
+    if (!editing) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.closest('#widget-layout-toggle, .widget-window-grip')) return;
+    // The browser's native resize handle belongs to the active fixed page.
+    if (event.type === 'pointerdown' && target === pageFor(activePage)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   function setEditing(next) {
     // Read the geometry while the fixed widget styles are still applied.
     // Clearing them first would measure the normal document-flow position
@@ -95,6 +160,7 @@ export function initWidgetLayout() {
       page.classList.toggle('widget-window', editing && page.id === activePage);
       const grip = page.querySelector('.widget-window-grip');
       if (grip) grip.hidden = !(editing && page.id === activePage);
+      lockPageContent(page, editing && page.id === activePage);
       if (!editing) clearWindowStyles(page);
     }
     if (editing) restorePage(pageFor(activePage));
@@ -159,16 +225,27 @@ export function initWidgetLayout() {
       page.classList.toggle('widget-window', editing && page.id === activePage);
       const grip = page.querySelector('.widget-window-grip');
       if (grip) grip.hidden = !(editing && page.id === activePage);
+      lockPageContent(page, editing && page.id === activePage);
       if (editing && page.id === activePage) restorePage(page);
       else clearWindowStyles(page);
     }
+    // Scenario mode can change the active page's content while navigation is
+    // still being laid out. Reapply the viewport clamp after that reflow.
+    if (editing) requestAnimationFrame(() => restorePage(pageFor(activePage)));
   }
 
   pages.forEach(addGrip);
+  for (const type of ['pointerdown', 'click', 'dblclick', 'input', 'change', 'keydown', 'keyup', 'beforeinput']) {
+    document.addEventListener(type, blockEditingInteraction, true);
+  }
   toggle.addEventListener('click', () => setEditing(!editing));
   document.addEventListener('tw-navigation', event => activate(event.detail));
   window.addEventListener('resize', () => {
     if (editing) restorePage(pageFor(activePage));
+  });
+  document.addEventListener('tw-scenario-mode', () => {
+    if (!editing) return;
+    requestAnimationFrame(() => restorePage(pageFor(activePage)));
   });
   window.addEventListener('beforeunload', () => { if (editing) savePage(pageFor(activePage)); });
   activate(activePage);

@@ -1,7 +1,9 @@
-# Turtlewatch V0.10.0-dev.43 – AP-11 (Integrationsstand; keine Endabnahme)
+# Turtlewatch V0.10.0-dev.55 – Offline-first Forschungs- und Testprototyp
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 **Statische Alpha in Vorbereitung:** [`pages/`](pages/) enthält eine getrennte, eingeschränkte PWA ohne Backend. Sie ist noch nicht veröffentlicht oder auf iPad abgenommen; bisherige API-/Python-Module sind darin nicht verfügbar. Freigabevoraussetzungen, GitHub Pages und Installation: [Alpha-Anleitung](docs/Alpha_GitHub_Pages.md). Die nachfolgenden historischen Start- und RPi-Anweisungen beschreiben die ältere Entwicklungsumgebung, nicht den vorgesehenen Alpha-Betrieb.
+
+Daneben existiert der umfangreichere Entwicklungsbuild `deploy/build-pages.py` aus `turtlewatch/static`. Er ist nicht identisch mit der Alpha; beide Builds sind ungeprüft für eine Veröffentlichung. Ihre Pages-Workflows starten nur manuell mit `confirm: deploy`. Unterschiedliche Pfade auf derselben Origin trennen den lokalen Tresor nicht.
 
 **dev.38:** Numerische Laufzeitoptimierung der unskalierten systemischen Modellfunktion. Unveränderte Gleichungen, Parameter, Integrationsverfahren und Toleranzen. Der aufwendige Kalibrierungs-/Persistenztest ist vollständig bestanden. [Laufzeitprüfung](docs/Laufzeit_AP11_dev38.md) · [Testprotokoll](docs/Testprotokoll_AP11_dev38.txt) · [Abschlussabgleich](docs/Abschlussabgleich_AP11_dev38.md).
 
@@ -16,7 +18,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m turtlewatch
 ```
-Windows: `py -m venv .venv`, `.venv\Scripts\activate`, danach dieselben pip-/Python-Befehle. Windows nicht getestet. Browser öffnen: http://127.0.0.1:8000. Beenden mit Strg+C. Befehle im Projektordner ausführen.
+Windows: `py -m venv .venv`, `.venv\Scripts\activate`, danach dieselben pip-/Python-Befehle. Windows nicht getestet. Browser öffnen: http://127.0.0.1:8765. Beenden mit Strg+C. Befehle im Projektordner ausführen.
 Datenbank: ~/.turtlewatch/turtlewatch.sqlite3; optional Pfad über TURTLEWATCH_DB setzen. Einstellungen und ausschließlich künstliche Gesundheitsdaten/Forschungsläufe. Keine Datenbank im Archiv.
 
 Für lokalen Mehrgerätezugriff (z. B. 2 iPads) können erlaubte Hosts/IPs gesetzt werden:
@@ -35,6 +37,57 @@ python tests/check_project.py
 npm test
 ```
 Node.js nur für JS-Tests nötig; kein npm install nötig. Getestet mit Python 3.13.5, Node 22.16.0, x86_64, bereits vorhandenen Paketen. Neuinstallation nicht geprüft. `docs/Architektur.md` beschreibt API und Grenzen; `docs/Testprotokoll_AP02.txt` enthält Testergebnisse. Git-Historie und AP-01-Dokumente sind enthalten. Originale Aufgabenliste im Chat bleibt gültig.
+
+## Aktueller Hashimoto-Simulator
+
+Im lokalen Simulator gibt es eine Analyseansicht für fiktive Personen und
+synthetische Hashimoto-Konstellationen. Mit „Neue synthetische Blutwerte
+generieren“ lassen sich neue Szenarien erzeugen und anschließend mit 📉
+vergleichender Tabelle und Diagramm gegenüberstellen. Die Prüfung nutzt die
+vorhandene versionierte Wissensbasis für qualitative Kontext-Hinweise und
+kennzeichnet widersprüchliche Werte als klärungsbedürftig.
+
+Die Ansicht zeigt TSH, fT4, fT3, anti-TPO und anti-Tg ausschließlich als
+synthetische Testdaten. Sie ist nicht diagnostisch, nicht klinisch validiert
+und erzeugt keine Prognose oder Dosisempfehlung. Details stehen in
+[`docs/Hashimoto_Simulator.md`](docs/Hashimoto_Simulator.md).
+
+## Aktueller Prototypumfang dev.55
+
+Die Anzeige-Sprache kann dauerhaft als Deutsch, English oder Original gewählt werden. Die Auswahl wird neben der Verständlichkeitsstufe gespeichert; im Offline-PWA-Modus bleibt sie lokal auf dem Gerät. Die zentrale Übersetzungsschicht deckt sichtbare Beschriftungen, Hinweise, Erklärungen und dynamisch erzeugte Ansichten ab; Originalwerte, Einheiten, Quellenbelege und Benutzerangaben bleiben unverändert.
+
+Der aktuelle SQLite-Schemastand ist V8. Der letzte lokale Prüfstand umfasst
+328 Python-Tests, 139 JavaScript-Tests und 2 von 3 Projektstrukturprüfungen
+im aktuellen Checkout. Syntax-
+prüfung, Clean-Build und ZIP-Integrität wurden erfolgreich geprüft. Der lokale
+Pages-Build erzeugt `0.10.0-dev.55`; eine praktische Pages-, iPad-,
+Raspberry-Pi- und ARM-Abnahme ist damit nicht ersetzt.
+
+Die ausführbare Zielversion ist der lokale Forschungs- und Testprototyp. Die
+aktuellen Kernprüfungen laufen über `pytest`, `tests/check_project.py` und
+`npm test`. Historische Entwicklungsabschnitte weiter unten können auf
+frühere Browser-Abnahmeskripte verweisen; diese Skripte gehören nicht mehr zum
+aktuellen Repositoryumfang und werden nicht als aktuelle Abnahme ausgegeben.
+
+Wichtig für GitHub Pages: Die Offline-PWA stellt die lokalen Module
+Simulator, privaten Gerätespeicher, Tageschecks/Beobachtungszone und
+verschlüsselten Export/Import bereit. Serverabhängige Module wie
+Gesundheitsakte, Medikation, Wirkungsdatenbank und Forschungs-APIs benötigen
+den lokalen Python-Server; sie werden auf GitHub Pages nicht fälschlich als
+funktionsfähig ausgegeben.
+
+Das neutrale, wiederverwendbare Prompt-Template für künftige lokale
+Offline-PWAs steht unter
+[`docs/Template_PWA_Installationsauftrag.md`](docs/Template_PWA_Installationsauftrag.md).
+
+Der private Gerätespeicher kann zusätzlich einen lokalen synthetischen Bericht
+als HTML oder JSON exportieren. Der Bericht umfasst nur den entsperrten
+lokalen Tresor und erzeugt keine Diagnose oder Prognose. Details:
+[`docs/Private_Bericht.md`](docs/Private_Bericht.md).
+
+Die Hashimoto-Analyse vergleicht vollständige Wertepakete, erstellt eine
+mathematische Rangliste und zeigt den Ist-Zustand rot, den Kandidaten grün und
+das ähnlichste Paket blau.
 
 ## V0.3.1 – synthetische Gesundheitsakte
 Schema V2 wird beim Start automatisch aus V1 migriert; Einstellungen bleiben erhalten. Vor Migration eine lokale Sicherung der geschlossenen Datenbank anfertigen. Die Gesundheitsakte ist als Test-API implementiert, noch nicht als Eingabemaske. Details: [docs/Gesundheitsakte.md](docs/Gesundheitsakte.md). Ausschließlich künstliche Testdaten verwenden; keine echten Gesundheitsdaten. Tests: `python -m pytest -q tests/test_core.py tests/test_health.py`, `python tests/check_project.py`, `npm test`.

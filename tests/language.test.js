@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {commitLanguage,currentLanguage,descriptionKeys,explanation,renderLanguage,moduleNote,severityLabel,interactionLabel} from '../turtlewatch/static/language.js';
+import {commitLanguage,commitDisplayLanguage,currentLanguage,descriptionKeys,explanation,renderLanguage,translateDisplayText,moduleNote,severityLabel,interactionLabel} from '../turtlewatch/static/language.js';
 import {renderScreening,renderCalendar} from '../turtlewatch/static/planning_calendar.js';
 
 // A settings preview is not a committed global setting.
@@ -36,6 +36,17 @@ test('language rendering updates explanation nodes without modifying input value
  renderLanguage(root,3);assert.ok(fields.every((x,i)=>x.textContent!==before[i]&&x.value==='130.125'&&x.source==='TEST-Original'));
  assert.deepEqual(source,{textContent:'Originalquelle, 120 min',href:'https://example.test/TEST'});
 });
+test('display language translates UI phrases without changing original mode',()=>{
+ commitDisplayLanguage('en');
+ try{
+  assert.equal(translateDisplayText('Einstellungen'),'Settings');
+  assert.equal(translateDisplayText('Künstlichen Laborwert speichern'),'Save synthetic laboratory value');
+  assert.equal(translateDisplayText('Version 0.10.0-dev.55'),'Version 0.10.0-dev.55');
+  assert.equal(translateDisplayText('TEST-Originalbefund'),'TEST-Originalbefund');
+  commitDisplayLanguage('original');
+  assert.equal(translateDisplayText('Einstellungen'),'Einstellungen');
+ }finally{commitDisplayLanguage('de');}
+});
 test('central module and conflict vocabulary retains uncertainty and missing statuses',()=>{
  for(const level of [1,2,3]){
   assert.match(moduleNote('Blutwertprognose',level),/keine|ohne/);
@@ -45,6 +56,12 @@ test('central module and conflict vocabulary retains uncertainty and missing sta
   assert.equal(interactionLabel('unbekannt',level),'Interaktionstyp nicht klassifiziert');
   assert.match(interactionLabel('clinical_effect',level),/Ursache offen|Mechanismus offen|ohne gesicherten Mechanismus/);
  }
+});
+test('offline local modules are not falsely labelled as unimplemented',()=>{
+ for(const name of ['Lokaler Simulator','Privater Gerätespeicher','Tageschecks und Beobachtungszone','Verschlüsselter Export/Import']){
+  assert.doesNotMatch(moduleNote(name,2),/Offen|Open/);
+ }
+ assert.match(moduleNote('Lexikon',2),/Offen/);
 });
 class Node{
  constructor(tag,ns=''){this.tag=tag;this.namespaceURI=ns;this.children=[];this.textContent='';this.attrs={};}
