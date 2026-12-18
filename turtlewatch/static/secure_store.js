@@ -6,6 +6,7 @@ const STORE = 'vault';
 const KEY = 'current';
 const ITERATIONS = 600000;
 const CRYPTO_UNSUPPORTED = 'Verschlüsselung wird von diesem Browser nicht unterstützt.';
+const PERSIST_UNSUPPORTED = 'Dauerhafte Datenspeicherung wird von diesem Browser nicht unterstützt.';
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -154,4 +155,21 @@ export async function clear() {
     tx.oncomplete = () => { db.close(); resolve(); };
     tx.onabort = () => { db.close(); reject(tx.error || new Error('Privater Speicher konnte nicht gelöscht werden.')); };
   });
+}
+
+function storageManager() {
+  const storage = globalThis.navigator?.storage;
+  return storage?.persisted && storage?.persist ? storage : null;
+}
+
+export async function storagePersistenceGranted() {
+  const storage = storageManager();
+  if (!storage) return null;
+  return Boolean(await storage.persisted());
+}
+
+export async function requestStoragePersistence() {
+  const storage = storageManager();
+  if (!storage) throw new Error(PERSIST_UNSUPPORTED);
+  return Boolean(await storage.persist());
 }

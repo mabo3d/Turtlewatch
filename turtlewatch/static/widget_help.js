@@ -27,9 +27,9 @@ const HELP_CONTENT = {
       'Dieses Modul verwaltet globale Verständlichkeitsstufen, den verschlüsselten Gerätespeicher und Updateparameter.'
     ],
     functions: [
-      ['Sprachstufe 1 bis 3 auswählen.', 'Privaten Gerätespeicher einrichten, entsperren oder exportieren.', 'Updateprüfung beim Start ein- oder ausschalten.'],
-      ['Verständlichkeitsstufe 1–3 ändern und speichern.', 'Verschlüsselten Tresor verwalten (Setup, Entsperren, Export, Import, Reset).', 'Jedes iPad nutzt seinen eigenen lokalen Tresor; letzter Einstellungsstand bleibt lokal verfügbar.'],
-      ['Globale Sprachstufe transaktionssicher setzen.', 'Privaten Vault-Lebenszyklus steuern (Provisionierung, Unlock, Export/Import, Reset).', 'Geräte bleiben Tresor-seitig unabhängig; bei Serverausfall wird der letzte lokale Einstellungsstand verwendet.']
+      ['Sprachstufe 1 bis 3 auswählen.', 'Privaten Gerätespeicher einrichten, entsperren oder exportieren.', 'Datenspeicherung zulassen und Updateprüfung beim Start steuern.'],
+      ['Verständlichkeitsstufe 1–3 ändern und speichern.', 'Verschlüsselten Tresor verwalten (Setup, Entsperren, Export, Import, Reset).', 'Datenspeicherung kann pro Gerät zugelassen werden; letzter Einstellungsstand bleibt lokal verfügbar.'],
+      ['Globale Sprachstufe transaktionssicher setzen.', 'Privaten Vault-Lebenszyklus steuern (Provisionierung, Unlock, Export/Import, Reset).', 'Browser-Persistenz explizit zulassen, damit lokale verschlüsselte Daten seltener durch Speicherbereinigung entfernt werden.']
     ],
     tip: [
       'Tipp: Vor Reset oder Update den Tresor sichern. Zum Löschen zuerst entsperren.',

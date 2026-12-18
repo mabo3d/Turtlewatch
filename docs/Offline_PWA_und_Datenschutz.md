@@ -12,6 +12,8 @@ Jedes Gerät besitzt einen eigenen verschlüsselten Gerätespeicher. Es gibt kei
 
 Beim ersten Start öffnet sich ein Setup. Felder sind leer und enthalten nur graue Beispiel-Platzhalter. Der private Datensatz wird mit AES-GCM verschlüsselt; der Schlüssel wird aus dem Gerätepasswort per PBKDF2-SHA-256 abgeleitet. Falsche Passwörter werden abgewiesen. Das Passwort selbst wird nicht gespeichert.
 
+Über **Datenspeicherung zulassen** kann der Browser um dauerhafte lokale Speicherung gebeten werden. Wird die Freigabe erteilt, sinkt das Risiko, dass iPadOS den lokalen Tresor wegen Speicherdruck entfernt. Diese Freigabe ersetzt keine Sicherung.
+
 `Einstellungen > App zurücksetzen` löscht den lokalen privaten Tresor, lokale Entwürfe und Optionen und startet das Setup neu. Anwendung und Service Worker bleiben erhalten.
 
 Der Service Worker aktualisiert nur die Programmhülle. Bei Änderungen an der

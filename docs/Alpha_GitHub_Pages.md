@@ -30,7 +30,7 @@ Daneben existiert ein anderer, umfangreicherer Entwicklungsbuild aus `turtlewatc
 
 1. Erst nach Freigabe und Bereitstellung die bestätigte HTTPS-Adresse in Safari öffnen. Beim ersten Besuch muss eine Internetverbindung bestehen; warten, bis unter „Programmaktualisierung“ die gespeicherte Offline-Programmhülle gemeldet wird.
 2. Safari-Menü **Teilen → Zum Home-Bildschirm** wählen und die App über das neue Symbol öffnen. Auf dem zweiten iPad separat wiederholen.
-3. In der installierten App die Meldung zur Offline-Programmhülle erneut abwarten. Mit künstlichen Daten einen Tresor einrichten, eine verschlüsselte Sicherungsdatei exportieren und deren Wiederherstellung prüfen. Das Passwort sicher getrennt von der Sicherung aufbewahren; bei Verlust ist der Inhalt nicht wiederherstellbar.
+3. In der installierten App die Meldung zur Offline-Programmhülle erneut abwarten. Mit künstlichen Daten einen Tresor einrichten, **Datenspeicherung zulassen** ausführen (falls angeboten), eine verschlüsselte Sicherungsdatei exportieren und deren Wiederherstellung prüfen. Das Passwort sicher getrennt von der Sicherung aufbewahren; bei Verlust ist der Inhalt nicht wiederherstellbar.
 4. App schließen, Flugmodus aktivieren und die installierte App erneut öffnen. Testeintrag entsperren und Simulator prüfen. Wenn dies nicht gelingt, ist das Gerät nicht offline abgenommen.
 
 IndexedDB und Cache können durch iPadOS, Speicherdruck, Löschen von Website-Daten, Entfernen der App oder Geräteverlust verloren gehen. Safari und Home-Bildschirm-App können getrennte Speicher besitzen. Ein Service Worker ist keine Datensicherung: verschlüsselte Exporte regelmäßig an einem sicheren Ort aufbewahren und die Wiederherstellung testen.

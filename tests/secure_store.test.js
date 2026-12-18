@@ -114,3 +114,20 @@ test('encrypted vault rejects stale saves and failed imports without changing da
   await vault.clear();
   assert.equal(await vault.exists(), false);
 });
+
+test('storage persistence API is optional and can be requested explicitly', async () => {
+  const storage = fakeIndexedDB();
+  globalThis.indexedDB = storage;
+  const vault = await import('../turtlewatch/static/secure_store.js?persist=' + Date.now());
+  const originalNavigator = globalThis.navigator;
+  Object.defineProperty(globalThis, 'navigator', {value:{storage:{persisted:async()=>false,persist:async()=>true}}, configurable:true});
+  assert.equal(await vault.storagePersistenceGranted(), false);
+  assert.equal(await vault.requestStoragePersistence(), true);
+  Object.defineProperty(globalThis, 'navigator', {value:{storage:{persisted:async()=>true,persist:async()=>true}}, configurable:true});
+  assert.equal(await vault.storagePersistenceGranted(), true);
+  Object.defineProperty(globalThis, 'navigator', {value:{}, configurable:true});
+  assert.equal(await vault.storagePersistenceGranted(), null);
+  await assert.rejects(vault.requestStoragePersistence(), /nicht unterstützt/);
+  if (originalNavigator === undefined) delete globalThis.navigator;
+  else Object.defineProperty(globalThis, 'navigator', {value:originalNavigator, configurable:true});
+});

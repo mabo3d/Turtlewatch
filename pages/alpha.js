@@ -1,4 +1,4 @@
-import {exists, save, unlock, exportEncrypted, importEncrypted} from './static/secure_store.js';
+import {exists, save, unlock, exportEncrypted, importEncrypted, storagePersistenceGranted, requestStoragePersistence} from './static/secure_store.js';
 import {simulatePrivate} from './static/private_simulator.js';
 
 const $ = id => document.getElementById(id);
@@ -27,6 +27,11 @@ const help = {
     'Suchen Sie bei Internetverbindung nach Updates. Sichern Sie Ihren Tresor vorher.',
     'Ein Update kann bestätigt werden oder nach dem Schließen aller App-Fenster automatisch starten. Sichern Sie vorher Ihren Tresor.',
     'Der Service Worker aktiviert wartende Updates nach Bestätigung oder wenn keine alte App-Seite mehr geöffnet ist; IndexedDB bleibt unberührt.'
+  ],
+  storage: [
+    'Erlauben Sie nach Möglichkeit die dauerhafte Datenspeicherung in Safari.',
+    'Mit „Datenspeicherung zulassen“ darf der Browser den lokalen Tresor weniger leicht entfernen.',
+    'Die Speicherfreigabe verlangt die Persistenz-API des Browsers; der Tresor bleibt in jedem Fall verschlüsselt.'
   ]
 };
 let session = null, payload = null, hasVault = null, busy = false, registration = null;
@@ -42,6 +47,18 @@ function validPayload(value) {
 function renderHelp() {
   const level = Number($('language').value) - 1;
   for (const [id, texts] of Object.entries(help)) $('help-' + id).textContent = texts[level];
+}
+async function updateStorageStatus() {
+  const granted = await storagePersistenceGranted();
+  if (granted === null) {
+    $('allow-storage').disabled = true;
+    $('storage-status').textContent = 'Dauerhafte Datenspeicherung wird von diesem Browser nicht unterstützt.';
+    return;
+  }
+  $('allow-storage').disabled = granted;
+  $('storage-status').textContent = granted
+    ? 'Dauerhafte Datenspeicherung ist erlaubt.'
+    : 'Datenspeicherung ist noch nicht dauerhaft erlaubt.';
 }
 
 function renderVault() {
@@ -82,6 +99,13 @@ $('language').onchange = () => {
   try { localStorage.setItem('turtlewatch-alpha-language', $('language').value); }
   catch { status('Die Sprachstufe gilt nur bis zum Schließen: Gerätespeicher nicht verfügbar.'); }
 };
+$('allow-storage').onclick = () => operation(async () => {
+  const granted = await requestStoragePersistence();
+  await updateStorageStatus();
+  status(granted
+    ? 'Datenspeicherung auf diesem Gerät zugelassen. Persönliche Daten bleiben verschlüsselt im Tresor.'
+    : 'Browser hat die dauerhafte Datenspeicherung nicht zugesichert. Tresor bleibt verschlüsselt nutzbar.');
+});
 
 $('vault-form').onsubmit = event => {
   event.preventDefault();
@@ -201,3 +225,4 @@ renderVault();
 exists().then(value => { hasVault = value; renderVault(); })
   .catch(error => status('Tresorstatus konnte nicht gelesen werden: ' + error.message));
 registerWorker().catch(error => { $('update-status').textContent = 'Offline-Bereitstellung nicht verfügbar: ' + error.message; });
+updateStorageStatus().catch(error => { $('allow-storage').disabled = true; $('storage-status').textContent = error.message; });

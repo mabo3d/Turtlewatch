@@ -12,7 +12,7 @@ import {optimizerUI} from './optimizer.js';
 import {medicationUI} from './medication.js';
 import {createStore} from './state.js';
 import {options,numericControl} from './controls.js';
-import {exists as privateVaultExists,save as savePrivateVault,unlock as unlockPrivateVault,exportEncrypted as exportPrivateVault,importEncrypted as importPrivateVault} from './secure_store.js';
+import {exists as privateVaultExists,save as savePrivateVault,unlock as unlockPrivateVault,exportEncrypted as exportPrivateVault,importEncrypted as importPrivateVault,storagePersistenceGranted,requestStoragePersistence} from './secure_store.js';
 import {simulatePrivate} from './private_simulator.js';
 import {analyzePersonalZone} from './personal_zone.js';
 import {initWidgetLayout} from './widget_layout.js';
@@ -86,9 +86,16 @@ function addPrivateDeviceControls(){
   if(!settingsPage || $('private-device-card')) return;
   const card=document.createElement('div'); card.id='private-device-card'; card.className='private-card';
   card.innerHTML='<h3>Privater Gerätespeicher</h3><p>Persönliche Angaben werden nur auf diesem Gerät verschlüsselt gespeichert. Es gibt keine automatische Synchronisierung oder Übertragung an andere Geräte.</p>'+
-    '<p id="private-status">Status wird geprüft …</p><label><input id="update-on-start" type="checkbox"> Beim Programmstart nach einer verfügbaren Version fragen</label><br>'+
+    '<p id="private-status">Status wird geprüft …</p><button id="private-persist" type="button">Datenspeicherung zulassen</button> <small id="private-persist-status"></small><label><input id="update-on-start" type="checkbox"> Beim Programmstart nach einer verfügbaren Version fragen</label><br>'+
     '<button id="private-setup">Geräte-Setup öffnen</button> <button id="private-reset">App zurücksetzen</button> <button id="private-export">Verschlüsselten Tresor exportieren</button> <button id="private-import">Tresor importieren</button> <button id="private-report-html">Synthetischen Bericht (HTML)</button> <button id="private-report-json">Synthetischen Bericht (JSON)</button> <input id="private-import-file" type="file" accept="application/json,.json" hidden> <button id="update-check">Nach Update suchen</button>';
   settingsPage.append(card);
+  const updatePersistenceStatus=async()=>{
+    const granted=await storagePersistenceGranted();
+    if(granted===null){$('private-persist').disabled=true;$('private-persist-status').textContent='Dauerhafte Datenspeicherung wird von diesem Browser nicht unterstützt.';return;}
+    $('private-persist').disabled=granted;
+    $('private-persist-status').textContent=granted?'Dauerhafte Datenspeicherung ist erlaubt.':'Datenspeicherung ist noch nicht dauerhaft erlaubt.';
+  };
+  $('private-persist').onclick=async()=>{try{const granted=await requestStoragePersistence();await updatePersistenceStatus();message(granted?'Datenspeicherung auf diesem Gerät zugelassen. Persönliche Daten bleiben verschlüsselt im Tresor.':'Browser hat die dauerhafte Datenspeicherung nicht zugesichert. Tresor bleibt verschlüsselt nutzbar.');}catch(error){message(error.message);}};
   $('private-setup').onclick=()=>showPrivateSetup(false);
   $('private-reset').onclick=async()=>{
     if(!confirm('Alle privaten Angaben, Einstellungen und lokalen Testdaten auf diesem Gerät löschen? Zuvor eine verschlüsselte Sicherung exportieren.'))return;
@@ -112,6 +119,7 @@ function addPrivateDeviceControls(){
   $('update-on-start').checked=localStorage.getItem('turtlewatch-update-on-start')==='1';
   $('update-on-start').onchange=e=>localStorage.setItem('turtlewatch-update-on-start',e.target.checked?'1':'0');
   privateVaultExists().then(v=>$('private-status').textContent=v?'Verschlüsselter Gerätespeicher eingerichtet.':'Noch nicht eingerichtet – das Setup startet automatisch.').catch(e=>$('private-status').textContent=e.message);
+  updatePersistenceStatus().catch(error=>{$('private-persist').disabled=true;$('private-persist-status').textContent=error.message;});
 }
 
 function addPrivateSimulator(){
