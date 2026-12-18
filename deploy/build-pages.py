@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import re
 import shutil
@@ -20,12 +21,22 @@ def version() -> str:
     return match.group(1)
 
 
+def shell_buster() -> str:
+    digest = hashlib.sha256()
+    for path in sorted(SOURCE.iterdir()):
+        if path.is_file():
+            digest.update(path.name.encode("utf-8"))
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
 def build() -> None:
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir(parents=True)
     static = OUTPUT / "static"
     shutil.copytree(SOURCE, static)
+    buster = shell_buster()
 
     index = (static / "index.html").read_text(encoding="utf-8")
     index = index.replace('data-tw-static-mode="false"', 'data-tw-static-mode="true"')
@@ -33,7 +44,14 @@ def build() -> None:
     index = index.replace('href="/static/', 'href="static/')
     index = index.replace('src="/static/', 'src="static/')
     index = index.replace('<title>Turtlewatch</title>', '<title>Turtlewatch</title><link rel="manifest" href="manifest.webmanifest">')
+    index = index.replace('href="static/style.css"', f'href="static/style.css?v={buster}"')
+    index = index.replace('src="static/app.js"', f'src="static/app.js?v={buster}"')
     (static / "index.html").write_text(index, encoding="utf-8")
+
+    for path in static.glob("*.js"):
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"(\./[A-Za-z0-9_-]+\.js)(?!\?v=)", rf"\1?v={buster}", text)
+        path.write_text(text, encoding="utf-8")
 
     manifest = json.loads((static / "manifest.webmanifest").read_text(encoding="utf-8"))
     manifest["start_url"] = "./"
@@ -50,6 +68,7 @@ def build() -> None:
         "latest_version": current,
         "update_available": False,
         "update_source": "github-pages-service-worker",
+        "shell_buster": buster,
         "data_policy": "local-device-only",
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (OUTPUT / ".nojekyll").write_text("", encoding="utf-8")

@@ -18,6 +18,10 @@ Service Worker aus; persönliche Daten werden nicht hochgeladen. Die private
 PWA speichert Daten verschlüsselt im jeweiligen iPad. Serverabhängige
 Testmodule werden im Pages-Betrieb ausgeblendet.
 
+Der Pages-Build versieht die Shell-Assets mit einem Inhalts-Hash. Dadurch kann
+auch eine ältere PWA-Installation die neue HTML-/JavaScript-Hülle nach einem
+Deploy laden; die laufenden lokalen Tresordaten werden davon nicht verändert.
+
 Nach dem einmaligen Aktivieren von GitHub Pages mit „GitHub Actions“ als
 Quelle ist die Projektseite unter
 `https://mabo3d.github.io/Turtlewatch/` erreichbar. Der Raspberry Pi bleibt
