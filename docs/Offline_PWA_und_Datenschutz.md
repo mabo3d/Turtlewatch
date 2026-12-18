@@ -10,7 +10,14 @@ Beim ersten Start öffnet sich ein Setup. Felder sind leer und enthalten nur gra
 
 `Einstellungen > App zurücksetzen` löscht den lokalen privaten Tresor, lokale Entwürfe und Optionen und startet das Setup neu. Anwendung und Service Worker bleiben erhalten.
 
-Der Service Worker aktualisiert nur die Programmhülle. Beim Start wird nur dann nach einer Version gefragt, wenn die Option aktiviert wurde; zusätzlich gibt es eine manuelle Prüfung in den Einstellungen. Es gibt keine Push-Nachricht bei geschlossener App. Eine Installation erfolgt erst nach Bestätigung, und Benutzerdaten dürfen bei einem Versionswechsel nicht überschrieben werden.
+Der Service Worker aktualisiert nur die Programmhülle. Bei Änderungen an der
+ausgelieferten App-Hülle wird die Shell-Cache-Version erhöht, damit installierte
+PWAs nicht dauerhaft eine alte HTML-/JavaScript-Anzeige ausliefern. Beim Start
+wird nur dann nach einer Version gefragt, wenn die Option aktiviert wurde;
+zusätzlich gibt es eine manuelle Prüfung in den Einstellungen. Es gibt keine
+Push-Nachricht bei geschlossener App. Eine Installation erfolgt erst nach
+Bestätigung, und Benutzerdaten dürfen bei einem Versionswechsel nicht
+überschrieben werden.
 
 Das private Journal speichert Laborwerte, Medikamente, Symptome sowie Lebensmittel/Aktivitäten als verschlüsselte Beobachtungseinträge. Die Anwendung bewertet diese Einträge nicht automatisch als Diagnose oder Therapieentscheidung; Einheiten-, Assay- und fachliche Plausibilitätsprüfungen müssen vor einem Realbetrieb noch ergänzt werden.
 

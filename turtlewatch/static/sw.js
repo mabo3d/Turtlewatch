@@ -1,4 +1,6 @@
-const CACHE = 'turtlewatch-shell-v4';
+// Change the shell cache when the deployed app changes so installed PWAs do
+// not keep serving an older HTML/JavaScript shell after a Pages deployment.
+const CACHE = 'turtlewatch-shell-v5';
 const SHELL_PATHS = ['/', '/manifest.webmanifest', '/static/index.html', '/static/style.css', '/static/manifest.webmanifest',
   '/static/app.js', '/static/absorption.js', '/static/calibration_extended.js', '/static/controls.js',
   '/static/cursor.js', '/static/draft_backup.js', '/static/draft_merge.js', '/static/language.js',
