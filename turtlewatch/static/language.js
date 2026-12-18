@@ -133,6 +133,9 @@ const DISPLAY_EN=Object.freeze(new Map([
  ]));
 
 const DISPLAY_EN_PATTERNS=[
+ [/^Synthetischen Bericht \(HTML\)$/,'Synthetic report (HTML)'],
+ [/^Synthetischen Bericht \(JSON\)$/,'Synthetic report (JSON)'],
+ [/^Synthetischer (HTML|JSON)-Bericht exportiert\. Keine klinische Aussage enthalten\.$/,(m,format)=>`Synthetic ${format} report exported. No clinical statement included.`],
  [/^Version (.+)$/,'Version $1'],
  [/^Lokale Funktionen$/,'Local functions'],
  [/^Einstellungen & Werkzeuge$/,'Settings & tools'],

@@ -20,6 +20,7 @@ import {initWidgetHelp} from './widget_help.js';
 import {savedScenarioDoses} from './scenario_transfer.js';
 import {normalizePrivateEntry} from './private_data.js';
 import {HASHIMOTO_PROFILES,HASHIMOTO_PATTERNS,generateHashimotoScenario,analyzeHashimotoScenario,compareHashimotoScenarios} from './hashimoto_analysis.js';
+import {buildPrivateSyntheticReport,reportToJson,reportToHtml} from './private_report.js';
 const STATIC_MODE=document.documentElement.dataset.twStaticMode==='true';
 const SERVER_PAGES=new Set(['records','simulations','medications','optimizer','knowledge','research','planning']);
 const store=createStore(),$=id=>document.getElementById(id);
@@ -81,13 +82,15 @@ function addPrivateDeviceControls(){
   const card=document.createElement('div'); card.id='private-device-card'; card.className='private-card';
   card.innerHTML='<h3>Privater Gerätespeicher</h3><p>Persönliche Angaben werden nur auf diesem Gerät verschlüsselt gespeichert. Es gibt keine automatische Synchronisierung oder Übertragung an andere Geräte.</p>'+
     '<p id="private-status">Status wird geprüft …</p><label><input id="update-on-start" type="checkbox"> Beim Programmstart nach einer verfügbaren Version fragen</label><br>'+
-    '<button id="private-setup">Geräte-Setup öffnen</button> <button id="private-reset">App zurücksetzen</button> <button id="private-export">Verschlüsselten Tresor exportieren</button> <button id="private-import">Tresor importieren</button> <input id="private-import-file" type="file" accept="application/json,.json" hidden> <button id="update-check">Nach Update suchen</button>';
+    '<button id="private-setup">Geräte-Setup öffnen</button> <button id="private-reset">App zurücksetzen</button> <button id="private-export">Verschlüsselten Tresor exportieren</button> <button id="private-import">Tresor importieren</button> <button id="private-report-html">Synthetischen Bericht (HTML)</button> <button id="private-report-json">Synthetischen Bericht (JSON)</button> <input id="private-import-file" type="file" accept="application/json,.json" hidden> <button id="update-check">Nach Update suchen</button>';
   settingsPage.append(card);
   $('private-setup').onclick=()=>showPrivateSetup(false);
   $('private-reset').onclick=async()=>{if(!confirm('Alle privaten Angaben, Einstellungen und lokalen Testdaten auf diesem Gerät löschen und das Setup neu starten?'))return;try{await api('app/reset',{confirm:true});}catch{}await clearPrivateVault();privateSession=null;privateSessionSave=null;localStorage.clear();location.reload();};
   $('private-export').onclick=async()=>{try{const text=await exportPrivateVault(),blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='turtlewatch-private-v1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('private-status').textContent='Verschlüsselter Tresor exportiert. Die Datei enthält keine lesbaren Klartextdaten.';}catch(e){message(e.message);}};
   $('private-import').onclick=()=> $('private-import-file').click();
   $('private-import-file').onchange=async()=>{const file=$('private-import-file').files?.[0];if(!file)return;const password=prompt('Gerätepasswort der verschlüsselten Tresordatei eingeben:');if(password===null)return;try{await importPrivateVault(await file.text(),password);alert('Tresor erfolgreich geprüft und importiert. Die App wird neu geladen.');location.reload();}catch(e){message(e.message);}};
+  function downloadReport(format){try{if(!privateSession)throw Error('Privaten Gerätespeicher zuerst entsperren.');const report=buildPrivateSyntheticReport(privateSession,new Date().toISOString()),isHtml=format==='html',content=isHtml?reportToHtml(report):reportToJson(report),blob=new Blob([content],{type:isHtml?'text/html;charset=utf-8':'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=isHtml?'turtlewatch-synthetic-report.html':'turtlewatch-synthetic-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('private-status').textContent=`Synthetischer ${isHtml?'HTML':'JSON'}-Bericht exportiert. Keine klinische Aussage enthalten.`;}catch(e){message(e.message);}}
+  $('private-report-html').onclick=()=>downloadReport('html');$('private-report-json').onclick=()=>downloadReport('json');
   $('update-check').onclick=checkForUpdate;
   $('update-on-start').checked=localStorage.getItem('turtlewatch-update-on-start')==='1';
   $('update-on-start').onchange=e=>localStorage.setItem('turtlewatch-update-on-start',e.target.checked?'1':'0');

@@ -24,7 +24,8 @@
 - Vollständige freie Mehrwirkstoff- und Zeitkopplung
 - Vollständiger Export, Import und Wiederherstellung aller privaten Datenzustände
 - End-to-End-Prüfung der lokalen Verschlüsselung mit echten, aber kontrollierten Testprofilen
-- Vollständige Berichte und Versionsvergleich
+- Vollständige Berichte und Versionsvergleich über alle Server-/Privatdaten;
+  der lokale synthetische HTML-/JSON-Bericht ist umgesetzt
 - Weitere Barrierefreiheits- und Bildschirmgrößenprüfungen
 
 ## Hashimoto-Simulator – offen

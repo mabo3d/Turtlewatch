@@ -11,7 +11,7 @@ synthetische Testdaten und temporäre Build-/ZIP-Verzeichnisse verwendet.
 | Java-Syntax | nicht anwendbar; das Repository enthält keinen Java-Code |
 | JavaScript-Syntax | bestanden (`node --check` für JS-Dateien) |
 | Projektstruktur | im aktuellen Checkout nicht vollständig: 2/3 Prüfungen bestanden; `test_baseline` benötigt die lokal fehlende Git-Referenz `v0.2` |
-| JavaScript-Test-Suite | bestanden, 134/134 |
+| JavaScript-Test-Suite | bestanden, 136/136 |
 | Python-Test-Suite | bestanden, 328/328; 1 Deprecation-Warnung von Starlette/httpx |
 | Clean-Build | bestanden; Pages-Artefakt mit `index.html`, `sw.js`, Manifest und `version.json` |
 | ZIP-Integrität | bestanden; `unzip -t` ohne Fehler |
@@ -51,3 +51,6 @@ Die neue Funktion ist nach der JavaScript- und Python-Regression im lokalen
 Clean-Build enthalten. Der Strukturcheck bleibt wegen der fehlenden lokalen
 Historienreferenz `v0.2` teilweise offen; `test_coverage` und `test_documents`
 bestanden.
+
+Der private synthetische Berichtsexport ist als HTML/JSON-Funktion enthalten;
+der verschlüsselte Tresorexport bleibt davon getrennt.
