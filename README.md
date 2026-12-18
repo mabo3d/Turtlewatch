@@ -45,7 +45,7 @@ und erzeugt keine Prognose oder Dosisempfehlung. Details stehen in
 Die Anzeige-Sprache kann dauerhaft als Deutsch, English oder Original gewählt werden. Die Auswahl wird neben der Verständlichkeitsstufe gespeichert; im Offline-PWA-Modus bleibt sie lokal auf dem Gerät. Die zentrale Übersetzungsschicht deckt sichtbare Beschriftungen, Hinweise, Erklärungen und dynamisch erzeugte Ansichten ab; Originalwerte, Einheiten, Quellenbelege und Benutzerangaben bleiben unverändert.
 
 Der aktuelle SQLite-Schemastand ist V8. Der letzte lokale Prüfstand umfasst
-328 Python-Tests, 136 JavaScript-Tests und 2 von 3 Projektstrukturprüfungen
+328 Python-Tests, 139 JavaScript-Tests und 2 von 3 Projektstrukturprüfungen
 im aktuellen Checkout. Syntax-
 prüfung, Clean-Build und ZIP-Integrität wurden erfolgreich geprüft. Der lokale
 Pages-Build erzeugt `0.10.0-dev.55`; eine praktische Pages-, iPad-,
@@ -65,6 +65,10 @@ Der private Gerätespeicher kann zusätzlich einen lokalen synthetischen Bericht
 als HTML oder JSON exportieren. Der Bericht umfasst nur den entsperrten
 lokalen Tresor und erzeugt keine Diagnose oder Prognose. Details:
 [`docs/Private_Bericht.md`](docs/Private_Bericht.md).
+
+Die Hashimoto-Analyse vergleicht vollständige Wertepakete, erstellt eine
+mathematische Rangliste und zeigt den Ist-Zustand rot, den Kandidaten grün und
+das ähnlichste Paket blau.
 
 ## V0.3.1 – synthetische Gesundheitsakte
 Schema V2 wird beim Start automatisch aus V1 migriert; Einstellungen bleiben erhalten. Vor Migration eine lokale Sicherung der geschlossenen Datenbank anfertigen. Die Gesundheitsakte ist als Test-API implementiert, noch nicht als Eingabemaske. Details: [docs/Gesundheitsakte.md](docs/Gesundheitsakte.md). Ausschließlich künstliche Testdaten verwenden; keine echten Gesundheitsdaten. Tests: `python -m pytest -q tests/test_core.py tests/test_health.py`, `python tests/check_project.py`, `npm test`.

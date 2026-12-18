@@ -3,7 +3,7 @@
 Der aktuelle technische Ausgangspunkt ist `V0.10.0-dev.55` auf `main`. Die
 Offline-PWA wird über GitHub Pages bereitgestellt; private Gerätesimulatordaten
 bleiben lokal und verschlüsselt. Der aktuelle automatisierte Prüfstand umfasst
-328 Python-Tests, 136 JavaScript-Tests und 2 von 3 Projektstrukturprüfungen
+328 Python-Tests, 139 JavaScript-Tests und 2 von 3 Projektstrukturprüfungen
 im aktuellen Checkout. Ein
 Clean-Build der Pages-Dateien und eine ZIP-Integritätsprüfung wurden bestanden.
 Der Datenbankstand ist SQLite V8. Java-Syntaxprüfung ist nicht anwendbar, weil
@@ -37,6 +37,7 @@ Dosisempfehlung oder klinische Freigabe.
 - [x] Zentrale UI-Übersetzung für sichtbare Texte, Labels, Hinweise, Erklärungen und dynamisch erzeugte Ansichten; Originalwerte und Quellen bleiben unverändert
 - [x] Synthetischer Hashimoto-Simulator mit Regenerierung, Regelkonsistenz, qualitativen Kontextbelegen und Vergleichsansicht
 - [x] Lokaler synthetischer Berichtsexport für privaten Tresor als HTML und JSON
+- [x] Gesamtpaket-Ausarbeitung mit mathematischer Kandidatenrangliste und rot/grün/blau Vergleichsgraphik
 - [ ] Echte End-to-End-Abnahme auf iPad/Safari mit mehreren Bildschirmgrößen
 - [ ] Raspberry-Pi-Installation und Zertifikat praktisch abnehmen
 - [ ] Medizinische, physiologische und individuelle Validierung

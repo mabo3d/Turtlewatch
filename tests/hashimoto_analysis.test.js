@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {HASHIMOTO_RULE_VERSION,generateHashimotoScenario,analyzeHashimotoScenario,compareHashimotoScenarios,evaluateHashimotoFactors} from '../turtlewatch/static/hashimoto_analysis.js';
+import {HASHIMOTO_RULE_VERSION,generateHashimotoScenario,analyzeHashimotoScenario,compareHashimotoScenarios,evaluateHashimotoFactors,compareHashimotoPackages,rankHashimotoPackages,createHashimotoWorkup,overlayHashimotoPackages} from '../turtlewatch/static/hashimoto_analysis.js';
 
 test('Hashimoto scenario generation is deterministic and synthetic',()=>{
  const a=generateHashimotoScenario({profileId:'person-a',patternId:'low-hormone',seed:'TEST-42'});
@@ -47,4 +47,41 @@ test('comparison preserves units and reports synthetic deltas',()=>{
  assert.equal(comparison.rows.length,5);
  assert.equal(comparison.rows[0].delta,Number((a.values.TSH-b.values.TSH).toFixed(2)));
  assert.equal(comparison.current_id,a.id);
+});
+
+test('complete value packages are ranked by normalized mathematical similarity',()=>{
+ const actual=generateHashimotoScenario({patternId:'balanced',seed:'PACKAGE-A'});
+ const near=generateHashimotoScenario({patternId:'balanced',seed:'PACKAGE-B'});
+ const far=generateHashimotoScenario({patternId:'discordant',seed:'PACKAGE-C'});
+ const ranking=rankHashimotoPackages(actual,[actual,far,near]);
+ assert.equal(ranking.length,2);
+ assert.equal(ranking[0].id,near.id);
+ assert.ok(ranking[0].distance<ranking[1].distance);
+ const comparison=compareHashimotoPackages(actual,near,far);
+ assert.equal(comparison.rows.length,5);
+ assert.equal(comparison.rows[0].reference,far.values.TSH);
+});
+
+test('workup selects the closest complete package but remains explicitly non-clinical',()=>{
+ const actual=generateHashimotoScenario({patternId:'balanced',seed:'WORKUP-A'});
+ const candidate=generateHashimotoScenario({patternId:'assay-context',seed:'WORKUP-B'});
+ const workup=createHashimotoWorkup(actual,[actual,candidate]);
+ assert.equal(workup.synthetic,true);
+ assert.equal(workup.clinical_ready,false);
+ assert.equal(workup.closest,candidate.id);
+ assert.match(workup.summary,/mathematisch/);
+ assert.ok(workup.limitations.some(text=>text.includes('keine medizinische Eignung')));
+});
+
+test('overlay graph data keeps raw values and normalizes only the plot position',()=>{
+ const actual=generateHashimotoScenario({patternId:'balanced',seed:'OVERLAY-A'});
+ const candidate=generateHashimotoScenario({patternId:'discordant',seed:'OVERLAY-B'});
+ const overlay=overlayHashimotoPackages(actual,candidate,candidate);
+ assert.equal(overlay.available,true);
+ assert.deepEqual(overlay.series.map(series=>series.id),['actual','candidate','reference']);
+ assert.equal(overlay.series[0].values.length,5);
+ assert.equal(overlay.series[0].values[0].value,actual.values.TSH);
+ assert.ok(overlay.series[0].values.every(point=>point.plot_position>=0&&point.plot_position<=1));
+ assert.equal(overlay.series[1].color,'#16a34a');
+ assert.equal(overlay.series[2].color,'#2563eb');
 });

@@ -111,3 +111,48 @@ export function compareHashimotoScenarios(current,other){
  const rows=Object.keys(HASHIMOTO_TEST_RANGES).map(analyte=>{const currentValue=finite(current.values?.[analyte],analyte),otherValue=finite(other.values?.[analyte],analyte);return {analyte,current:currentValue,other:otherValue,delta:round(currentValue-otherValue,2),unit:HASHIMOTO_TEST_RANGES[analyte].unit};});
  return {available:true,current_id:current.id,other_id:other.id,rows};
 }
+
+export const HASHIMOTO_PACKAGE_KEYS=Object.freeze(Object.keys(HASHIMOTO_TEST_RANGES));
+
+function packageValues(scenario){
+ if(!scenario||scenario.synthetic!==true)throw new Error('Nur synthetische Gesamtpakete dürfen verglichen werden.');
+ return Object.fromEntries(HASHIMOTO_PACKAGE_KEYS.map(key=>[key,finite(scenario.values?.[key],key)]));
+}
+
+function packageDistance(actual,candidate){
+ const a=packageValues(actual),b=packageValues(candidate);
+ const squared=HASHIMOTO_PACKAGE_KEYS.map(key=>{const range=HASHIMOTO_TEST_RANGES[key],span=Math.max(range.high-range.low,1);return ((a[key]-b[key])/span)**2;});
+ return Math.sqrt(squared.reduce((sum,value)=>sum+value,0)/squared.length);
+}
+
+function normalizedPackage(scenario){
+ const values=packageValues(scenario);
+ return HASHIMOTO_PACKAGE_KEYS.map(analyte=>{const range=HASHIMOTO_TEST_RANGES[analyte],position=(values[analyte]-range.low)/Math.max(range.high-range.low,1);return {analyte,value:values[analyte],unit:range.unit,position,plot_position:Math.max(0,Math.min(1,position))};});
+}
+
+// Overlay-ready data for the comparison graph. Raw values remain available;
+// positions are only normalized to the synthetic test limits for plotting.
+export function overlayHashimotoPackages(actual,candidate,reference=null){
+ if(!actual||!candidate)return {available:false,analytes:[],series:[]};
+ return {available:true,analytes:HASHIMOTO_PACKAGE_KEYS,series:[{id:'actual',label:'Ist-Zustand',color:'#dc2626',values:normalizedPackage(actual)},{id:'candidate',label:'Vergleichskandidat',color:'#16a34a',values:normalizedPackage(candidate)},{id:'reference',label:'Ähnlichstes Gesamtpaket',color:'#2563eb',values:normalizedPackage(reference||candidate)}]};
+}
+
+// Compares complete value packages. The score is a normalized mathematical
+// similarity only; it is not medical suitability, probability, or diagnosis.
+export function compareHashimotoPackages(actual,candidate,reference=null){
+ if(!actual||!candidate)return {available:false,rows:[],distance:null};
+ const a=packageValues(actual),b=packageValues(candidate),r=reference?packageValues(reference):null;
+ const rows=HASHIMOTO_PACKAGE_KEYS.map(analyte=>({analyte,unit:HASHIMOTO_TEST_RANGES[analyte].unit,actual:a[analyte],candidate:b[analyte],reference:r?.[analyte]??null,candidate_delta:round(a[analyte]-b[analyte],2),reference_delta:r?round(a[analyte]-r[analyte],2):null}));
+ return {available:true,actual_id:actual.id,candidate_id:candidate.id,reference_id:reference?.id||null,distance:round(packageDistance(actual,candidate),6),rows};
+}
+
+export function rankHashimotoPackages(actual,candidates=[]){
+ if(!actual||!Array.isArray(candidates))return [];
+ return candidates.filter(candidate=>candidate?.id!==actual.id).map(candidate=>{try{const distance=packageDistance(actual,candidate);return {id:candidate.id,label:`${candidate.profile?.name||'Fiktives Profil'} · ${candidate.pattern?.label||'Szenario'}`,distance:round(distance,6),similarity:round(1/(1+distance),6),scenario:candidate};}catch{return null;}}).filter(Boolean).sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id));
+}
+
+export function createHashimotoWorkup(actual,candidates=[],selectedId=''){
+ if(!actual)return {synthetic:true,clinical_ready:false,status:'not_evaluable',ranking:[],selected:null,closest:null,comparison:null,limitations:['Kein Ist-Szenario ausgewählt.']};
+ const ranking=rankHashimotoPackages(actual,candidates),selected=candidates.find(candidate=>candidate.id===selectedId)||null,closest=ranking[0]?.scenario||null,chosen=selected||closest;
+ return {synthetic:true,clinical_ready:false,forecast:null,workup_version:'hashimoto-package-workup-v1',actual_id:actual.id,selected:selected?selected.id:null,closest:closest?closest.id:null,ranking:ranking.map(({scenario,...item})=>item),comparison:chosen?compareHashimotoPackages(actual,chosen,closest):null,summary:chosen?`Das ausgewählte Gesamtpaket liegt mathematisch ${round(chosen===closest?ranking[0].distance:packageDistance(actual,chosen),4)} normierte Einheiten vom Ist-Paket entfernt.`:'Kein Vergleichspaket vorhanden.',limitations:['Die Auswahl ist eine normalisierte Zahlenähnlichkeit über das gesamte synthetische Wertepaket.','Ähnlichkeit ist keine medizinische Eignung, Ursache, Diagnose oder Therapieempfehlung.','Testgrenzen sind keine konkreten Laborreferenzbereiche.']};
+}

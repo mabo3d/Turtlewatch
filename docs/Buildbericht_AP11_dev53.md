@@ -11,7 +11,7 @@ synthetische Testdaten und temporäre Build-/ZIP-Verzeichnisse verwendet.
 | Java-Syntax | nicht anwendbar; das Repository enthält keinen Java-Code |
 | JavaScript-Syntax | bestanden (`node --check` für JS-Dateien) |
 | Projektstruktur | im aktuellen Checkout nicht vollständig: 2/3 Prüfungen bestanden; `test_baseline` benötigt die lokal fehlende Git-Referenz `v0.2` |
-| JavaScript-Test-Suite | bestanden, 136/136 |
+| JavaScript-Test-Suite | bestanden, 139/139 |
 | Python-Test-Suite | bestanden, 328/328; 1 Deprecation-Warnung von Starlette/httpx |
 | Clean-Build | bestanden; Pages-Artefakt mit `index.html`, `sw.js`, Manifest und `version.json` |
 | ZIP-Integrität | bestanden; `unzip -t` ohne Fehler |
@@ -54,3 +54,8 @@ bestanden.
 
 Der private synthetische Berichtsexport ist als HTML/JSON-Funktion enthalten;
 der verschlüsselte Tresorexport bleibt davon getrennt.
+
+Die Hashimoto-Ansicht vergleicht vollständige Wertepakete, wählt das
+mathematisch ähnlichste Paket und stellt Ist-Zustand, Kandidat und ähnlichstes
+Paket rot/grün/blau dar. Die Auswahl ist ausdrücklich keine medizinische
+Eignungsbewertung.

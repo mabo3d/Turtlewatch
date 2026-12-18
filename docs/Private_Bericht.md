@@ -10,7 +10,8 @@ Der private Gerätespeicher bietet zwei lokale Berichtsexporte:
 Beide Formate werden ausschließlich aus dem entsperrten lokalen Tresor
 erstellt. Der Export enthält das fiktive Profil, Journal-Einträge, den
 nominalen privaten Simulator und gespeicherte Hashimoto-Szenarien mit ihren
-Regelbefunden.
+Regelbefunden. Falls Szenarien vorhanden sind, enthält er außerdem die
+Ausarbeitung des vollständigen Wertepaketvergleichs mit Distanzrangliste.
 
 ## Sicherheits- und Fachgrenzen
 

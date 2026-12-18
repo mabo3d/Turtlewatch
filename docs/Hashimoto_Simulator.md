@@ -26,6 +26,20 @@ Wert-Konstellation bleibt sichtbar. Bis zu acht Szenarien können im
 verschlüsselten lokalen Gerätespeicher gehalten und in der 📉
 Vergleichsdarstellung gegenübergestellt werden.
 
+## Gesamtpaket-Ausarbeitung
+
+Der Ist-Zustand der fiktiven Person und ein Vergleichskandidat werden immer
+als vollständiges Paket aus TSH, fT4, fT3, anti-TPO und anti-Tg verglichen.
+Die Funktion „Zutreffendstes Gesamtpaket wählen“ berechnet für jedes andere
+synthetische Szenario eine normalisierte mathematische Distanz über alle fünf
+Werte und wählt die kleinste Distanz. Das ist eine Ähnlichkeitsauswahl für
+Testzwecke, keine medizinische Eignung oder Diagnose.
+
+Die Graphik verwendet Rot für den Ist-Zustand, Grün für den ausgewählten
+Vergleichskandidaten und Blau für das mathematisch ähnlichste Gesamtpaket.
+„Ausarbeitung erstellen“ erzeugt zusätzlich eine Rangliste der
+Vergleichspakete mit Distanz und Ähnlichkeitswert.
+
 ## Regelverhalten
 
 Die Analyse verwendet nur qualitative, im Projektkatalog vorhandene Hinweise:

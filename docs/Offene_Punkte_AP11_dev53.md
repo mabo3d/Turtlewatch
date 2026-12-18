@@ -38,3 +38,5 @@
 - Ausbau der Wissensbasis nur nach Quellenprüfung; qualitative Hinweise dürfen
   weiterhin nicht automatisch in individuelle Ursachen, Prognosen oder Dosen
   umgerechnet werden
+- Medizinische Prüfung der mathematischen Gesamtpaket-Auswahl; aktuell ist sie
+  nur eine normalisierte synthetische Ähnlichkeitsberechnung
