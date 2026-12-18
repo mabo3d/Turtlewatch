@@ -3,7 +3,7 @@
 Der aktuelle technische Ausgangspunkt ist `V0.10.0-dev.55` auf `main`. Die
 Offline-PWA wird über GitHub Pages bereitgestellt; private Gerätesimulatordaten
 bleiben lokal und verschlüsselt. Der aktuelle automatisierte Prüfstand umfasst
-328 Python-Tests, 128 JavaScript-Tests und 3 Projektstrukturprüfungen. Ein
+328 Python-Tests, 129 JavaScript-Tests und 3 Projektstrukturprüfungen. Ein
 Clean-Build der Pages-Dateien und eine ZIP-Integritätsprüfung wurden bestanden.
 Der Datenbankstand ist SQLite V8. Java-Syntaxprüfung ist nicht anwendbar, weil
 das Repository keinen Java-Code enthält. Der lokale Pages-Build trägt
@@ -21,7 +21,7 @@ erhalten und sind nicht als aktueller Versionsstand zu lesen.
 - [x] Modulhilfe mit Funktionen, Tipp und Datenschutzhinweis
 - [x] Lokaler Simulator mit verschlüsseltem Gerätespeicher als Testprototyp
 - [x] Persistente Anzeige-Sprachpräferenz Deutsch/English/Original im Backend und Offline-PWA-Modus
-- [ ] Vollständige Übersetzung aller fest im Modulcode enthaltenen sichtbaren Texte
+- [x] Zentrale UI-Übersetzung für sichtbare Texte, Labels, Hinweise, Erklärungen und dynamisch erzeugte Ansichten; Originalwerte und Quellen bleiben unverändert
 - [ ] Echte End-to-End-Abnahme auf iPad/Safari mit mehreren Bildschirmgrößen
 - [ ] Raspberry-Pi-Installation und Zertifikat praktisch abnehmen
 - [ ] Medizinische, physiologische und individuelle Validierung

@@ -17,9 +17,10 @@
 
 ## Technische Weiterentwicklung
 
-- Vollständige Übersetzung aller sichtbaren Modul-, Dialog-, Status- und
-  Fehlermeldungen für Deutsch, English und Original; die persistente Auswahl
-  selbst ist umgesetzt.
+- Restliche fachliche Rohtexte aus externen Quellen und serverseitige
+  Fehlermeldungen können weiterhin im Original erscheinen; die sichtbare
+  Standard-UI, Erklärungen, Labels und dynamischen Ansichten besitzen eine
+  zentrale Deutsch/English/Original-Darstellung.
 - Vollständige freie Mehrwirkstoff- und Zeitkopplung
 - Vollständiger Export, Import und Wiederherstellung aller privaten Datenzustände
 - End-to-End-Prüfung der lokalen Verschlüsselung mit echten, aber kontrollierten Testprofilen

@@ -11,7 +11,7 @@ synthetische Testdaten und temporäre Build-/ZIP-Verzeichnisse verwendet.
 | Java-Syntax | nicht anwendbar; das Repository enthält keinen Java-Code |
 | JavaScript-Syntax | bestanden (`node --check` für JS-Dateien) |
 | Projektstruktur | bestanden (`python tests/check_project.py`, 3/3) |
-| JavaScript-Test-Suite | bestanden, 128/128 |
+| JavaScript-Test-Suite | bestanden, 129/129 |
 | Python-Test-Suite | bestanden, 328/328; 1 Deprecation-Warnung von Starlette/httpx |
 | Clean-Build | bestanden; Pages-Artefakt mit `index.html`, `sw.js`, Manifest und `version.json` |
 | ZIP-Integrität | bestanden; `unzip -t` ohne Fehler |
