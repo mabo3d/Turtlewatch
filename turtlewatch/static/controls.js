@@ -14,9 +14,30 @@ export function numericControl(root,{id,label,min,max,step,original,unit='',onCh
  range.type='range';num.type='number';lock.type='checkbox';range.id=id+'-range';num.id=id+'-number';lock.id=id+'-lock';
  for(const e of [range,num]){e.min=min;e.max=max;e.step=step;}
  const labelFor=(e,t)=>{const l=make('label',t);l.htmlFor=e.id;return l;};
- let value=original;function sync(){range.value=num.value=String(value);out.textContent=`${value} ${unit} · Original: ${original} ${unit}`;onChange(value);}
- function update(raw){if(lock.checked)return;try{value=normalize(raw,min,max,step);}catch{}sync();}
- range.addEventListener('input',()=>update(range.value));num.addEventListener('change',()=>update(num.value));
+ let value=original;
+ function clearError(){
+  for(const e of [range,num]){
+   e.setCustomValidity('');
+   e.removeAttribute('aria-invalid');
+  }
+ }
+ function sync(){clearError();range.value=num.value=String(value);out.textContent=`${value} ${unit} · Original: ${original} ${unit}`;onChange(value);}
+ function update(raw,source){
+  if(lock.checked)return;
+  try{
+   value=normalize(raw,min,max,step);
+   sync();
+  }catch(error){
+   const message=error instanceof Error?error.message:'Ungültiger Wert';
+   if(source){
+    source.setCustomValidity(message);
+    source.setAttribute('aria-invalid','true');
+    source.reportValidity?.();
+   }
+   out.textContent=`${message} · letzter gültiger Wert: ${value} ${unit}`;
+  }
+ }
+ range.addEventListener('input',()=>update(range.value,range));num.addEventListener('change',()=>update(num.value,num));
  lock.addEventListener('change',()=>{range.disabled=num.disabled=reset.disabled=lock.checked;});reset.addEventListener('click',()=>update(original));
  root.append(labelFor(range,label),range,labelFor(num,'Numerischer Wert'),num,labelFor(lock,'Wert sperren'),lock,reset,out);sync();
 }

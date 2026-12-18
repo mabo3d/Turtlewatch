@@ -1,5 +1,7 @@
-# Turtlewatch V0.10.0-dev.42 – AP-11 (Integrationsstand; keine Endabnahme)
+# Turtlewatch V0.10.0-dev.43 – AP-11 (Integrationsstand; keine Endabnahme)
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
+
+**Statische Alpha in Vorbereitung:** [`pages/`](pages/) enthält eine getrennte, eingeschränkte PWA ohne Backend. Sie ist noch nicht veröffentlicht oder auf iPad abgenommen; bisherige API-/Python-Module sind darin nicht verfügbar. Freigabevoraussetzungen, GitHub Pages und Installation: [Alpha-Anleitung](docs/Alpha_GitHub_Pages.md). Die nachfolgenden historischen Start- und RPi-Anweisungen beschreiben die ältere Entwicklungsumgebung, nicht den vorgesehenen Alpha-Betrieb.
 
 **dev.38:** Numerische Laufzeitoptimierung der unskalierten systemischen Modellfunktion. Unveränderte Gleichungen, Parameter, Integrationsverfahren und Toleranzen. Der aufwendige Kalibrierungs-/Persistenztest ist vollständig bestanden. [Laufzeitprüfung](docs/Laufzeit_AP11_dev38.md) · [Testprotokoll](docs/Testprotokoll_AP11_dev38.txt) · [Abschlussabgleich](docs/Abschlussabgleich_AP11_dev38.md).
 
@@ -16,6 +18,14 @@ python -m turtlewatch
 ```
 Windows: `py -m venv .venv`, `.venv\Scripts\activate`, danach dieselben pip-/Python-Befehle. Windows nicht getestet. Browser öffnen: http://127.0.0.1:8000. Beenden mit Strg+C. Befehle im Projektordner ausführen.
 Datenbank: ~/.turtlewatch/turtlewatch.sqlite3; optional Pfad über TURTLEWATCH_DB setzen. Einstellungen und ausschließlich künstliche Gesundheitsdaten/Forschungsläufe. Keine Datenbank im Archiv.
+
+Für lokalen Mehrgerätezugriff (z. B. 2 iPads) können erlaubte Hosts/IPs gesetzt werden:
+```sh
+export TURTLEWATCH_ALLOWED_HOSTS=localhost,testserver,ipad-a.local,ipad-b.local,192.168.0.50,192.168.0.51
+```
+Einträge dürfen auch als URL oder mit Port angegeben werden (z. B. `http://ipad-a.local:8765` oder `[::1]:8765`); es wird automatisch auf den Hostnamen/IP normalisiert.
+Jedes iPad bleibt ein eigenständiges Gerät mit eigenem lokalem Tresor; es gibt keine automatische Tresor-Synchronisierung zwischen Geräten.
+Falls der Server vorübergehend nicht erreichbar ist, lädt die Oberfläche den zuletzt lokal gespeicherten Stand von Einstellungen/Status; private Funktionen bleiben nutzbar.
 
 ## Tests
 ```sh

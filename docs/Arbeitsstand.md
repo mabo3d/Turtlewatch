@@ -1,4 +1,6 @@
 # Arbeitsstand V0.2.1 – 12.12.2026
+**Aktueller Alpha-Stand:** Eine getrennte statische Fassung wird in `pages/` vorbereitet; sie ersetzt den nachfolgenden historischen Server-/RPi-Entwicklungsstand nicht vollständig. Funktionsumfang, ausstehende Beschlüsse und Abnahme siehe [Alpha_GitHub_Pages.md](Alpha_GitHub_Pages.md).
+
 AP-01: 01.01–01.07 erledigt auf Organisationsebene; 01.08 Abnahmekriterien definiert, fachliche Grenzwerte offen. AP-02 bis AP-17 unverändert offen. Keine App-Implementierung oder medizinische Validierung nachgewiesen.
 Nächster Schritt: AP-02 technische Grundstruktur. Bestehende Aufgaben-IDs und Anforderungen bleiben gültig.
 
@@ -438,3 +440,19 @@ Solverkern und nichtpersistente API für 1–8 Wirkstoffgruppen vorbereitet; vol
 
 ### Dev.37 – 13.12.2026
 Ältere isolierte chemische Kopplung mit Revisions-, Präparat- und Regelidentitätsprüfung vor/nach der Integration abgesichert. Endabnahme offen.
+
+## V0.10.0-dev.43 – Stabilisierung und modulweite Hilfe in drei Sprachstufen
+- Modulhilfe je Hauptmodul auf drei textliche Ausführungen erweitert (Verständlichkeitsstufe 1/2/3 für Titel, Beschreibung, Funktionsliste und Tipp). Die Hilfe reagiert auf Sprachwechsel ohne Neuladen und aktualisiert Button-Beschriftungen entsprechend.
+- Lokaler Mehrgerätebetrieb vorbereitet: erlaubte Hostnamen/-IPs sind per `TURTLEWATCH_ALLOWED_HOSTS` (kommasepariert) konfigurierbar, statt auf eine feste LAN-IP beschränkt.
+- Hostkonfiguration fehlertoleranter: `TURTLEWATCH_ALLOWED_HOSTS` akzeptiert auch URL-/Port-Einträge und normalisiert sie auf Hostnamen/IPs.
+- Hostnormalisierung erweitert: IPv6-Hosteinträge mit Port (z. B. `[::1]:8765`) werden korrekt akzeptiert.
+- API-Reset stabilisiert: `/api/v1/app/reset` erzeugt die lokale DB aus Schema/Seeds neu; vorhandene append-only Simulator-/Planungsdaten blockieren den Reset nicht mehr.
+- Simulator-Kontextabfrage gegen fehlende DOM-Elemente gehärtet: Kein ungefangener Nullzugriff mehr, wenn `sim-toggle` oder `sim-workspace` in Testdoubles/Teilansichten fehlen.
+- Privater Reset-Flow zeigt Fehler bei Server-Reset und lokalem Reset explizit an; stilles Verschlucken von Fehlern entfernt.
+- Privater Tresor prüft verfügbare WebCrypto-Funktionen vor Zufalls- und Schlüsseloperationen mit konsistenter Fehlermeldung.
+- UI-Controls robuster: ungültige numerische Eingaben werden sichtbar markiert (`aria-invalid`) und mit Fehlhinweis ausgegeben; letzter gültiger Wert bleibt erhalten.
+- Mehrgeräte-Regression ergänzt: zwei gleichzeitige Clients auf demselben Simulator-Workspace dürfen nicht still überschreiben (zweiter Save mit alter Revision -> 409-Konflikt).
+- In-App-Hilfe für Simulator/Planung um explizite Parallelbearbeitungs-Hinweise ergänzt (Konfliktfall und Neu-laden im 2‑iPad-Betrieb, alle drei Sprachstufen).
+- Offline-/Serverfehler im Frontend klarer: bei Fetch-/Netzfehlern erscheint eine eindeutige Meldung, dass private Funktionen lokal nutzbar bleiben.
+- Zusätzlich lädt die Oberfläche bei Serverausfall den zuletzt lokal gespeicherten Stand von Einstellungen/Status und hält die gewählte Sprachstufe lokal gesichert.
+- Automatisierte JavaScript-Regression nach Änderung: 127/127 Tests bestanden. Browser-/Mobil-/ARM-Abnahme sowie klinische Freigabe bleiben unverändert offen. Nur künstliche Testdaten.

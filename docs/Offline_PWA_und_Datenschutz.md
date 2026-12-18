@@ -1,5 +1,9 @@
 # Offline-PWA, Datenschutz und Update-Regeln
 
+**Statische Alpha:** Die eigenständige Fassung unter `pages/` enthält nur den lokalen Tresor, ein einfaches Testjournal und den nominalen Testsimulator. Die unten beschriebenen umfangreicheren Funktionen beziehen sich auf die ältere Entwicklungsoberfläche und sind nicht vollständig in der Alpha verfügbar. Betrieb, Speichergrenzen und offener Freigabestand: [Alpha_GitHub_Pages.md](Alpha_GitHub_Pages.md).
+
+In der Alpha löscht die bestätigte Funktion „Tresor auf diesem Gerät löschen“ nur den entsperrten Tresor der aktuellen Origin. Eine zwischenzeitliche Änderung schützt vor Löschung aus einer veralteten Ansicht; zuvor die verschlüsselte Sicherung exportieren.
+
 Turtlewatch ist ein Simulator und keine Diagnose-, Therapie- oder Dosierungssoftware. Die derzeitigen medizinischen Module arbeiten ausschließlich mit künstlichen Testdaten. Ein Optimierungsergebnis darf niemals als Einnahmeempfehlung ausgegeben werden.
 
 Der aktuelle Entwicklungsmeilenstein ist der eigenständige App-Betrieb ohne Raspberry Pi. RPi-Installation und Tests mit einem zweiten iPad sind zurückgestellt und keine Voraussetzung für die nächste lokale App-Abnahme.

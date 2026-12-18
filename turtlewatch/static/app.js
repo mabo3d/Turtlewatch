@@ -22,15 +22,56 @@ const store=createStore(),$=id=>document.getElementById(id);
 let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null,privateSessionSave=null,privateSimulatorRestore=()=>{},privateJournalRestore=()=>{},privateZoneRefresh=()=>{};
 const chosen={records:'',simulations:''};
 const message=t=>$('message').textContent=t;
+const SETTINGS_CACHE_KEY='turtlewatch-settings-cache';
+const STATUS_CACHE_KEY='turtlewatch-status-cache';
+const readCache=key=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}};
+const writeCache=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 function connectivity(){const offline=!navigator.onLine;document.body.dataset.connection=offline?'offline':'online';if(offline)message('Offline: Private Daten, Simulator und verschlüsseltes Journal bleiben verfügbar; Server-Testmodule sind pausiert.');}
 window.addEventListener('online',()=>{connectivity();message('Online: Server-Testmodule können wieder geladen werden.');});
 window.addEventListener('offline',connectivity);
-async function api(url,body){const res=await fetch('/api/v1/'+url,body===undefined?{}:{method:url==='settings'?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok){const b=await res.json().catch(()=>({}));throw Error(b.error?.message||b.detail||`HTTP ${res.status}`);}return res.json();}
+async function api(url,body){
+ try{
+  const res=await fetch('/api/v1/'+url,body===undefined?{}:{method:url==='settings'?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok){const b=await res.json().catch(()=>({}));throw Error(b.error?.message||b.detail||`HTTP ${res.status}`);}
+  return res.json();
+ }catch(error){
+  if(error instanceof TypeError)throw Error('Server nicht erreichbar. Private Funktionen bleiben lokal verfügbar.');
+  throw error;
+ }
+}
 function settingsLock(v){busy=v;$('level').disabled=v||!store.get().settings;$('save').disabled=v||!store.get().settings;$('reload').disabled=v;}
 store.subscribe(s=>{if(s.settings){$('level').value=String(s.settings.language_level);commitLanguage(s.settings.language_level);renderLanguage(document);document.dispatchEvent(new CustomEvent('tw-language-level',{detail:s.settings.language_level}));}if(s.status){$('version').textContent='Version '+s.status.version;$('modules').replaceChildren(...s.status.modules.map(m=>{const e=document.createElement('div');e.className='module';e.textContent=m.name;const note=document.createElement('small');note.textContent=moduleNote(m.name);e.append(note);return e;}));}});
-async function load(){if(busy)return;settingsLock(true);try{const [settings,status]=await Promise.all([api('settings'),api('status')]);store.set({settings,status});message('Einstellungen geladen.');}catch(e){store.set({settings:null});message(navigator.onLine?e.message:'Offline: private App-Funktionen bleiben verfügbar; Serverdaten sind nicht geladen.');}finally{settingsLock(false);}}
+async function load(){
+ if(busy)return;settingsLock(true);
+ try{
+  const [settings,status]=await Promise.all([api('settings'),api('status')]);
+  writeCache(SETTINGS_CACHE_KEY,settings);writeCache(STATUS_CACHE_KEY,status);
+  store.set({settings,status});message('Einstellungen geladen.');
+ }catch(e){
+  const settings=readCache(SETTINGS_CACHE_KEY),status=readCache(STATUS_CACHE_KEY);
+  if(settings||status){
+   store.set({settings:settings??store.get().settings??{language_level:2,revision:0},status:status??store.get().status});
+   message('Server nicht erreichbar – letzter lokaler Stand geladen. Private Funktionen bleiben verfügbar.');
+  }else{
+   store.set({settings:null});
+   message(navigator.onLine?e.message:'Offline: private App-Funktionen bleiben verfügbar; Serverdaten sind nicht geladen.');
+  }
+ }finally{settingsLock(false);}
+}
 $('level').onchange=()=>{$('description').textContent=explanation('settings',Number($('level').value));};
-$('save').onclick=async()=>{if(busy)return;settingsLock(true);try{store.set({settings:await api('settings',{language_level:Number($('level').value),revision:store.get().settings.revision})});message('Einstellungen gespeichert.');}catch(e){message(e.message);}finally{settingsLock(false);}};$('reload').onclick=load;
+$('save').onclick=async()=>{
+ if(busy)return;settingsLock(true);
+ try{
+  const settings=await api('settings',{language_level:Number($('level').value),revision:store.get().settings.revision});
+  writeCache(SETTINGS_CACHE_KEY,settings);store.set({settings});message('Einstellungen gespeichert.');
+ }catch(e){
+  if(e?.message==='Server nicht erreichbar. Private Funktionen bleiben lokal verfügbar.'){
+   const fallback={language_level:Number($('level').value),revision:store.get().settings.revision};
+   writeCache(SETTINGS_CACHE_KEY,fallback);store.set({settings:fallback});
+   message('Server nicht erreichbar – Sprachstufe lokal gesichert.');
+  }else message(e.message);
+ }finally{settingsLock(false);}
+};$('reload').onclick=load;
 const isHealth=()=>['records','simulations'].includes(page);
 function healthLock(v){for(const id of ['scope','refresh','create','baseline','sample','history','more','lab-save'])$(id).disabled=v; if(!v){$('sample').disabled=!chosen[page];$('lab-save').disabled=!chosen[page];$('create').disabled=page==='simulations'&&!$('baseline').value;}}
 const loadPlanning=planningUI(api);
@@ -78,7 +119,18 @@ function addPrivateDeviceControls(){
     '<button id="private-setup">Geräte-Setup öffnen</button> <button id="private-reset">App zurücksetzen</button> <button id="private-export">Verschlüsselten Tresor exportieren</button> <button id="private-import">Tresor importieren</button> <input id="private-import-file" type="file" accept="application/json,.json" hidden> <button id="update-check">Nach Update suchen</button>';
   settingsPage.append(card);
   $('private-setup').onclick=()=>showPrivateSetup(false);
-  $('private-reset').onclick=async()=>{if(!confirm('Alle privaten Angaben, Einstellungen und lokalen Testdaten auf diesem Gerät löschen und das Setup neu starten?'))return;try{await api('app/reset',{confirm:true});}catch{}await clearPrivateVault();privateSession=null;privateSessionSave=null;localStorage.clear();location.reload();};
+  $('private-reset').onclick=async()=>{
+    if(!confirm('Alle privaten Angaben, Einstellungen und lokalen Testdaten auf diesem Gerät löschen und das Setup neu starten?'))return;
+    try{await api('app/reset',{confirm:true});}
+    catch(e){message('Server-Reset fehlgeschlagen: '+e.message);return;}
+    try{
+      await clearPrivateVault();
+      privateSession=null;
+      privateSessionSave=null;
+      localStorage.clear();
+      location.reload();
+    }catch(e){message('Lokales Zurücksetzen fehlgeschlagen: '+e.message);}
+  };
   $('private-export').onclick=async()=>{try{const text=await exportPrivateVault(),blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='turtlewatch-private-v1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('private-status').textContent='Verschlüsselter Tresor exportiert. Die Datei enthält keine lesbaren Klartextdaten.';}catch(e){message(e.message);}};
   $('private-import').onclick=()=> $('private-import-file').click();
   $('private-import-file').onchange=async()=>{const file=$('private-import-file').files?.[0];if(!file)return;const password=prompt('Gerätepasswort der verschlüsselten Tresordatei eingeben:');if(password===null)return;try{await importPrivateVault(await file.text(),password);alert('Tresor erfolgreich geprüft und importiert. Die App wird neu geladen.');location.reload();}catch(e){message(e.message);}};

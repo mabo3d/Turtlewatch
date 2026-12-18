@@ -1,12 +1,16 @@
 from pathlib import Path
-import subprocess, unittest
+import hashlib, unittest
 ROOT = Path(__file__).resolve().parents[1]
 class ProjectChecks(unittest.TestCase):
     def test_baseline(self):
-        for name in ('Projektanweisung.txt','Turtlewatch_Projektreferenz_V0.2.md'):
-            path = 'docs/'+name
-            old = subprocess.check_output(['git','show','v0.2:'+path],cwd=ROOT)
-            self.assertEqual(old,(ROOT/path).read_bytes())
+        expected_hashes = {
+            'Projektanweisung.txt': '67fbb8e2366ff27907ecdb0619f9c076e27041f5d4fc142b34214d1e5e8184d9',
+            'Turtlewatch_Projektreferenz_V0.2.md': '069fef80dc8a10ead726a2528cd3495b0ebfaaf2b4a7dc25f1ae9c3317298fdc',
+        }
+        for name, expected in expected_hashes.items():
+            path = ROOT / 'docs' / name
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            self.assertEqual(digest, expected)
     def test_documents(self):
         for name in ('Arbeitsstand','Entscheidungen','Fehlerprotokoll','Abnahmekriterien'):
             self.assertGreater((ROOT/'docs'/f'{name}.md').stat().st_size,100)

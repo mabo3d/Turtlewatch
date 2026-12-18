@@ -72,6 +72,12 @@ test('model reads require the observed revision and never silently advance edito
  doc.getElementById('sim-toggle').checked=false;assert.equal(modelContextCurrent({id,revision:2},doc),false);
 });
 
+test('model context helpers tolerate missing simulator controls',async()=>{
+ const doc={getElementById:()=>null};
+ assert.equal(modelContextCurrent({id:'missing',revision:1},doc),false);
+ await assert.rejects(fetchModelWorkspace(async()=>({}),doc),/Simulator einschalten/);
+});
+
 test('latest-only queue serializes requests, discards pending and in-flight stale adoption, and recovers after failure',async()=>{
  const queue=createLatestTaskQueue(),gate=deferred(),started=[],adopted=[];
  const a=queue.submit(async current=>{started.push(1);await gate.promise;if(current())adopted.push(1);});await turn();

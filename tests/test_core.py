@@ -1,7 +1,7 @@
 import sqlite3
 import pytest
 from fastapi.testclient import TestClient
-from turtlewatch.main import create_app
+from turtlewatch.main import create_app, normalize_host
 from turtlewatch.db import migrate, connection
 
 @pytest.fixture
@@ -56,3 +56,41 @@ def test_rollback(tmp_path):
     with connection(path) as db: assert db.execute('SELECT language_level FROM settings').fetchone()[0]==2
 def test_schema(client):
     assert '/api/v1/settings' in client.get('/api/v1/schema').json()['paths']
+
+def test_custom_allowed_hosts(tmp_path, monkeypatch):
+    monkeypatch.setenv('TURTLEWATCH_ALLOWED_HOSTS','localhost,testserver,ipad-a.local,ipad-b.local')
+    with TestClient(create_app(tmp_path/'hosts.sqlite3')) as c:
+        assert c.get('/',headers={'Host':'ipad-a.local'}).status_code==200
+        assert c.get('/',headers={'Host':'ipad-b.local'}).status_code==200
+        assert c.get('/',headers={'Host':'foreign.example'}).status_code==400
+
+def test_allowed_hosts_normalizes_urls_and_ports(tmp_path, monkeypatch):
+    monkeypatch.setenv('TURTLEWATCH_ALLOWED_HOSTS','http://ipad-a.local:8765,https://ipad-b.local,192.168.0.51:8000,[::1]:8765')
+    with TestClient(create_app(tmp_path/'hosts-normalized.sqlite3')) as c:
+        assert c.get('/',headers={'Host':'ipad-a.local'}).status_code==200
+        assert c.get('/',headers={'Host':'ipad-b.local'}).status_code==200
+        assert c.get('/',headers={'Host':'192.168.0.51'}).status_code==200
+        assert c.get('/',headers={'Host':'foreign.example'}).status_code==400
+
+def test_normalize_host():
+    assert normalize_host('http://ipad-a.local:8765')=='ipad-a.local'
+    assert normalize_host('https://ipad-b.local/path')=='ipad-b.local'
+    assert normalize_host('192.168.0.51:8000')=='192.168.0.51'
+    assert normalize_host('[::1]')=='[::1]'
+    assert normalize_host('[::1]:8765')=='[::1]'
+    assert normalize_host('IPAD-A.LOCAL')=='ipad-a.local'
+    assert normalize_host('')==''
+
+def test_app_reset_clears_synthetic_state_but_keeps_catalog(client):
+    baseline=client.post('/api/v1/health/records',json={'synthetic':True,'label':'TEST-RESET'}).json()['id']
+    client.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-SIM','baseline_id':baseline}).json()['id']
+    assert client.put('/api/v1/settings',json={'language_level':3,'revision':0}).status_code==200
+    assert client.post('/api/v1/app/reset',json={'confirm':False}).status_code==400
+    reset=client.post('/api/v1/app/reset',json={'confirm':True})
+    assert reset.status_code==200
+    assert reset.json()['reset'] is True
+    assert 'ingredient' in reset.json()['preserved']
+    assert client.get('/api/v1/health/records').json()==[]
+    assert client.get('/api/v1/simulator/workspaces').json()==[]
+    assert client.get('/api/v1/settings').json()=={'language_level':2,'revision':0}
+    assert len(client.get('/api/v1/medications/catalog').json())>=1
