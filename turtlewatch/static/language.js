@@ -78,6 +78,10 @@ export function variantLine(summary,explanationText){
 
 // The status text describes the implemented test surface, not clinical readiness.
 const moduleNotes={
+ 'Lokaler Simulator':['Lokal verfügbar; künstliche Szenarien','Lokaler Simulator mit verschlüsseltem Gerätespeicher verfügbar','Lokale synthetische Szenarien, Tageschecks und Vergleichsauswertung verfügbar'],
+ 'Privater Gerätespeicher':['Lokal verschlüsselt verfügbar','Lokaler verschlüsselter Gerätespeicher verfügbar','Lokaler AES-GCM-Tresor mit Import und Export verfügbar'],
+ 'Tageschecks und Beobachtungszone':['Lokale Beobachtung verfügbar','Tageschecks und beobachtete Zone lokal verfügbar','Lokale zeitliche Beobachtung ohne medizinischen Zielbereich verfügbar'],
+ 'Verschlüsselter Export/Import':['Lokaler Tresor-Export verfügbar','Verschlüsselter lokaler Export und Import verfügbar','Vollständiger verschlüsselter Gerätespeicher-Export und -Import verfügbar'],
  Gesundheitsakte:['Test-Gesundheitsakte verfügbar','Synthetische Gesundheitsakte verfügbar','Synthetische Ereignisakte mit Revisionen'],
  Medikamente:['Test-Medikamente verwalten','Synthetische Medikamentenverwaltung','Synthetische Präparat-, Plan- und Bestandsverwaltung'],
  Tablettenoptimierung:['Tablettenmengen rechnerisch vergleichen','Mathematische Testvarianten','Diskrete nominale Mengenoptimierung'],
@@ -88,6 +92,10 @@ const moduleNotes={
  Datensicherung:['Testentwürfe lokal sichern; vollständige Sicherung offen','Lokale Testentwürfe; vollständige Datensicherung offen','Lokale Entwurfszwischensicherung; vollständiger Sicherungsworkflow offen'],
 };
 const moduleNotesEn={
+ 'Lokaler Simulator':['Available locally; synthetic scenarios','Local simulator with encrypted device storage available','Local synthetic scenarios, daily check-ins and comparison analysis available'],
+ 'Privater Gerätespeicher':['Available locally and encrypted','Local encrypted device storage available','Local AES-GCM vault with import and export available'],
+ 'Tageschecks und Beobachtungszone':['Local observation available','Daily check-ins and observed zone available locally','Local time-linked observation without a medical target range available'],
+ 'Verschlüsselter Export/Import':['Local vault export available','Encrypted local export and import available','Complete encrypted device-vault export and import available'],
  Gesundheitsakte:['Synthetic health record available','Synthetic health record available','Synthetic event record with revisions'],
  Medikamente:['Manage test medications','Synthetic medication management','Synthetic product, plan and stock management'],
  Tablettenoptimierung:['Compare tablet quantities mathematically','Mathematical test variants','Discrete nominal quantity optimization'],

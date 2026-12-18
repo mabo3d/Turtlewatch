@@ -57,6 +57,13 @@ aktuellen Kernprüfungen laufen über `pytest`, `tests/check_project.py` und
 frühere Browser-Abnahmeskripte verweisen; diese Skripte gehören nicht mehr zum
 aktuellen Repositoryumfang und werden nicht als aktuelle Abnahme ausgegeben.
 
+Wichtig für GitHub Pages: Die Offline-PWA stellt die lokalen Module
+Simulator, privaten Gerätespeicher, Tageschecks/Beobachtungszone und
+verschlüsselten Export/Import bereit. Serverabhängige Module wie
+Gesundheitsakte, Medikation, Wirkungsdatenbank und Forschungs-APIs benötigen
+den lokalen Python-Server; sie werden auf GitHub Pages nicht fälschlich als
+funktionsfähig ausgegeben.
+
 Das neutrale, wiederverwendbare Prompt-Template für künftige lokale
 Offline-PWAs steht unter
 [`docs/Template_PWA_Installationsauftrag.md`](docs/Template_PWA_Installationsauftrag.md).

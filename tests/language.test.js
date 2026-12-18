@@ -57,6 +57,12 @@ test('central module and conflict vocabulary retains uncertainty and missing sta
   assert.match(interactionLabel('clinical_effect',level),/Ursache offen|Mechanismus offen|ohne gesicherten Mechanismus/);
  }
 });
+test('offline local modules are not falsely labelled as unimplemented',()=>{
+ for(const name of ['Lokaler Simulator','Privater Gerätespeicher','Tageschecks und Beobachtungszone','Verschlüsselter Export/Import']){
+  assert.doesNotMatch(moduleNote(name,2),/Offen|Open/);
+ }
+ assert.match(moduleNote('Lexikon',2),/Offen/);
+});
 class Node{
  constructor(tag,ns=''){this.tag=tag;this.namespaceURI=ns;this.children=[];this.textContent='';this.attrs={};}
  append(...items){this.children.push(...items);}

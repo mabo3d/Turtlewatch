@@ -14,6 +14,15 @@ separat zu verifizieren.
 Die folgenden historischen AP-Abschnitte bleiben als Entwicklungsarchiv
 erhalten und sind nicht als aktueller Versionsstand zu lesen.
 
+## Laufzeitmodi
+
+Der GitHub-Pages-Build ist eine Offline-PWA. Dort sind der lokale Simulator,
+der private Gerätespeicher, Tageschecks/Beobachtungszone und verschlüsselter
+Export/Import verfügbar. Gesundheitsakte, Medikation, Wirkungsdatenbank und
+Forschungs-APIs benötigen den lokalen Python-Server. Die Statuskarten der
+lokalen Module zeigen nun „verfügbar“ statt fälschlich „Offen – nicht
+implementiert“.
+
 ## Aktueller Ergänzungsstand: Hashimoto-Simulator
 
 Die lokale Simulatoransicht enthält einen synthetischen Hashimoto-Kontext mit
