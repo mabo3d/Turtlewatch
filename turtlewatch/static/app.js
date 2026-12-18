@@ -12,7 +12,7 @@ import {optimizerUI} from './optimizer.js';
 import {medicationUI} from './medication.js';
 import {createStore} from './state.js';
 import {options,numericControl} from './controls.js';
-import {exists as privateVaultExists,save as savePrivateVault,unlock as unlockPrivateVault,exportEncrypted as exportPrivateVault,importEncrypted as importPrivateVault,clear as clearPrivateVault} from './secure_store.js';
+import {exists as privateVaultExists,save as savePrivateVault,unlock as unlockPrivateVault,exportEncrypted as exportPrivateVault,importEncrypted as importPrivateVault,storagePersistenceGranted,requestStoragePersistence} from './secure_store.js';
 import {simulatePrivate} from './private_simulator.js';
 import {analyzePersonalZone} from './personal_zone.js';
 import {initWidgetLayout} from './widget_layout.js';
@@ -24,20 +24,25 @@ import {buildPrivateSyntheticReport,reportToJson,reportToHtml} from './private_r
 const STATIC_MODE=document.documentElement.dataset.twStaticMode==='true';
 const SERVER_PAGES=new Set(['records','simulations','medications','optimizer','knowledge','research','planning']);
 const store=createStore(),$=id=>document.getElementById(id);
-let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null,privateSessionSave=null,privateSimulatorRestore=()=>{},privateJournalRestore=()=>{},privateZoneRefresh=()=>{},privateHashimotoRestore=()=>{};
+let busy=false,page='overview',generation=0,offset=0,entries=[],privateSession=null,privateSessionSave=null,privateSessionClear=null,privateSimulatorRestore=()=>{},privateJournalRestore=()=>{},privateZoneRefresh=()=>{},privateHashimotoRestore=()=>{};
 const chosen={records:'',simulations:''};
 const message=t=>$('message').textContent=t;
+const SETTINGS_CACHE_KEY='turtlewatch-settings-cache';
+const STATUS_CACHE_KEY='turtlewatch-status-cache';
+const readCache=key=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch(error){console.warn('Lokaler Cache konnte nicht gelesen werden.',error);return null;}};
+const writeCache=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(error){console.warn('Lokaler Cache konnte nicht gespeichert werden.',error);return false;}};
+class ServerUnavailableError extends Error {}
 if(!$('display-language')){const level=$('level');const label=document.createElement('label');label.htmlFor='display-language';label.textContent='Sprache';const select=document.createElement('select');select.id='display-language';select.disabled=true;[['de','Deutsch'],['en','English'],['original','Original']].forEach(([value,text])=>{const option=document.createElement('option');option.value=value;option.textContent=text;select.append(option);});level.parentElement.insertBefore(label,level);level.parentElement.insertBefore(select,level);}
 function connectivity(){const offline=!navigator.onLine;document.body.dataset.connection=offline?'offline':'online';if(offline)message('Offline: Private Daten, Simulator und verschlüsseltes Journal bleiben verfügbar; Server-Testmodule sind pausiert.');}
 window.addEventListener('online',()=>{connectivity();message('Online: Server-Testmodule können wieder geladen werden.');});
 window.addEventListener('offline',connectivity);
-async function api(url,body){if(STATIC_MODE)throw Error('Dieses Servermodul ist in der Offline-PWA nicht verfügbar. Private Simulatorfunktionen bleiben lokal verfügbar.');const endpoint=new URL('api/v1/'+url,document.baseURI);const res=await fetch(endpoint,body===undefined?{}:{method:url==='settings'?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok){const b=await res.json().catch(()=>({}));throw Error(b.error?.message||b.detail||`HTTP ${res.status}`);}return res.json();}
+async function api(url,body){if(STATIC_MODE)throw Error('Dieses Servermodul ist in der Offline-PWA nicht verfügbar. Private Simulatorfunktionen bleiben lokal verfügbar.');const endpoint=new URL('api/v1/'+url,document.baseURI);let res;try{res=await fetch(endpoint,body===undefined?{}:{method:url==='settings'?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(error){if(error instanceof TypeError)throw new ServerUnavailableError('Server nicht erreichbar. Private Funktionen bleiben lokal verfügbar.');throw error;}if(!res.ok){const b=await res.json().catch(()=>({}));throw Error(b.error?.message||b.detail||`HTTP ${res.status}`);}return res.json();}
 function settingsLock(v){busy=v;$('level').disabled=v||!store.get().settings;$('display-language').disabled=v||!store.get().settings;$('save').disabled=v||!store.get().settings;$('reload').disabled=v;}
 store.subscribe(s=>{if(s.settings){$('level').value=String(s.settings.language_level);$('display-language').value=s.settings.display_language||'de';commitLanguage(s.settings.language_level);commitDisplayLanguage(s.settings.display_language||'de');renderLanguage(document);renderDisplayLanguage(document);document.dispatchEvent(new CustomEvent('tw-language-level',{detail:s.settings.language_level}));}if(s.status){$('version').textContent='Version '+s.status.version;$('modules').replaceChildren(...s.status.modules.map(m=>{const e=document.createElement('div');e.className='module';e.textContent=m.name;const note=document.createElement('small');note.textContent=moduleNote(m.name);e.append(note);return e;}));}});
-async function load(){if(busy)return;if(STATIC_MODE){const saved=localStorage.getItem('turtlewatch-display-language');const display_language=['de','en','original'].includes(saved)?saved:'de';store.set({settings:{language_level:2,display_language,revision:0},status:{version:'Offline-PWA',modules:[{name:'Lokaler Simulator'},{name:'Privater Gerätespeicher'},{name:'Tageschecks und Beobachtungszone'},{name:'Verschlüsselter Export/Import'}]}});message('Offline-PWA: Lokale Module sind verfügbar. Gesundheitsakte, Medikation, Wirkungsdatenbank und Forschungs-APIs benötigen den lokalen Python-Server.');settingsLock(false);return;}settingsLock(true);try{const [settings,status]=await Promise.all([api('settings'),api('status')]);store.set({settings,status});message('Einstellungen geladen.');}catch(e){store.set({settings:null});message(navigator.onLine?e.message:'Offline: private App-Funktionen bleiben verfügbar; Serverdaten sind nicht geladen.');}finally{settingsLock(false);}}
+async function load(){if(busy)return;settingsLock(true);try{if(STATIC_MODE){const saved=localStorage.getItem('turtlewatch-display-language'),level=Number(localStorage.getItem('turtlewatch-language-level'));const display_language=['de','en','original'].includes(saved)?saved:'de';store.set({settings:{language_level:[1,2,3].includes(level)?level:2,display_language,revision:0},status:{version:'Offline-PWA',modules:[{name:'Lokaler Simulator'},{name:'Privater Gerätespeicher'},{name:'Tageschecks und Beobachtungszone'},{name:'Verschlüsselter Export/Import'}]}});message('Offline-PWA: Lokale Module sind verfügbar. Servermodule sind hier nicht verfügbar.');return;}const [settings,status]=await Promise.all([api('settings'),api('status')]);const settingsCached=writeCache(SETTINGS_CACHE_KEY,settings),statusCached=writeCache(STATUS_CACHE_KEY,status);store.set({settings,status});message(settingsCached&&statusCached?'Einstellungen geladen.':'Einstellungen geladen; lokaler Cache nicht verfügbar.');}catch(e){if(e instanceof ServerUnavailableError){const settings=readCache(SETTINGS_CACHE_KEY),status=readCache(STATUS_CACHE_KEY);if(settings&&status){store.set({settings,status});message('Server nicht erreichbar – letzter lokaler Stand geladen.');return;}}store.set({settings:null});message(e.message);}finally{settingsLock(false);}}
 $('level').onchange=()=>{$('description').textContent=explanation('settings',Number($('level').value));};
 $('display-language').onchange=()=>{commitDisplayLanguage($('display-language').value);renderLanguage(document);renderDisplayLanguage(document);};
-$('save').onclick=async()=>{if(busy)return;settingsLock(true);try{const current=store.get().settings;const next={language_level:Number($('level').value),display_language:$('display-language').value,revision:current.revision};if(STATIC_MODE){next.revision+=1;localStorage.setItem('turtlewatch-display-language',next.display_language);store.set({settings:next});message('Einstellungen lokal gespeichert.');}else{store.set({settings:await api('settings',next)});message('Einstellungen gespeichert.');}}catch(e){message(e.message);}finally{settingsLock(false);}};$('reload').onclick=load;
+$('save').onclick=async()=>{if(busy)return;settingsLock(true);const current=store.get().settings;const next={language_level:Number($('level').value),display_language:$('display-language').value,revision:current.revision};try{if(STATIC_MODE){localStorage.setItem('turtlewatch-display-language',next.display_language);localStorage.setItem('turtlewatch-language-level',String(next.language_level));store.set({settings:next});message('Einstellungen lokal gespeichert.');}else{const settings=await api('settings',next);const cached=writeCache(SETTINGS_CACHE_KEY,settings);store.set({settings});message(cached?'Einstellungen gespeichert.':'Einstellungen gespeichert; lokaler Cache nicht verfügbar.');}}catch(e){if(e instanceof ServerUnavailableError&&writeCache(SETTINGS_CACHE_KEY,next)){store.set({settings:next});message('Server nicht erreichbar – Einstellungen nur lokal gesichert; beim erneuten Laden gelten wieder die Servereinstellungen.');}else message(e.message);}finally{settingsLock(false);}};$('reload').onclick=load;
 const isHealth=()=>['records','simulations'].includes(page);
 function healthLock(v){for(const id of ['scope','refresh','create','baseline','sample','history','more','lab-save'])$(id).disabled=v; if(!v){$('sample').disabled=!chosen[page];$('lab-save').disabled=!chosen[page];$('create').disabled=page==='simulations'&&!$('baseline').value;}}
 const loadPlanning=planningUI(api);
@@ -81,11 +86,30 @@ function addPrivateDeviceControls(){
   if(!settingsPage || $('private-device-card')) return;
   const card=document.createElement('div'); card.id='private-device-card'; card.className='private-card';
   card.innerHTML='<h3>Privater Gerätespeicher</h3><p>Persönliche Angaben werden nur auf diesem Gerät verschlüsselt gespeichert. Es gibt keine automatische Synchronisierung oder Übertragung an andere Geräte.</p>'+
-    '<p id="private-status">Status wird geprüft …</p><label><input id="update-on-start" type="checkbox"> Beim Programmstart nach einer verfügbaren Version fragen</label><br>'+
+    '<p id="private-status">Status wird geprüft …</p><button id="private-persist" type="button">Datenspeicherung zulassen</button> <small id="private-persist-status"></small><label><input id="update-on-start" type="checkbox"> Beim Programmstart nach einer verfügbaren Version fragen</label><br>'+
     '<button id="private-setup">Geräte-Setup öffnen</button> <button id="private-reset">App zurücksetzen</button> <button id="private-export">Verschlüsselten Tresor exportieren</button> <button id="private-import">Tresor importieren</button> <button id="private-report-html">Synthetischen Bericht (HTML)</button> <button id="private-report-json">Synthetischen Bericht (JSON)</button> <input id="private-import-file" type="file" accept="application/json,.json" hidden> <button id="update-check">Nach Update suchen</button>';
   settingsPage.append(card);
+  const updatePersistenceStatus=async()=>{
+    const granted=await storagePersistenceGranted();
+    if(granted===null){$('private-persist').disabled=true;$('private-persist-status').textContent='Dauerhafte Datenspeicherung wird von diesem Browser nicht unterstützt.';return;}
+    $('private-persist').disabled=granted;
+    $('private-persist-status').textContent=granted?'Dauerhafte Datenspeicherung ist erlaubt.':'Datenspeicherung ist noch nicht dauerhaft erlaubt.';
+  };
+  $('private-persist').onclick=async()=>{try{const granted=await requestStoragePersistence();await updatePersistenceStatus();message(granted?'Datenspeicherung auf diesem Gerät zugelassen. Persönliche Daten bleiben verschlüsselt im Tresor.':'Browser hat die dauerhafte Datenspeicherung nicht zugesichert. Tresor bleibt verschlüsselt nutzbar.');}catch(error){message(error.message);}};
   $('private-setup').onclick=()=>showPrivateSetup(false);
-  $('private-reset').onclick=async()=>{if(!confirm('Alle privaten Angaben, Einstellungen und lokalen Testdaten auf diesem Gerät löschen und das Setup neu starten?'))return;try{await api('app/reset',{confirm:true});}catch{}await clearPrivateVault();privateSession=null;privateSessionSave=null;localStorage.clear();location.reload();};
+  $('private-reset').onclick=async()=>{
+    if(!confirm('Alle privaten Angaben, Einstellungen und lokalen Testdaten auf diesem Gerät löschen? Zuvor eine verschlüsselte Sicherung exportieren.'))return;
+    try{
+      if(!privateSessionClear&&await privateVaultExists())throw Error('Tresor vor dem Löschen entsperren.');
+      if(!STATIC_MODE)await api('app/reset',{confirm:true});
+      if(privateSessionClear)await privateSessionClear();
+      privateSession=null;
+      privateSessionSave=null;
+      privateSessionClear=null;
+      for(const key of [SETTINGS_CACHE_KEY,STATUS_CACHE_KEY,'turtlewatch-display-language','turtlewatch-language-level','turtlewatch-update-on-start','turtlewatch-widget-layout-v1'])localStorage.removeItem(key);
+      location.reload();
+    }catch(e){message('Zurücksetzen nicht vollständig: '+e.message);}
+  };
   $('private-export').onclick=async()=>{try{const text=await exportPrivateVault(),blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='turtlewatch-private-v1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('private-status').textContent='Verschlüsselter Tresor exportiert. Die Datei enthält keine lesbaren Klartextdaten.';}catch(e){message(e.message);}};
   $('private-import').onclick=()=> $('private-import-file').click();
   $('private-import-file').onchange=async()=>{const file=$('private-import-file').files?.[0];if(!file)return;const password=prompt('Gerätepasswort der verschlüsselten Tresordatei eingeben:');if(password===null)return;try{await importPrivateVault(await file.text(),password);alert('Tresor erfolgreich geprüft und importiert. Die App wird neu geladen.');location.reload();}catch(e){message(e.message);}};
@@ -95,6 +119,7 @@ function addPrivateDeviceControls(){
   $('update-on-start').checked=localStorage.getItem('turtlewatch-update-on-start')==='1';
   $('update-on-start').onchange=e=>localStorage.setItem('turtlewatch-update-on-start',e.target.checked?'1':'0');
   privateVaultExists().then(v=>$('private-status').textContent=v?'Verschlüsselter Gerätespeicher eingerichtet.':'Noch nicht eingerichtet – das Setup startet automatisch.').catch(e=>$('private-status').textContent=e.message);
+  updatePersistenceStatus().catch(error=>{$('private-persist').disabled=true;$('private-persist-status').textContent=error.message;});
 }
 
 function addPrivateSimulator(){
@@ -104,7 +129,7 @@ function addPrivateSimulator(){
   root.append(card);
   const savedScenarios=document.createElement('div');savedScenarios.className='private-scenario-picker';savedScenarios.innerHTML='<h3>Gespeicherte Tablettenteiler-Szenarien</h3><p>Übernimmt nur ein lokal gespeichertes mathematisches Szenario in die Simulatoransicht; es ist keine Dosisempfehlung.</p><button type="button" data-private-scenario="0">Szenario 1</button><button type="button" data-private-scenario="1">Szenario 2</button><button type="button" data-private-scenario="2">Szenario 3</button><output id="private-scenario-status" aria-live="polite"></output>';card.insertBefore(savedScenarios,card.querySelector('h3'));
   savedScenarios.querySelectorAll('[data-private-scenario]').forEach(button=>button.onclick=()=>{try{const scenario=privateSession?.optimizer_inventory?.scenarios?.[Number(button.dataset.privateScenario)];if(!scenario)throw Error('Dieses Szenario wurde noch nicht gespeichert.');const mapped=savedScenarioDoses(scenario);$('private-t4').value=mapped.doses.t4||0;$('private-t3').value=mapped.doses.t3||0;$('private-scenario-status').textContent=`Szenario ${Number(button.dataset.privateScenario)+1} übernommen. Bitte vor dem Lauf prüfen.${mapped.warning?' '+mapped.warning:''}`;syncAlternative();}catch(error){$('private-scenario-status').textContent=error.message;}});
-  const comparison=document.createElement('div');comparison.className='private-comparison';comparison.innerHTML='<h3>Hypothetische Vergleichsdosis</h3><label>LT4 Vergleich (µg)<input id="private-alt-t4" type="number" min="0" step="0.001" placeholder="z. B. 25"><input id="private-alt-t4-range" type="range" min="0" max="1000" step="0.001" value="25"></label><output id="private-alt-t4-value">25 µg</output><label>LT3 Vergleich (µg)<input id="private-alt-t3" type="number" min="0" step="0.001" placeholder="z. B. 2,5"><input id="private-alt-t3-range" type="range" min="0" max="1000" step="0.001" value="2.5"></label><output id="private-alt-t3-value">2,5 µg</output><p>Die Vergleichsdosis wird nur hypothetisch berechnet und verändert keine gespeicherten Medikationsdaten.</p>';card.insertBefore(comparison,card.querySelector('h3'));
+  const comparison=document.createElement('div');comparison.className='private-comparison';comparison.innerHTML='<h3>Hypothetische Vergleichsdosis</h3><label>LT4 Vergleich (µg)<input id="private-alt-t4" type="number" min="0" step="0.001" placeholder="z. B. 25"><input id="private-alt-t4-range" type="range" min="0" max="1000" step="0.001" value="25"></label><output id="private-alt-t4-value">25 µg</output><label>LT3 Vergleich (µg)<input id="private-alt-t3" type="number" min="0" step="0.001" placeholder="z. B. 2,5"><input id="private-alt-t3-range" type="range" min="0" max="1000" step="0.001" value="2.5"></label><output id="private-alt-t3-value">2,5 µg</output><p>Die Vergleichsdosis wird nur hypothetisch berechnet und verändert keine gespeicherten Medikationsdaten.</p>';card.insertBefore(comparison,card.querySelector(':scope > h3'));
   function syncAlternative(){const t4=Math.max(1000,Number($('private-t4').value||0)*2),t3=Math.max(1000,Number($('private-t3').value||0)*2);$('private-alt-t4-range').max=String(t4);$('private-alt-t3-range').max=String(t3);if(!$('private-alt-t4').value)$('private-alt-t4').value=String(Number($('private-t4').value||0)/2);if(!$('private-alt-t3').value)$('private-alt-t3').value=String(Number($('private-t3').value||0)/2);$('private-alt-t4-range').value=$('private-alt-t4').value||0;$('private-alt-t3-range').value=$('private-alt-t3').value||0;$('private-alt-t4-value').textContent=`${$('private-alt-t4').value||0} µg`;$('private-alt-t3-value').textContent=`${$('private-alt-t3').value||0} µg`;}
   $('private-alt-t4-range').oninput=()=>{$('private-alt-t4').value=$('private-alt-t4-range').value;$('private-alt-t4-value').textContent=`${$('private-alt-t4').value} µg`;};$('private-alt-t3-range').oninput=()=>{$('private-alt-t3').value=$('private-alt-t3-range').value;$('private-alt-t3-value').textContent=`${$('private-alt-t3').value} µg`;};$('private-alt-t4').oninput=()=>{$('private-alt-t4-range').value=$('private-alt-t4').value||0;$('private-alt-t4-value').textContent=`${$('private-alt-t4').value||0} µg`;};$('private-alt-t3').oninput=()=>{$('private-alt-t3-range').value=$('private-alt-t3').value||0;$('private-alt-t3-value').textContent=`${$('private-alt-t3').value||0} µg`;};$('private-t4').oninput=syncAlternative;$('private-t3').oninput=syncAlternative;syncAlternative();
   const factors=$('private-factors');
@@ -217,16 +242,24 @@ function showPrivateSetup(unlock){
   $('private-submit').onclick=async e=>{e.preventDefault();const password=$('private-password').value;
     try { if(!unlock && password!==$('private-password2').value) throw Error('Die Passwörter stimmen nicht überein.');
       const session=unlock?await unlockPrivateVault(password):await savePrivateVault({version:1,profile:{name:$('private-name').value.trim(),note:$('private-note').value.trim()},preferences:{},created_at:new Date().toISOString()},password);
-      privateSession=session.payload;privateSessionSave=session.save;dialog.close();privateSimulatorRestore();privateJournalRestore();privateZoneRefresh();privateHashimotoRestore(); $('private-status').textContent='Verschlüsselter Gerätespeicher eingerichtet.'; message('Privater Gerätespeicher geöffnet.');
+      privateSession=session.payload;privateSessionSave=session.save;privateSessionClear=session.clear;dialog.close();privateSimulatorRestore();privateJournalRestore();privateZoneRefresh();privateHashimotoRestore(); $('private-status').textContent='Verschlüsselter Gerätespeicher eingerichtet.'; message('Privater Gerätespeicher geöffnet.');
     } catch(error) {$('private-error').textContent=error.message;}
   };
 }
 
 async function checkForUpdate(){
-  try { const result=await fetch(new URL('version.json',document.baseURI),{cache:'no-store'}); if(!result.ok) throw Error('Versionsprüfung nicht verfügbar.'); const info=await result.json();
-    if(!info.update_available){ message('Aktuelle Version '+info.version+'. Keine neue Version verfügbar.'); if(navigator.serviceWorker?.getRegistration) (await navigator.serviceWorker.getRegistration())?.update(); return; }
-    const dialog=document.createElement('dialog'); dialog.id='update-dialog'; dialog.innerHTML='<form method="dialog" class="private-form"><h2>Neue Version verfügbar</h2><p>Version '+info.latest_version+' steht auf diesem Server bereit. Persönliche Gerätedaten bleiben erhalten. Die App wird ausschließlich von ihrer aktuellen lokalen Adresse aktualisiert.</p><button value="discard">Verwerfen</button><button id="update-install" value="install">Update installieren</button></form>'; document.body.append(dialog); dialog.showModal();
-    $('update-install').onclick=async e=>{e.preventDefault(); const registration=await navigator.serviceWorker?.getRegistration(); if(registration){await registration.update(); if(registration.waiting) registration.waiting.postMessage('SKIP_WAITING');} dialog.close(); location.reload();};
+  try {
+    if(!navigator.serviceWorker)throw Error('Offline-Installation wird von diesem Browser nicht unterstützt.');
+    if(!navigator.onLine)throw Error('Für die Updateprüfung ist eine Internetverbindung nötig.');
+    const registration=await navigator.serviceWorker.getRegistration();
+    if(!registration)throw Error('Service Worker ist nicht verfügbar.');
+    await registration.update();
+    if(registration.waiting&&navigator.serviceWorker.controller){
+      if(!confirm('Update installieren? Ungespeicherte Eingaben gehen verloren. Haben Sie den Tresor gesichert?'))return;
+      navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+      registration.waiting.postMessage('SKIP_WAITING');
+      message('Update wird aktiviert …');
+    }else message('Updateprüfung abgeschlossen. Falls ein Update geladen wird, erscheint ein Hinweis.');
   } catch(error) { message(error.message); }
 }
 
@@ -239,7 +272,15 @@ async function initPrivateDevice(){
   addPrivateDeviceControls();
   try { if(await privateVaultExists()) showPrivateSetup(true); else showPrivateSetup(false); }
   catch(error) { message(error.message); }
-  if('serviceWorker' in navigator) navigator.serviceWorker.register(new URL('sw.js',document.baseURI)).catch(()=>{});
+  if('serviceWorker' in navigator) navigator.serviceWorker.register(new URL('sw.js',document.baseURI),{updateViaCache:'none'}).then(registration=>{
+    const watch=worker=>worker?.addEventListener('statechange',()=>{
+      if(worker.state==='redundant')message('Offline-Vorbereitung oder Update fehlgeschlagen.');
+      else if(worker.state==='installed'&&navigator.serviceWorker.controller)message('Update bereit. Vor der Installation den Tresor sichern und „Nach Update suchen“ wählen.');
+    });
+    registration.addEventListener('updatefound',()=>watch(registration.installing));
+    watch(registration.installing);
+    if(registration.waiting&&navigator.serviceWorker.controller)message('Update bereit. Vor der Installation den Tresor sichern und „Nach Update suchen“ wählen.');
+  }).catch(error=>message('Offline-Bereitstellung nicht verfügbar: '+error.message));
   if(localStorage.getItem('turtlewatch-update-on-start')==='1') checkForUpdate();
 }
 connectivity();

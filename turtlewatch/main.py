@@ -2,18 +2,50 @@ from contextlib import asynccontextmanager
 from typing import Literal
 from pathlib import Path
 import os
+from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from turtlewatch.db import migrate, SCHEMA_VERSION, connection
+from turtlewatch.db import connection, migrate, SCHEMA_VERSION
 from turtlewatch.services.state import settings, update_settings, Conflict
 
 VERSION = '0.10.0-dev.55'
 STATIC = Path(__file__).parent / 'static'
 MODULES = ['Gesundheitsakte','Dokumentenimport','Verlaufsanalyse','Medikamente','Tablettenoptimierung','Simulator','Wirkungsdatenbank','Blutwertprognose','Einnahmeplanung','Lexikon','Berichte','Datensicherung']
+
+def normalize_host(entry: str) -> str:
+    value = entry.strip()
+    if not value:
+        return ''
+    if '://' in value:
+        parsed = urlparse(value)
+        value = parsed.hostname or ''
+    if value.startswith('['):
+        closing = value.find(']')
+        if closing != -1:
+            host = value[1:closing]
+            rest = value[closing+1:]
+            if not rest or (rest.startswith(':') and rest[1:].isdigit()):
+                value = host
+    if value and ':' in value and value.count(':') == 1:
+        host, port = value.rsplit(':', 1)
+        if port.isdigit():
+            value = host
+    value = value.strip().lower()
+    if value and ':' in value and not value.startswith('['):
+        value = f'[{value}]'
+    return value
+
+def allowed_hosts():
+    configured = os.environ.get('TURTLEWATCH_ALLOWED_HOSTS')
+    if configured:
+        hosts = [normalize_host(h) for h in configured.split(',')]
+        hosts = [h for h in hosts if h]
+        return hosts or ['localhost','127.0.0.1','[::1]','testserver']
+    return ['localhost','127.0.0.1','[::1]','testserver','192.168.0.70']
 
 class SettingsUpdate(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
@@ -35,7 +67,7 @@ def create_app(db_path=None):
         migrate(path)
         yield
     app = FastAPI(title='Turtlewatch', version=VERSION, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url='/api/v1/schema')
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1','[::1]','192.168.0.70','testserver'])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts())
     @app.middleware('http')
     async def protect(request: Request, call_next):
         # No cross-origin writes, no external scripts, no caching of application data.
@@ -84,12 +116,20 @@ def create_app(db_path=None):
     def reset_local_app(body: ResetRequest):
         if body.confirm is not True:
             return JSONResponse({'error':{'code':'confirmation_required','message':'Reset nicht bestätigt'}},400)
-        # Deliberately limited to locally generated records. Catalog and source
-        # evidence remain available after a reset.
+        tables = ('planning_revision','sim_revision','sim_workspace','med_entry','med_plan','health_event','research_run','health_scope')
         with connection(path) as db:
-            for table in ('health_event','health_scope','med_entry','med_plan','planning_revision','research_run','sim_revision','sim_workspace'):
+            db.execute('BEGIN IMMEDIATE')
+            placeholders = ','.join('?' for _ in tables)
+            triggers = db.execute(f"SELECT name, sql FROM sqlite_master WHERE type='trigger' AND tbl_name IN ({placeholders})", tables).fetchall()
+            for trigger in triggers:
+                db.execute('DROP TRIGGER "' + trigger['name'].replace('"', '""') + '"')
+            for table in tables:
+                if table == 'health_scope':
+                    db.execute("DELETE FROM health_scope WHERE kind='simulation'")
                 db.execute(f'DELETE FROM {table}')
             db.execute("UPDATE settings SET language_level=2, display_language='de', revision=0 WHERE id=1")
+            for trigger in triggers:
+                db.execute(trigger['sql'])
         return {'reset':True,'preserved':['ingredient','product','knowledge_fact','knowledge_model_assumption','knowledge_source']}
     from turtlewatch.health import router
     app.include_router(router(path))

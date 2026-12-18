@@ -27,12 +27,15 @@ def shell_buster() -> str:
         if path.is_file():
             digest.update(path.name.encode("utf-8"))
             digest.update(path.read_bytes())
+    for path in sorted((ROOT / "pages" / "icons").glob("*.png")):
+        digest.update(path.name.encode("utf-8"))
+        digest.update(path.read_bytes())
     return digest.hexdigest()[:12]
 
 
 def build() -> None:
     if OUTPUT.exists():
-        shutil.rmtree(OUTPUT)
+        raise FileExistsError(f"Ausgabeverzeichnis existiert bereits: {OUTPUT}")
     OUTPUT.mkdir(parents=True)
     static = OUTPUT / "static"
     shutil.copytree(SOURCE, static)
@@ -43,7 +46,7 @@ def build() -> None:
     index = index.replace('<html lang="de">', '<html lang="de" data-tw-static-mode="true">')
     index = index.replace('href="/static/', 'href="static/')
     index = index.replace('src="/static/', 'src="static/')
-    index = index.replace('<title>Turtlewatch</title>', '<title>Turtlewatch</title><link rel="manifest" href="manifest.webmanifest">')
+    index = index.replace('<title>Turtlewatch</title>', '<title>Turtlewatch</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">')
     index = index.replace('href="static/style.css"', f'href="static/style.css?v={buster}"')
     index = index.replace('src="static/app.js"', f'src="static/app.js?v={buster}"')
     (static / "index.html").write_text(index, encoding="utf-8")
@@ -51,11 +54,18 @@ def build() -> None:
     for path in static.glob("*.js"):
         text = path.read_text(encoding="utf-8")
         text = re.sub(r"(\./[A-Za-z0-9_-]+\.js)(?!\?v=)", rf"\1?v={buster}", text)
+        if path.name == "sw.js":
+            text = text.replace("__TURTLEWATCH_SHELL_VERSION__", buster)
         path.write_text(text, encoding="utf-8")
 
+    shutil.copytree(ROOT / "pages" / "icons", OUTPUT / "icons")
     manifest = json.loads((static / "manifest.webmanifest").read_text(encoding="utf-8"))
     manifest["start_url"] = "./"
     manifest["scope"] = "./"
+    manifest["icons"] = [
+        {"src": f"icons/icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png"}
+        for size in (192, 512)
+    ]
     manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
     (static / "manifest.webmanifest").write_text(manifest_text, encoding="utf-8")
 

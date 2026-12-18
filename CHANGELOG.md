@@ -1,4 +1,33 @@
 # Änderungsprotokoll
+## Integrationsstand nach dev.55
+- Die beiden Entwicklungszweige und ihre unterschiedlichen statischen Builds sind zusammengeführt; beide Pages-Workflows erfordern einen manuellen Start mit ausdrücklicher Bestätigung.
+- Der umfangreichere Entwicklungsbuild startet wieder einschließlich privater Funktionen; sein Service Worker speichert nur die eigene Programmhülle je Scope, einschließlich versionierter Dateien. Updates warten auf Bestätigung oder das Schließen alter Seiten.
+- Der Reset des lokalen Forschungsservers löscht Testdaten transaktional und erhält bestehende Katalog- und Wissensdaten. Im statischen Betrieb ist dafür kein Server erforderlich; ein vorhandener Tresor muss zuerst entsperrt werden.
+- Zwei Builds sind keine Freigabe und dürfen nicht auf derselben Origin als isolierte Umgebungen behandelt werden. Geräte-, Freigabe- und Zielprüfungen stehen weiterhin aus.
+
+## Unveröffentlichte statische Alpha
+- Separater GitHub-Pages-Build mit relativen Pfaden, Manifest, App-Symbolen und auf das Unterverzeichnis begrenztem Service Worker. Der Veröffentlichungsworkflow wird ausschließlich manuell und nach ausdrücklicher Bestätigung ausgelöst.
+- Lokal nutzbar sind ein verschlüsselter IndexedDB-Tresor mit Export/Import, ein einfaches Testjournal und ein nominaler Testsimulator. Bisherige Server-/Forschungsmodule sind nicht Bestandteil der Alpha; keine medizinische Freigabe.
+- Updates können nach Bestätigung oder automatisch nach Schließen aller alten App-Seiten aktiviert werden; Tresordaten werden nicht durch Cache-Bereinigung gelöscht. Konkurrierende Tresoränderungen und gescheiterte Schreibtransaktionen werden gemeldet statt still überschrieben.
+- Der entsperrte lokale Tresor kann nach Sicherungshinweis und Bestätigung gelöscht werden. Eine zwischenzeitliche Änderung oder auch der erneute Import derselben Sicherung verhindert das Löschen bzw. Speichern aus einer veralteten Ansicht.
+- Beschlüsse DEC-007/008 und ADR-10, Alpha-Vorgängerpaket, Zielrepository, Pages-Einstellungen, Origin-Trennung und iPad-Abnahme konnten nicht vollständig überprüft werden; keine Veröffentlichung erfolgt.
+
+## Separater dev.43-Zweig – Stabilisierung und Hilfe-Sprachstufen
+- Modulhilfe vollständig auf drei Verständlichkeitsstufen erweitert (Stufe 1/2/3 für Titel, Beschreibung, Funktionen und Tipps je Modul).
+- Hilfe-Buttons aktualisieren ihre Modulbezeichnung jetzt bei Sprachstufenwechsel ohne Neuladen.
+- Host-Freigaben für den lokalen Zugriff über mehrere Geräte konfigurierbar (`TURTLEWATCH_ALLOWED_HOSTS`, kommasepariert) statt fest an eine einzelne LAN-IP gebunden.
+- Hostliste robust erweitert: `TURTLEWATCH_ALLOWED_HOSTS` akzeptiert auch URL-/Port-Formate und normalisiert auf reine Hostnamen/IPs.
+- Hostnormalisierung erweitert: IPv6-Hosteinträge mit Port (z. B. `[::1]:8765`) werden korrekt akzeptiert.
+- `POST /api/v1/app/reset` wurde gegen append-only Trigger abgesichert; der Integrationsstand verwendet dafür einen transaktionalen Reset statt eines Datenbank-Neubaus.
+- Simulator-Kontextabfrage gegen fehlende DOM-Elemente gehärtet (kein Nullzugriff auf `sim-toggle`/`sim-workspace`).
+- Privater Reset-Flow zeigt Server-/Lokalfehler explizit statt Fehler still zu verwerfen.
+- Kryptoprüfung im privaten Tresor vor Zufalls- und Schlüsseloperationen vereinheitlicht (klare Fehlermeldung bei fehlender WebCrypto-Unterstützung).
+- Numerische Steuerelemente melden ungültige Eingaben jetzt sichtbar (ARIA-Invalid + Fehltext) statt Fehler still zu ignorieren.
+- Mehrgeräte-Schutz zusätzlich abgesichert: Regressionstest für zwei gleichzeitige Clients auf demselben Simulator-Workspace (zweiter Save mit alter Revision wird mit 409 abgewiesen).
+- In-App-Hilfe präzisiert den 2‑iPad-Parallelbetrieb (Konflikthinweis/Neu-laden) in Simulator- und Planungsmodul über alle drei Sprachstufen.
+- Serverausfall im UI robuster behandelt: Netz-/Fetch-Fehler liefern jetzt eine klare Offline-Meldung statt technischer Browser-Fehlertexte.
+- Bei Serverausfall lädt die Oberfläche den zuletzt lokal gespeicherten Einstellungs-/Statusstand und hält die Sprachstufe lokal nutzbar.
+- Automatisierte Suite nach Stand dieser Änderung: 127 JavaScript-Tests bestanden.
 ## V0.10.0-dev.55 – Persistente Anzeigesprache
 - Separate Einstellung für Deutsch, English oder Original ergänzt; die Verständlichkeitsstufe bleibt unabhängig.
 - Speicherung im SQLite-Backend und lokal im Offline-PWA-Modus ergänzt.

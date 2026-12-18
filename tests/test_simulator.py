@@ -105,3 +105,14 @@ def test_rebased_client_keeps_server_revision_fence_and_immutable_original(setup
  assert c.post(url(w)+'/save',json=rebased).status_code==409
  assert c.get(url(w)).json()['snapshot']['labs'][0]['payload']['quantity']['value']=='2.5'
  assert c.get(url(w)+'/revisions').json()[1]['payload']==history[0]['payload']
+
+def test_two_clients_same_workspace_conflict(tmp_path):
+ p=tmp_path/'two-client.sqlite3'
+ with TestClient(create_app(p)) as c1, TestClient(create_app(p)) as c2:
+  record=c1.post('/api/v1/health/records',json={'synthetic':True,'label':'TEST-2CLIENT'}).json()['id']
+  event={'synthetic':True,'effective_at':'2026-01-01T10:00:00Z','source':{'kind':'synthetic_manual','reference':'TEST-SOURCE'},'data':{'kind':'lab','analyte':'TEST-TSH','quantity':{'value':'2.5','unit':'mIU/L'}}}
+  eid=c1.post(f'/api/v1/health/records/{record}/events',json=event).json()['id']
+  w=c1.post('/api/v1/simulator/workspaces',json={'synthetic':True,'label':'TEST-SIM-2CLIENT','baseline_id':record}).json()
+  draft=body(eid,rev=0,locked=False,value='3.125')
+  assert c1.post(url(w)+'/save',json=draft).status_code==200
+  assert c2.post(url(w)+'/save',json=draft).status_code==409

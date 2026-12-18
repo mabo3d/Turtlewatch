@@ -20,7 +20,10 @@ export function createModelDependencies(readActive, latestRevision=()=>null){
  };
 }
 const routers=new WeakMap();
-function activeScenario(doc=globalThis.document){return {enabled:doc.getElementById('sim-toggle').checked,id:doc.getElementById('sim-workspace').value};}
+function activeScenario(doc=globalThis.document){
+ const toggle=doc.getElementById('sim-toggle'),workspace=doc.getElementById('sim-workspace');
+ return {enabled:Boolean(toggle?.checked),id:workspace?.value??''};
+}
 export function observeModelDependencies(listener,doc=globalThis.document){
  let router=routers.get(doc);
  if(!router){
