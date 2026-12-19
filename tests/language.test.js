@@ -41,7 +41,7 @@ test('display language translates UI phrases without changing original mode',()=
  try{
   assert.equal(translateDisplayText('Einstellungen'),'Settings');
   assert.equal(translateDisplayText('Künstlichen Laborwert speichern'),'Save synthetic laboratory value');
-  assert.equal(translateDisplayText('Version 0.10.0-dev.55'),'Version 0.10.0-dev.55');
+  assert.equal(translateDisplayText('Version 0.10.0-dev.56'),'Version 0.10.0-dev.56');
   assert.equal(translateDisplayText('TEST-Originalbefund'),'TEST-Originalbefund');
   commitDisplayLanguage('original');
   assert.equal(translateDisplayText('Einstellungen'),'Einstellungen');

@@ -1,4 +1,7 @@
 # Änderungsprotokoll
+## dev.56
+- Entwicklungsoberfläche im Stil „Dashdark X“ neu gestaltet: dunkle Navy-Oberfläche, feste Seitenleiste auf dem Desktop, einspaltige Navigation auf schmalen Geräten, Karten sowie angepasste Formulare, Tabellen und Dialoge. Reine Darstellungsänderung; keine Funktions-, Daten- oder Speicheränderung, weiterhin kein Server erforderlich. Safari-/iPad-Abnahme steht aus.
+
 ## Integrationsstand nach dev.55
 - Die beiden Entwicklungszweige und ihre unterschiedlichen statischen Builds sind zusammengeführt; beide Pages-Workflows erfordern einen manuellen Start mit ausdrücklicher Bestätigung.
 - Der umfangreichere Entwicklungsbuild startet wieder einschließlich privater Funktionen; sein Service Worker speichert nur die eigene Programmhülle je Scope, einschließlich versionierter Dateien. Updates warten auf Bestätigung oder das Schließen alter Seiten.

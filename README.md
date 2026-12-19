@@ -1,4 +1,4 @@
-# Turtlewatch V0.10.0-dev.55 – Offline-first Forschungs- und Testprototyp
+# Turtlewatch V0.10.0-dev.56 – Offline-first Forschungs- und Testprototyp
 Lokale technische Entwicklungsbasis. Keine medizinisch validierte Anwendung. Keine echten Gesundheitsdaten eingeben. Kein LAN-/Internetbetrieb.
 
 **Statische Alpha in Vorbereitung:** [`pages/`](pages/) enthält eine getrennte, eingeschränkte PWA ohne Backend. Sie ist noch nicht veröffentlicht oder auf iPad abgenommen; bisherige API-/Python-Module sind darin nicht verfügbar. Freigabevoraussetzungen, GitHub Pages und Installation: [Alpha-Anleitung](docs/Alpha_GitHub_Pages.md). Die nachfolgenden historischen Start- und RPi-Anweisungen beschreiben die ältere Entwicklungsumgebung, nicht den vorgesehenen Alpha-Betrieb.
@@ -52,7 +52,7 @@ synthetische Testdaten. Sie ist nicht diagnostisch, nicht klinisch validiert
 und erzeugt keine Prognose oder Dosisempfehlung. Details stehen in
 [`docs/Hashimoto_Simulator.md`](docs/Hashimoto_Simulator.md).
 
-## Aktueller Prototypumfang dev.55
+## Aktueller Prototypumfang dev.56
 
 Die Anzeige-Sprache kann dauerhaft als Deutsch, English oder Original gewählt werden. Die Auswahl wird neben der Verständlichkeitsstufe gespeichert; im Offline-PWA-Modus bleibt sie lokal auf dem Gerät. Die zentrale Übersetzungsschicht deckt sichtbare Beschriftungen, Hinweise, Erklärungen und dynamisch erzeugte Ansichten ab; Originalwerte, Einheiten, Quellenbelege und Benutzerangaben bleiben unverändert.
 
@@ -60,7 +60,7 @@ Der aktuelle SQLite-Schemastand ist V8. Der letzte lokale Prüfstand umfasst
 328 Python-Tests, 139 JavaScript-Tests und 2 von 3 Projektstrukturprüfungen
 im aktuellen Checkout. Syntax-
 prüfung, Clean-Build und ZIP-Integrität wurden erfolgreich geprüft. Der lokale
-Pages-Build erzeugt `0.10.0-dev.55`; eine praktische Pages-, iPad-,
+Pages-Build erzeugt `0.10.0-dev.56`; eine praktische Pages-, iPad-,
 Raspberry-Pi- und ARM-Abnahme ist damit nicht ersetzt.
 
 Die ausführbare Zielversion ist der lokale Forschungs- und Testprototyp. Die
