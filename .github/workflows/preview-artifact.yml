@@ -1,0 +1,27 @@
+name: Build preview artifact
+
+# Baut nur einen herunterladbaren Vorschau-Stand. Es wird nichts veröffentlicht.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run tests
+        run: npm test
+      - name: Build static preview
+        run: python deploy/build-pages.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turtlewatch-preview
+          path: site
+          retention-days: 7

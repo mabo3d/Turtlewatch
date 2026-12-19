@@ -1,6 +1,7 @@
 # Änderungsprotokoll
 ## dev.56
 - Entwicklungsoberfläche im Stil „Dashdark X“ neu gestaltet: dunkle Navy-Oberfläche, feste Seitenleiste auf dem Desktop, einspaltige Navigation auf schmalen Geräten, Karten sowie angepasste Formulare, Tabellen und Dialoge. Reine Darstellungsänderung; keine Funktions-, Daten- oder Speicheränderung, weiterhin kein Server erforderlich. Safari-/iPad-Abnahme steht aus.
+- Neuer Workflow `preview-artifact.yml`: baut bei Pull Requests und manuellem Start Tests und statischen Build und legt ihn 7 Tage als Download-Artefakt `turtlewatch-preview` ab. Keine Veröffentlichung, kein Pages-Deployment.
 
 ## Integrationsstand nach dev.55
 - Die beiden Entwicklungszweige und ihre unterschiedlichen statischen Builds sind zusammengeführt; beide Pages-Workflows erfordern einen manuellen Start mit ausdrücklicher Bestätigung.
